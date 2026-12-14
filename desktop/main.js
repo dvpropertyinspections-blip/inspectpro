@@ -102,6 +102,10 @@ function createWindow() {
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: true }
   });
   win.removeMenu();
+  // Remember permissions: microphone, camera, clipboard and notifications are allowed once and never asked again.
+  const ALLOW = ['media', 'microphone', 'camera', 'clipboard-read', 'clipboard-sanitized-write', 'notifications', 'fullscreen', 'speaker-selection'];
+  win.webContents.session.setPermissionRequestHandler((wc, perm, cb) => cb(ALLOW.includes(perm)));
+  win.webContents.session.setPermissionCheckHandler((wc, perm) => ALLOW.includes(perm));
   win.loadFile(path.join(__dirname, 'app', 'index.html'));
   // Links (email, maps, Stripe, PayPal…) open in the normal browser / email program
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^(https?|mailto|tel|sms):/i.test(url)) shell.openExternal(url); return { action: 'deny' }; });
