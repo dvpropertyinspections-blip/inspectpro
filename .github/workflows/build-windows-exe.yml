@@ -1,0 +1,48 @@
+name: Build Windows EXE
+
+# Runs when anything in the desktop/ folder changes, or by hand from the Actions tab ("Run workflow").
+on:
+  push:
+    paths: [ 'desktop/**', '.github/workflows/build-windows-exe.yml' ]
+  workflow_dispatch:
+
+jobs:
+  exe:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: desktop
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Set version number
+        run: npm version "1.0.${{ github.run_number }}" --no-git-tag-version --allow-same-version
+
+      - name: Install Electron
+        run: npm install --no-audit --no-fund
+
+      - name: Build installer + portable EXE
+        run: npx electron-builder --win --x64 --publish never
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: InspectPro-Windows-1.0.${{ github.run_number }}
+          path: |
+            desktop/dist/*.exe
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: windows-v1.0.${{ github.run_number }}
+          name: InspectPro Windows 1.0.${{ github.run_number }}
+          files: desktop/dist/*.exe
+          body: |
+            **InspectPro-Setup** = installer (recommended, adds Start-menu and desktop shortcuts).
+            **InspectPro-Portable** = runs without installing.
+            Your data is saved in Documents\InspectPro Data and is kept when you update.
