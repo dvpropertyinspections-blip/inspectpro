@@ -24,9 +24,14 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Take screenshots
         run: node docs/make-screenshots.js
+      - name: Publish the web versions (https, so the browser remembers microphone/camera permission)
+        run: |
+          mkdir -p docs/app
+          cp desktop/app/index.html docs/app/index.html
+          cp mobile/www/index.html docs/app/mobile.html
       - name: Save screenshots to the repository
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/screenshots
-          if git diff --cached --quiet; then echo "No changes"; else git commit -m "Update app screenshots" && git push; fi
+          git add docs/screenshots docs/app
+          if git diff --cached --quiet; then echo "No changes"; else git commit -m "Update app screenshots and web versions" && git push; fi
