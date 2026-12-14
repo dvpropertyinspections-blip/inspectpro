@@ -1,0 +1,32 @@
+name: Update screenshots
+
+# Re-takes all app screenshots (used in README.md and the download page)
+# whenever the app files change, or by hand from the Actions tab.
+on:
+  push:
+    paths: [ 'mobile/www/index.html', 'desktop/app/index.html', 'docs/make-screenshots.js', '.github/workflows/docs-screenshots.yml' ]
+  workflow_dispatch:
+
+jobs:
+  screenshots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Install a headless browser
+        run: |
+          npm install --no-save --no-audit --no-fund playwright
+          npx playwright install --with-deps chromium
+      - name: Take screenshots
+        run: node docs/make-screenshots.js
+      - name: Save screenshots to the repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/screenshots
+          if git diff --cached --quiet; then echo "No changes"; else git commit -m "Update app screenshots" && git push; fi
