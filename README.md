@@ -1,99 +1,286 @@
-# InspectPro: build the Android APK and Windows EXE on GitHub
+# InspectPro: home inspection software by DV Property Inspections
 
-This repository holds both apps:
+**InspectPro** runs a home-inspection business from start to finish. You can book an inspection with automatic pricing, write the report on site with photos and voice, get the contract signed on screen, take card payments through Stripe, and send the client a colour-coded report. It works on **Windows** and **Android**, works **offline**, and keeps all data **on your own device**.
 
-| Folder | Builds | Where data is saved |
-|---|---|---|
-| `mobile/` | **Android APK** (Capacitor) | Files in the app's own storage on the phone: `inspectpro/inspectpro-data.json`, a `photos/` folder, and a daily copy in `backups/` |
-| `desktop/` | **Windows EXE**: an installer and a portable version (Electron) | Files on your drive, in `Documents\InspectPro Data\`: `inspectpro-data.json`, a `photos\` folder, and the last 60 daily copies in `backups\`. You can change the folder in **Settings → Backup & Data**. |
+<p align="center">
+  <a href="https://dvpropertyinspections-blip.github.io/inspectpro/"><b>⬇️ Download page: Windows EXE and Android APK</b></a>
+  &nbsp;·&nbsp; <a href="../../releases">All releases</a>
+</p>
 
-Each push to GitHub builds a new version automatically and publishes it under **Releases**.
+![Dashboard](docs/screenshots/desktop-dashboard.png)
 
 ---
 
-## 1. One-time setup (about 10 minutes)
+## Contents
 
-1. **Create a GitHub account.** Go to https://github.com/signup. A free account is enough.
-2. **Create a private repository.**
-   * Click **+**, then **New repository**.
-   * Name: `inspectpro`.
-   * Choose **Private**. This matters because the Android signing key is inside.
-   * Click **Create**.
-3. **Upload the files.**
-   * Unzip `InspectPro-GitHub-Kit.zip`.
-   * Open the `inspectpro` folder.
-   * Select **everything inside it**, including the `.github` folder, and drag it onto the repository page. Use the **uploading an existing file** link.
-   * Click **Commit changes**.
-   * Check that you can see `.github`, `desktop`, `mobile` and `README.md`.
-   * If `.github` didn't upload, go to **Add file → Create new file**. Name it `.github/workflows/build-android-apk.yml`, paste in the file's contents and commit. Do the same for `build-windows-exe.yml`.
-4. **Start both builds.**
-   * Open the **Actions** tab. If asked, click **I understand my workflows, enable them**.
-   * Click **Build Android APK**, then **Run workflow**.
-   * Click **Build Windows EXE**, then **Run workflow**.
-   * The Android build takes about 6–8 minutes. The Windows build takes about 5 minutes.
-5. **Download.** Open the repository page and click **Releases** on the right. Each build has its own release:
-   * **InspectPro Android v1.x**: tap the `.apk` file on your phone.
-   * **InspectPro Windows 1.0.x**: download `InspectPro-Setup-….exe`.
+1. [Download and install](#-download-and-install)
+2. [Tour of the app, with screenshots](#-tour-of-the-app)
+3. [Colour coding](#-colour-coding)
+4. [Where your data is saved](#-where-your-data-is-saved)
+5. [How this repository works](#-how-this-repository-works)
+6. [What the Releases are](#-what-the-releases-are)
+7. [Updating the app](#-updating-the-app)
+8. [Stripe card payments](#-stripe-card-payments)
+9. [Troubleshooting](#-troubleshooting)
 
-## 2. Install
+---
 
-**Windows**
-* Run `InspectPro-Setup-….exe`.
-* Windows SmartScreen may say *"Windows protected your PC"*, because the app isn't code-signed (a signing certificate costs money). Click **More info**, then **Run anyway**.
-* InspectPro gets a Start-menu entry and a desktop shortcut.
-* `InspectPro-Portable-….exe` runs straight from a USB stick or a folder, with no install.
+## ⬇️ Download and install
 
-**Android**
-* Open the `.apk`.
-* If asked, allow **Install unknown apps** for your browser or Files app.
-* Tap **Install**.
-* Allow **microphone** (for voice) and **camera** (for photos) when the app asks.
+The easiest way is the **[download page](https://dvpropertyinspections-blip.github.io/inspectpro/)**. It detects whether you're on a phone or a computer and offers the right file.
 
-## 3. Updating later
-
-| What you have | What to upload | Where |
+| | Windows | Android |
 |---|---|---|
-| New `InspectPro Mobile.html` | Rename it to **`index.html`** | `mobile/www/` |
-| New `InspectPro Desktop.html` | Rename it to **`index.html`** | `desktop/app/` |
+| **File** | `InspectPro-Setup-1.0.x.exe` is the installer (recommended).<br>`InspectPro-Portable-1.0.x.exe` runs without installing. | `InspectPro-Android-v1.x.apk` |
+| **Install** | Open the file. If Windows shows *"Windows protected your PC"*, click **More info → Run anyway**. This appears because the app isn't code-signed, not because anything is wrong. | Tap the file **on your phone**. If asked, allow **Install unknown apps**, then tap **Install**. |
+| **First start** | Your data folder `Documents\InspectPro Data` is created automatically. | Allow **microphone** (voice) and **camera** (photos) when asked. |
 
-To upload: open the folder on GitHub, then **Add file → Upload files → Commit**. The matching app rebuilds by itself. Install the new version **over** the old one. Your data stays, because it lives outside the app.
+> There's no iPhone or Mac app. On those devices, open `InspectPro Mobile.html` or `InspectPro Desktop.html` in a browser.
 
-## 4. Building the EXE on your own PC (optional)
+---
 
-1. Install **Node.js LTS** from https://nodejs.org.
-2. Double-click `desktop\build-windows-exe.bat`.
-3. When it finishes, the `desktop\dist` folder opens with the installer and the portable EXE.
+## 🧭 Tour of the app
 
-To try the app without building it, use `desktop\run-without-building.bat`.
+### Dashboard
+Shows today's inspections, reports in progress, alerts (unsigned contracts, unpaid balances, unpublished reports), monthly revenue, a calendar, upcoming and unconfirmed jobs, messages that are due, and tasks.
 
-## 5. Backups and moving data between devices
+![Dashboard](docs/screenshots/desktop-dashboard.png)
 
-* **Windows:** the data folder is plain files. Put it inside **OneDrive or Dropbox** (Settings → Backup & Data → *Change data folder…*) and it's backed up automatically.
-* **Phone to PC, or PC to phone:** use **Settings → Backup & Data → Download full backup** on one device and **Restore from backup** on the other.
-* Your Stripe key is **never** put into backup files.
+### Inspections list
+Filters: All, Past, Yesterday, Today, Tomorrow, Future, Unconfirmed, In Progress, Unpaid, Published and Deleted. You can search by address, client, agent or order ID. **Export CSV** downloads the list, and **Import booking** brings in requests from your website. The coloured bar on each row shows its status.
 
-## 6. Stripe card payments
+![Inspections](docs/screenshots/desktop-inspections.png)
 
-Go to **Settings → Payments → Stripe payment gateway**:
+### Booking a new inspection
+Pick the inspector and time. Enter the address, square footage and year built. Choose the client and agents, the services and add-ons, and an optional discount code. The **price, GST and duration update as you type**, using your square-footage tiers (for example, the Residential Inspection is $525 plus the tier for the size). You get a warning if the time is outside your hours or the day already has another inspection.
 
-1. Create a **restricted key** at dashboard.stripe.com → Developers → API keys. Give it these permissions:
+![New inspection](docs/screenshots/desktop-new-inspection.png)
+
+### Inspection page
+One page for everything about a job: status, alerts, people, fees and balance, property details, report progress, notes and an activity log. From the buttons you can start the report, sign the contract, take payment, email or text the client, get directions, duplicate the job as a re-inspection, add it to your calendar (.ics), or cancel it.
+
+![Inspection](docs/screenshots/desktop-inspection.png)
+
+### Report writer
+The report is laid out as **Sections → Items → Comments**, the same way as the template.
+* For each item, mark it **Inspected**, **Not Inspected** or **Not Present**.
+* Tick comments from the library. They're grouped as Informational, Limitations and Defects.
+* For each defect, set the **severity**, the **contractor type**, a **location tag** and an **estimated cost**, and add **photos**.
+* You can add custom comments and save them back to the template.
+
+![Report writer](docs/screenshots/desktop-report-writer.png)
+
+### 🎤 Voice and smart deficiency search
+Describe what you see, for example *"missing shingles at the back, about 400 dollars"*. InspectPro then:
+* finds the matching comment, even if you use different words (eavestrough/gutter, plug/outlet, mould/mold, and so on),
+* picks up the **location** (Rear), the **cost** ($400) and any **severity** words ("safety hazard"),
+* adds it to the right item in one tap.
+
+You can also speak commands: *next*, *previous*, *inspected*, *not present*, *go to electrical*, *note …*, *photo*. Every text box has a mic for dictation.
+On Android, it uses Google's voice recognition. On Windows, click a box and press **Windows key + H**.
+
+| Windows | Android |
+|---|---|
+| ![Voice search](docs/screenshots/desktop-voice-search.png) | <img src="docs/screenshots/mobile-voice-search.png" width="300"> |
+
+### The finished report
+* A cover page with company, client, inspector and weather details.
+* An **automatic summary paragraph** and a count of defects by severity.
+* Every section with its photos.
+* **Print/PDF**, or **Download report file**: a single file you can email to the client. It includes **Pay now** buttons and a repair-request builder the client can use.
+* **Publish** marks the report as delivered and opens the "Report ready" message.
+
+![Report](docs/screenshots/desktop-report.png)
+
+### Repair request builder
+Tick defects (for example *All safety*) to build a repair-request list with locations, contractor types and costs. You can copy it or download it to send to the agent.
+
+![Repair request](docs/screenshots/desktop-repair-request.png)
+
+### Contracts and e-signature
+In **Settings → Contracts** you can write your own agreements:
+* format text (bold, headings, lists),
+* insert **fields** such as `{{client_name}}`, `{{address}}` or `{{total}}`,
+* insert ready-made **clauses** (scope, exclusions, liability, payment, cancellation, Alberta regulation, and more),
+* choose which services each contract applies to.
+
+The client ticks *I agree* and **signs on screen**. A signed copy is stored with the inspection.
+
+| Contract editor | Signing |
+|---|---|
+| ![Contract editor](docs/screenshots/desktop-contract-editor.png) | ![Signing](docs/screenshots/desktop-contract-signing.png) |
+
+### Payments
+You can see the total, amount paid and balance for each inspection.
+* **Stripe** creates a card payment link for the exact balance. Apple Pay and Google Pay also work. When the client pays, the payment is recorded automatically.
+* PayPal.me, Interac e-Transfer and other instructions can be included as well.
+* You can record payments manually and download an invoice or receipt.
+
+![Payments](docs/screenshots/desktop-payments.png)
+
+### Automations: email and text
+**Rules** send a message template when something happens. There are 9 rules built in:
+* booking confirmation,
+* agent notice,
+* contract reminder,
+* reminder the day before,
+* report ready (client and agent),
+* payment reminder,
+* review request,
+* cancellation.
+
+The **Outbox** lists messages that are due. One tap opens your email or texting app with the message filled in. If you connect a free Zapier webhook (in *Integrations*), messages are sent automatically.
+
+| Outbox | Rules |
+|---|---|
+| ![Outbox](docs/screenshots/desktop-automations.png) | ![Rules](docs/screenshots/desktop-automation-rules.png) |
+
+### Calendar, templates, contacts and metrics
+| Calendar | Template editor |
+|---|---|
+| ![Calendar](docs/screenshots/desktop-calendar.png) | ![Templates](docs/screenshots/desktop-templates.png) |
+| **Contacts** (agents and clients, CSV import and export, per-agent stats) | **Metrics** (inspections and revenue by month, referral sources, top agents, services, locations, defects) |
+| ![Contacts](docs/screenshots/desktop-contacts.png) | ![Metrics](docs/screenshots/desktop-metrics.png) |
+
+### Settings
+These cover company details, **Services and fees** (base price, hours, square-footage tiers, add-ons), contracts, payments, the website booking page, discount codes, lists and tags, report text, availability, and backup.
+
+| Services and fees | Stripe |
+|---|---|
+| ![Services](docs/screenshots/desktop-services-fees.png) | ![Stripe](docs/screenshots/desktop-stripe-settings.png) |
+
+### Website booking page
+**Settings → Website & Booking** creates a `booking.html` page for your website. It gives an **instant quote** from your real prices and has the contract checkbox and pay buttons. Requests arrive by email, and you paste them into **Inspections → Import booking**.
+
+| Settings | The booking page your clients see |
+|---|---|
+| ![Website settings](docs/screenshots/desktop-website-booking.png) | ![Booking page](docs/screenshots/booking-page.png) |
+
+### Android app
+The Android app has the same features, laid out for one hand on site:
+* a bottom tab bar,
+* large buttons,
+* the camera for photos,
+* a floating mic button,
+* **Prev/Next** to move through every item of the report.
+
+| Dashboard | Inspection | Report sections | Writing an item |
+|---|---|---|---|
+| <img src="docs/screenshots/mobile-dashboard.png" width="200"> | <img src="docs/screenshots/mobile-inspection.png" width="200"> | <img src="docs/screenshots/mobile-report-sections.png" width="200"> | <img src="docs/screenshots/mobile-report-item.png" width="200"> |
+| **Report** | **Inspections** | **Outbox** | **More menu** |
+| <img src="docs/screenshots/mobile-report.png" width="200"> | <img src="docs/screenshots/mobile-inspections.png" width="200"> | <img src="docs/screenshots/mobile-automations.png" width="200"> | <img src="docs/screenshots/mobile-more.png" width="200"> |
+
+---
+
+## 🎨 Colour coding
+
+Only a few colours are used, and each one always means the same thing:
+
+| Colour | Inspection status | Defect severity |
+|---|---|---|
+| 🔵 Blue | Scheduled | Maintenance / minor |
+| 🟠 Orange | In progress | Recommendation |
+| 🟢 Green | Published / paid | — |
+| 🔴 Red | Cancelled / unpaid | **Safety hazard** |
+| ⚪ Gray | Unconfirmed / draft | — |
+
+Orange buttons are the main actions: *New Inspection*, *Start Report*, *Publish*.
+
+---
+
+## 💾 Where your data is saved
+
+| | Location | Backups |
+|---|---|---|
+| **Windows app** | `Documents\InspectPro Data\` holds `inspectpro-data.json` and a `photos\` folder. You can change this in **Settings → Backup & Data**. | A copy is saved automatically each day in `backups\`, and the last 60 days are kept. Put the folder in **OneDrive** for cloud backup. |
+| **Android app** | The app's own storage on the phone: `inspectpro/inspectpro-data.json` and `photos/`. | A daily copy is kept, plus **Backup data now**, which you can share to Google Drive. |
+| **Browser version** | The browser's storage. Clearing browser data erases it. | Use **Download full backup**. |
+
+* **Moving between PC and phone:** **Settings → Backup & Data → Download full backup** on one device, then **Restore from backup** on the other.
+* Your **Stripe key is never included** in backups.
+
+---
+
+## 🛠 How this repository works
+
+```
+inspectpro/
+├── desktop/        Windows app (Electron)
+│   ├── app/index.html      ← the InspectPro desktop app
+│   ├── main.js, preload.js ← saves data as files on your drive, talks to Stripe
+│   └── build-windows-exe.bat  build the EXE on your own PC (optional)
+├── mobile/         Android app (Capacitor)
+│   ├── www/index.html      ← the InspectPro mobile app
+│   ├── assets/             app icon and splash screen
+│   ├── keystore/           the app signing key (created automatically on the first build)
+│   └── scripts/patch-android.js  adds microphone and camera permissions
+├── docs/           download website (GitHub Pages) and screenshots
+│   ├── index.html          the download page
+│   ├── make-screenshots.js takes all the screenshots
+│   └── screenshots/
+└── .github/workflows/
+    ├── build-android-apk.yml   builds and publishes the APK
+    ├── build-windows-exe.yml   builds and publishes the installer and portable EXE
+    └── docs-screenshots.yml    updates the screenshots when the app changes
+```
+
+When a file changes, GitHub's computers do the rest (in the **Actions** tab):
+
+1. **Build Android APK** creates the Android project, adds permissions and icons, compiles, signs with your key, and publishes a release. It takes about 6 minutes.
+2. **Build Windows EXE** packages the desktop app with Electron into an installer and a portable EXE, then publishes a release. It takes about 5 minutes.
+3. **Update screenshots** opens both apps with demo data in a headless browser, takes all the screenshots above, and saves them in `docs/screenshots`.
+4. **GitHub Pages** publishes the `docs/` folder as the download website.
+
+---
+
+## 📦 What the Releases are
+
+A **Release** is a published version of the app with its files attached. Every build creates one automatically:
+
+| Release | Attached files |
+|---|---|
+| **InspectPro Windows 1.0.x** (tag `windows-v1.0.x`) | `InspectPro-Setup-1.0.x.exe` is the installer (most people want this). `InspectPro-Portable-1.0.x.exe` runs without installing. |
+| **InspectPro Android v1.x** (tag `android-v1.x`) | `InspectPro-Android-v1.x.apk` is the phone app. |
+
+The number at the end goes up by one with each build. The newest release is always at the top, and the download page always points to the newest one. *Source code (zip/tar.gz)* is added by GitHub automatically, and you don't need it.
+
+---
+
+## 🔄 Updating the app
+
+| What changed | Upload it as | Into folder |
+|---|---|---|
+| New `InspectPro Mobile.html` | `index.html` | `mobile/www/` |
+| New `InspectPro Desktop.html` | `index.html` | `desktop/app/` |
+
+To upload: open the folder on GitHub, then **Add file → Upload files → Commit changes**. The matching app rebuilds, the screenshots update, and a new release appears. Install it **over** the old version, and your data is kept.
+
+---
+
+## 💳 Stripe card payments
+
+1. At dashboard.stripe.com, go to **Developers → API keys → Create restricted key**. Give it these permissions:
    * Products: Write
    * Prices: Write
    * Payment Links: Write
    * Checkout Sessions: Read
-2. Paste the key into InspectPro and press **Test**.
-3. On any inspection, go to **Payment → Create Stripe payment link**. The link is for the exact balance.
-4. Click **Send to client**. The email or text includes the link.
-5. When the client pays, InspectPro records the payment **automatically**. It checks every 5 minutes while the app is open, or you can press *Check for payment*.
+2. In InspectPro, go to **Settings → Payments**, paste the key and press **Test**.
+3. On an inspection, go to **Payment → Create Stripe payment link → Send to client**.
+4. When the client pays, the payment is recorded automatically. InspectPro checks every 5 minutes while it's open.
 
-Start with a **test** key (`rk_test_…`) and Stripe's test card `4242 4242 4242 4242`, then switch to your live key.
+Start with a **test** key (`rk_test_…`) and the card `4242 4242 4242 4242`.
 
-## Troubleshooting
+---
+
+## ❓ Troubleshooting
 
 | Problem | Fix |
 |---|---|
-| A build shows a red ✗ | Open the run, then the failed step, and read the last lines. First try **Re-run all jobs**. If it fails again, copy the error to Claude. |
-| Android says "App not installed" when updating | The signing key changed. Keep `mobile/keystore/inspectpro.jks` exactly as it is. |
-| Voice on Windows | Click a text box and press **Windows key + H**. That's Windows' built-in voice typing, and it works in every box. |
-| Voice on Android says "not available" | Update the **Google** app and **Speech Recognition & Synthesis** from the Play Store. |
-| Android printing | Use **Download report file**, then share or print it from the Share sheet. |
+| A build has a red ✗ in **Actions** | Open it, click the failed step and read the last lines. Try **Re-run all jobs**. If it still fails, ask Claude and include the error. |
+| "Windows protected your PC" | Click **More info → Run anyway**. The app isn't code-signed. |
+| Android says "App not installed" when updating | The signing key changed. Don't delete or replace `mobile/keystore/release.jks`. |
+| Voice doesn't work on Android | Update the **Google** app and **Speech Recognition & Synthesis** from the Play Store. |
+| Voice on Windows | Click a text box and press **Windows key + H**. |
+| Printing on Android | Use **Download report file**, then share or print it. |
+
+<sub>Screenshots are generated automatically from demo data. The names and addresses in them are fictional.</sub>
