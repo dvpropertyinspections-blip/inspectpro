@@ -1,0 +1,6 @@
+node_modules/
+mobile/android/
+desktop/dist/
+*.apk
+*.exe
+.DS_Store

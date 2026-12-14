@@ -1,0 +1,39 @@
+{
+  "name": "inspectpro-desktop",
+  "productName": "InspectPro",
+  "version": "1.0.0",
+  "description": "InspectPro home inspection software for Windows. All data is saved in files on your computer.",
+  "author": "DV Property Inspections",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "ca.dvproperty.inspectpro",
+    "productName": "InspectPro",
+    "copyright": "DV Property Inspections",
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": [ "main.js", "preload.js", "app/**/*", "build/icon.png" ],
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [ { "target": "nsis", "arch": [ "x64" ] }, { "target": "portable", "arch": [ "x64" ] } ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "InspectPro",
+      "artifactName": "InspectPro-Setup-${version}.exe",
+      "deleteAppDataOnUninstall": false
+    },
+    "portable": { "artifactName": "InspectPro-Portable-${version}.exe" }
+  }
+}
