@@ -43,6 +43,29 @@ jobs:
           name: InspectPro Windows 1.0.${{ github.run_number }}
           files: desktop/dist/*.exe
           body: |
-            **InspectPro-Setup** = installer (recommended, adds Start-menu and desktop shortcuts).
-            **InspectPro-Portable** = runs without installing.
-            Your data is saved in Documents\InspectPro Data and is kept when you update.
+            ## 💻 InspectPro for Windows — version 1.0.${{ github.run_number }}
+
+            **InspectPro** is DV Property Inspections' home-inspection software for the office: dashboard, calendar, bookings, full report writer, templates, contacts, contracts, payments (Stripe), automations, metrics and a website booking page — working completely offline.
+
+            ### ⬇️ Which file do I download?
+            | File | What it is | Who it's for |
+            |---|---|---|
+            | **InspectPro-Setup-1.0.${{ github.run_number }}.exe** | Installer — adds Start-menu & desktop shortcuts and can be uninstalled normally | ✅ **Most people** |
+            | **InspectPro-Portable-1.0.${{ github.run_number }}.exe** | Runs straight away, nothing installed — good for a USB stick | Trying it out / shared PCs |
+            | Source code (zip / tar.gz) | Added automatically by GitHub | Not needed |
+
+            ### 🖥️ How to install
+            1. Download **InspectPro-Setup-1.0.${{ github.run_number }}.exe** and open it.
+            2. If Windows shows *"Windows protected your PC"*, click **More info → Run anyway** (the app isn't code-signed — a signing certificate costs money; the file is built by GitHub from this repository's source).
+            3. Follow the installer. Open **InspectPro** from the Start menu or desktop.
+
+            ### 🔄 Updating
+            Run the new Setup file over the old version. Your data is kept.
+
+            ### 💾 Where is my data?
+            In plain files on your drive: **Documents\\InspectPro Data** — `inspectpro-data.json`, a `photos` folder, and automatic daily copies in `backups` (last 60 days). You can move the folder (e.g. into OneDrive for automatic cloud backup) in **Settings → Backup & Data**.
+
+            ### 🎤 Voice
+            In the Windows app, click any text box and press **Windows key + H** to dictate with Windows voice typing — the smart deficiency search matches what you say instantly.
+
+            _Built automatically from commit ${{ github.sha }}._
