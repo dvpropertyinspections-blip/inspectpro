@@ -81,4 +81,30 @@ jobs:
           tag_name: android-v1.${{ github.run_number }}
           name: InspectPro Android v1.${{ github.run_number }}
           files: mobile/InspectPro-Android-v1.${{ github.run_number }}.apk
-          body: Install the .apk on your Android phone. Installing over an older version keeps your data.
+          body: |
+            ## 📱 InspectPro for Android — version 1.${{ github.run_number }}
+
+            **InspectPro** is DV Property Inspections' home-inspection app: book inspections, write reports on site with photos and voice, get contracts signed, take payments and send the finished report — all on your phone, even with no internet.
+
+            ### ⬇️ Which file do I download?
+            | File | What it is |
+            |---|---|
+            | **InspectPro-Android-v1.${{ github.run_number }}.apk** | The app. Tap it on your Android phone to install. |
+            | Source code (zip / tar.gz) | Added automatically by GitHub — you don't need these. |
+
+            ### 📲 How to install
+            1. Tap **InspectPro-Android-v1.${{ github.run_number }}.apk** above (on your phone).
+            2. Open the downloaded file. If Android asks, allow **Install unknown apps** for your browser / Files app.
+            3. Tap **Install**, then **Open**.
+            4. Allow **Microphone** (voice search & dictation) and **Camera** (photos) when asked.
+
+            ### 🔄 Updating
+            Install this file **over** your current InspectPro — your inspections, photos and settings are kept (they are stored on the phone, not inside the app file). Back up first from **More → Backup data now** if you like.
+
+            ### 💾 Where is my data?
+            Everything is saved on the phone in the app's private storage (`inspectpro/inspectpro-data.json` + a `photos` folder) with an automatic daily copy. Nothing is uploaded anywhere unless you send it.
+
+            ### ✨ Highlights
+            Dashboard · calendar · inspection booking with automatic pricing (sq-ft tiers, add-ons, GST) · report writer with comment library and colour-coded defects (🔴 safety · 🟠 recommendation · 🔵 maintenance) · voice deficiency search · photo markup · e-signed contracts · Stripe / PayPal / e-Transfer payments · email & text templates and automations · repair-request builder · metrics · backup & restore.
+
+            _Built automatically from commit ${{ github.sha }}._
