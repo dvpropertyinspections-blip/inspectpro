@@ -195,6 +195,43 @@ body{font-family:"Open Sans","Segoe UI",system-ui,-apple-system,Roboto,sans-seri
 .rp-foot{margin-top:30px;padding-top:14px;border-top:1px solid #e3e7ee;font-size:12px;color:#777;text-align:center}
 @media(max-width:700px){.report{padding:18px 14px;border-radius:0;box-shadow:none}.rp-coverimg img{width:100%;height:200px}.rp-ph img{width:calc(50% - 4px);height:120px}.rp-cover h1{font-size:22px}}
 @media print{body{background:#fff!important}.side,.topbar,.appbar,.tabbar,.no-print,.toast{display:none!important}.main,.m-main,.content{margin:0!important;padding:0!important}.report{box-shadow:none;padding:0;max-width:none}.rp-sec{break-before:auto}}
+/* ===== DV Property Inspections report style (full + summary) ===== */
+.sr-wrap{padding:10px 0 40px}
+.sr-report{font-family:"Open Sans","Segoe UI",Arial,sans-serif;color:#222;font-size:13px;line-height:1.45}
+.sr-sheet{background:#fff;width:100%;max-width:794px;margin:0 auto 22px;padding:22px 38px 26px;box-shadow:0 1px 6px rgba(0,0,0,.15);min-height:500px;display:flex;flex-direction:column}
+.sr-sheet>.sr-ft{margin-top:auto}
+.sr-hd,.sr-ft{display:flex;justify-content:space-between;font-size:9.5px;color:#444}.sr-hd{border-bottom:1px solid #ccc;padding-bottom:5px;margin-bottom:18px}.sr-ft{border-top:1px solid #ccc;padding-top:5px;margin-top:24px}
+.sr-title{text-align:center;font-weight:300;font-size:24px;text-transform:uppercase;letter-spacing:.02em;margin:8px 0 26px;color:#222}
+.sr-h{color:#3b8ad8;font-size:15px;font-weight:600;border-bottom:1.5px solid #3b8ad8;padding-bottom:3px;margin:22px 0 12px}
+.sr-info{margin:0 0 10px;break-inside:avoid}.sr-info b{display:block;font-size:12px;font-weight:700}.sr-info b em{font-style:normal;color:#111}.sr-info p{margin:2px 0 4px 6px;font-size:12px}
+.sr-info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 16px;margin-bottom:6px}
+.sr-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:8px 0 14px}.sr-grid img{width:100%;height:190px;object-fit:cover;display:block;cursor:zoom-in}
+.sr-lim{border-bottom:1px solid #ddd;padding:6px 0 10px;margin-bottom:6px;break-inside:avoid}.sr-lim small,.sr-def small{color:#777;font-size:11px;font-weight:300}.sr-lim h4,.sr-def h4{margin:1px 0 4px;font-size:13.5px;font-weight:700;text-transform:uppercase;letter-spacing:.01em}.sr-lim p{margin:3px 0;font-size:12px}
+.sr-def{display:grid;grid-template-columns:1fr 230px;gap:4px 16px;border-bottom:1px solid #ccc;padding:14px 0 16px;break-inside:avoid}.sr-def-main{min-width:0}.sr-def:not(:has(.sr-def-ph)){grid-template-columns:1fr}
+.sr-def-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.sr-def-txt p{margin:4px 0;font-size:12px}
+.sr-def-ph img{width:100%;height:280px;object-fit:cover;display:block;cursor:zoom-in}.sr-def>.sr-grid{grid-column:1/-1}
+.sr-badge{display:inline-flex;align-items:center;gap:6px;color:#fff;font-size:11px;padding:4px 12px 4px 5px;border-radius:14px;white-space:nowrap;flex:none}.sr-badge.r{background:#f7941d}.sr-badge.m{background:#36709b}.sr-badge.s{background:#e5392b}
+.sr-rec{margin:6px 0 0;font-size:12px}.sr-rec small{display:block;color:#777;font-size:11px}.sr-loc{font-size:11.5px;color:#555;margin:4px 0 0}
+.sr-cover{padding:28px 30px}.sr-cov-top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px}.sr-logo{width:150px;height:120px;border:1px solid #eee;display:flex;align-items:center;justify-content:center;padding:8px}.sr-logo img{max-width:100%;max-height:100%}.sr-logo.sm{width:95px;height:80px}
+.sr-logo-txt{font-weight:700;color:#2e6896;text-align:center;font-size:14px}
+.sr-cov-co{text-align:right}.sr-cov-co h2{font-weight:400;font-size:20px;text-transform:uppercase;margin:0 0 2px;letter-spacing:.02em}.sr-cov-co a,.sr-person a,.sr-sumhead-r a{display:block;color:#3b8ad8;font-size:12px;text-decoration:none}
+.sr-cov-photo{width:290px;height:390px;margin:26px auto 22px;background:#f2f2f2}.sr-cov-photo img{width:100%;height:100%;object-fit:cover}
+.sr-cov-svc{text-align:center;font-weight:300;font-size:19px;letter-spacing:.02em;margin:6px 0 16px}.sr-cov-addr{text-align:center;font-size:15px;margin:0 0 8px}.sr-cov-cl{text-align:center;color:#666;font-size:12px;margin:0}.sr-cov-cl small{font-size:10.5px}
+.sr-cov-people{display:flex;justify-content:space-around;border-top:1px solid #ccc;margin-top:24px;padding-top:20px}
+.sr-person{text-align:center;font-size:12px;min-width:180px}.sr-person small{display:block;color:#888;font-size:11px;margin-top:6px}.sr-person b{display:block;font-weight:400;font-size:13px}.sr-person span{display:block;font-size:11px;color:#666}
+.sr-face{width:96px;height:96px;border-radius:50%;object-fit:cover;display:block;margin:0 auto}.sr-face.blank{background:#d6d9dd;color:#fff;font-size:30px;display:flex;align-items:center;justify-content:center}.sr-face.sm{width:46px;height:46px}
+.sr-toc{max-width:100%}.sr-toc a{display:flex;align-items:baseline;gap:6px;color:#222;text-decoration:none;font-size:13px;padding:5px 0;border-bottom:1px dashed #ccc}.sr-toc a i{flex:1}
+.sr-counts{display:flex;justify-content:space-around;border-bottom:1px solid #ccc;padding:4px 0 24px;margin-bottom:24px}.sr-counts div{text-align:center}.sr-counts b{display:flex;width:74px;height:74px;border-radius:50%;color:#fff;font-size:34px;font-weight:600;align-items:center;justify-content:center;margin:0 auto 8px}.sr-counts span{font-size:11px;color:#444;letter-spacing:.02em}
+.sr-sumlist a{display:flex;gap:6px;align-items:flex-start;color:#3b8ad8;text-decoration:none;font-size:12.5px;padding:2.5px 0}.sr-sumlist svg{flex:none;margin-top:2px}
+.sr-auto{font-size:12.5px;color:#333;background:#f6f8fb;border-left:3px solid #3b8ad8;padding:8px 12px;margin:0 0 14px}
+.sr-sop{margin-bottom:10px;font-size:12px}.sr-sop b{display:block;font-size:12.5px}.sr-sop p{margin:2px 0}.sr-foot-note{font-size:11px;color:#666;margin-top:16px}
+.sr-sumhead{display:grid;grid-template-columns:110px 1fr auto;gap:16px;align-items:start;border-bottom:1px solid #ccc;padding-bottom:18px;margin-bottom:6px}.sr-sumhead-mid h2{margin:2px 0 4px;font-weight:400;font-size:19px;text-transform:uppercase}.sr-sumhead-mid .addr{margin:0;font-size:15px;color:#444}.sr-sumhead-mid .cl{margin:4px 0 0;font-size:11px;color:#777}
+.sr-sumhead-r{display:flex;gap:10px;text-align:right;font-size:12px}.sr-sumhead-r b{display:block;font-weight:400}.sr-sumhead-r span{display:block;font-size:11px}
+.sr-kind{margin:0 8px 0 0}.sr-kind button{padding:8px 14px}
+@media(max-width:820px){.sr-sheet{padding:16px 14px;margin-bottom:12px}.sr-def{grid-template-columns:1fr}.sr-def-ph img{height:220px}.sr-info-grid,.sr-grid{grid-template-columns:1fr 1fr}.sr-grid img{height:140px}.sr-cov-photo{width:70%;height:300px}.sr-cov-top{flex-direction:column;align-items:center}.sr-cov-co{text-align:center}.sr-sumhead{grid-template-columns:1fr}.sr-sumhead-r{text-align:left}.sr-counts b{width:60px;height:60px;font-size:28px}}
+@media print{.sr-wrap{padding:0}.sr-sheet{box-shadow:none;max-width:none;padding:0;margin:0;min-height:0;break-before:page;display:block}.sr-sheet:first-child{break-before:auto}.sr-hd,.sr-ft{display:none}.sr-cover{padding:0}.sr-grid img{height:170px}}
+.sr-report,.sr-report *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+@media print{.sp-top,.sp-nav,.sp-band,.foot,.viewbar,.warn-note,.fab-mic,.r-nav{display:none!important}.content.wrap{padding:0!important;max-width:none!important}body{background:#fff!important}}
 </style><style>body{padding-bottom:calc(68px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
 .appbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;background:var(--card);border-bottom:1px solid var(--line);min-height:56px}.appbar h1{flex:1;font-size:18px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.appbar-r{display:flex}
 .brand-sm .logo-mark,.brand-sm .logo-img{width:34px;height:34px;border-radius:9px;font-size:13px}.logo-mark{background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800}.logo-img{object-fit:contain}
@@ -449,13 +486,16 @@ function linkRules(db) { (db.automations || []).forEach(r => { if (r.tpl && !r.t
 const SEV = { 1: { name: 'Maintenance / Minor', short: 'Maintenance', cls: 'sev1' }, 2: { name: 'Recommendation', short: 'Recommend', cls: 'sev2' }, 3: { name: 'Safety Hazard', short: 'Safety', cls: 'sev3' } };
 const STATUS_ITEM = { IN: 'Inspected', NI: 'Not Inspected', NP: 'Not Present' };
 
+const REPORT_INTRO = 'This inspection was conducted in accordance with the InterNACHI Standards of Practice. The inspection is a visual, non-invasive inspection of the readily accessible systems and components of the property at the time of inspection.\nThe purpose of the inspection is to identify material defects and significant safety concerns that were observable on the day of inspection. The inspection is not technically exhaustive and does not include dismantling, destructive testing, or specialized engineering analysis.\nOnly representative samples of components may be inspected. The inspection does not determine compliance with building codes, bylaws, or manufacturer specifications.';
+const REPORT_CLIMATE = 'Due to Northern Alberta climate conditions, snow cover, frozen ground, ice, low temperatures, or seasonal shutdown of systems may limit portions of the inspection.\nRoof coverings, flashing details, exterior grading, drainage systems, air conditioning equipment, exterior plumbing components, and other exterior elements may not be fully accessible during certain seasons.\nThe inspection reflects conditions observed at the time of inspection only.';
+const REPORT_SCOPE = 'The inspection is limited to visible and accessible areas. The inspector does not move personal belongings, furniture, floor coverings, ceiling finishes, wall coverings, insulation, snow, ice, debris, or stored items.\nConcealed, latent, or hidden defects may exist. Systems and components that are underground, behind walls, above ceilings, beneath insulation, or otherwise inaccessible are excluded from inspection.\nThe absence of comments on any system or component should not be interpreted as approval, warranty, or guarantee of its condition.';
 function seed() {
   const tpl = parseTemplate('DV Property Inspections – Residential', TEMPLATE_DSL);
   const sqTiers = [[0, 1500, 0, 0], [1500, 2000, 0, 0.5], [2000, 2500, 75, 0.75], [2500, 3000, 100, 1], [3000, 3500, 150, 1.25], [3500, 4000, 175, 1.5], [4000, 99999, 250, 2]].map(([min, max, fee, hours]) => ({ min, max, fee, hours }));
   const asb = { id: uid(), name: 'Asbestos Testing', fee: 0, hours: 0 };
   return {
     version: 1,
-    company: { name: 'DV Property Inspections', inspector: 'Dhiraj Verma', inspectors: ['Dhiraj Verma'], phone: '', email: '', address: '', website: '', license: '', currency: 'CAD', taxName: 'GST', taxRate: 5, logo: '', reportIntro: 'Thank you for choosing DV Property Inspections. This report is a visual, non-invasive evaluation of the readily accessible systems and components of the home at the time of inspection.', reportFooter: 'This report is the exclusive property of the client and the inspection company.', availability: { start: '09:00', end: '17:00', days: [1, 2, 3, 4, 5, 6] }, accent: '#3451d1' },
+    company: { name: 'DV Property Inspections', inspector: 'Dhiraj Verma', inspectors: ['Dhiraj Verma'], phone: '+1780-880-2142', email: 'inspections@dvfacility.com', address: 'Fort McMurray, AB', website: 'https://dvpropertyinspections.com/', license: '', designation: 'CPI', inspectorPhoto: '', reportClimate: REPORT_CLIMATE, reportScope: REPORT_SCOPE, currency: 'CAD', taxName: 'GST', taxRate: 5, logo: '', reportIntro: REPORT_INTRO, reportFooter: 'This report is the exclusive property of the client and the inspection company.', availability: { start: '09:00', end: '17:00', days: [1, 2, 3, 4, 5, 6] }, accent: '#3451d1' },
     services: [
       { id: uid(), name: 'Residential Inspection', category: 'Residential', description: 'Our inspection covers roofing, exterior, structure, electrical, HVAC systems, insulation, ventilation, plumbing, interior components, safety items, and much more.', base: 525, hours: 3, modifiers: sqTiers, addons: [asb], templateId: tpl.id, agreementId: null },
       { id: uid(), name: 'Townhouse Inspection', category: 'Residential', description: 'Full inspection of a townhouse unit.', base: 450, hours: 2.5, modifiers: [], addons: [{ ...asb, id: uid() }], templateId: tpl.id },
@@ -480,6 +520,7 @@ function seed() {
       { id: uid(), trigger: "Post-Inspection: Client's Agent", to: 'agent', subject: 'Report ready – {{address}}', body: 'Hi {{agent_first}},\n\nThe report for {{client_name}} at {{address}} has been delivered.\n\nThanks for the referral!\n{{inspector}}' },
       { id: uid(), trigger: 'Review Request', to: 'client', subject: 'How did we do?', body: 'Hi {{client_first}},\n\nThank you for choosing {{company}}. If you have a minute, a review would mean a lot to a small local business.\n\n{{inspector}}', sms: 'Hi {{client_first}}, thanks for choosing {{company}}! A quick review would mean a lot to us.' },
       { id: uid(), trigger: 'Payment Request', to: 'client', subject: 'Payment for your inspection at {{address}}', body: 'Hi {{client_first}},\n\nThe balance for your inspection at {{address}} is {{due}}. You can pay securely here:\n\n{{pay_links}}\n\nThank you!\n{{inspector}}\n{{company}}', sms: 'Hi {{client_first}}, your inspection balance is {{due}}. Pay here: {{pay_link}} – {{company}}' },
+      { id: uid(), trigger: 'Contract for Signature', to: 'client', subject: 'Please sign your inspection agreement – {{address}}', body: 'Hi {{client_first}},\n\nThank you for booking your inspection with {{company}} on {{date}} at {{time}} at {{address}}.\n\nPlease review and sign the inspection agreement online (takes about a minute):\n{{sign_link}}\n\nWhen you press "Sign", your email app opens with a short reply — just press Send.\n\nThanks,\n{{inspector}}\n{{company_phone}}', sms: 'Hi {{client_first}}, please sign your inspection agreement for {{address}}: {{sign_link}} – {{company}}' },
       { id: uid(), trigger: 'Contract Reminder', to: 'client', subject: 'Please sign your inspection agreement – {{address}}', body: 'Hi {{client_first}},\n\nBefore your inspection on {{date}} we need the inspection agreement signed. It only takes a minute — reply to this email or we can sign on site.\n\nThanks,\n{{inspector}}', sms: 'Hi {{client_first}}, reminder to sign your inspection agreement before {{date}}. – {{company}}' },
       { id: uid(), trigger: 'Cancellation', to: 'client', subject: 'Inspection cancelled – {{address}}', body: 'Hi {{client_first}},\n\nYour inspection on {{date}} at {{address}} has been cancelled. Reply to reschedule.\n\n{{inspector}}' }
     ],
@@ -503,6 +544,8 @@ function load() {
   linkRules(DB);
   DB.agreements.forEach(a => { if (!a.html) a.html = agreementHTML(a); a.services ||= []; });
   if (DB.company.accent === '#1f6feb') DB.company.accent = '#3451d1';
+  const FC = fresh.company; ['phone', 'email', 'website', 'designation', 'reportClimate', 'reportScope'].forEach(k => { if (!DB.company[k]) DB.company[k] = FC[k]; });
+  if (/^Thank you for choosing DV Property Inspections\. This report is a visual/.test(DB.company.reportIntro || '')) DB.company.reportIntro = FC.reportIntro;
 }
 let saveTimer;
 function save() {
@@ -603,7 +646,7 @@ function mergeFields(i, text, html) {
     company: DB.company.name, company_phone: DB.company.phone, company_email: DB.company.email, inspector: i.inspector || DB.company.inspector,
     address: fullAddr(i), date: fmtDate(i.datetime), time: fmtTime(i.datetime), client_name: cname(c), client_first: c?.first || 'there', agent_name: cname(ag), agent_first: ag?.first || 'there',
     total: money(p.total), due: money(p.due), defect_count: st.defectCount, safety_count: st.defects[3], order_id: i.orderId || '',
-    pay_links: payText(i), pay_link: (payLinks(i).find(l => l.url) || {}).url || DB.payments?.etransfer || ''
+    sign_link: i.signLink || '(open the inspection and use Sign Contract → Email to client)', pay_links: payText(i), pay_link: (payLinks(i).find(l => l.url) || {}).url || DB.payments?.etransfer || ''
   };
   return String(text || '').replace(/\{\{(\w+)\}\}/g, (m, k) => { const v = map[k]; return v == null ? m : html ? esc(v).replace(/\n/g, '<br>') : v; });
 }
@@ -885,6 +928,8 @@ function moreInspActions(id) {
     <button onclick="closeModal();duplicateInsp('${id}')">Duplicate / Re-inspection</button>
     <button onclick="closeModal();addTask({inspectionId:'${id}'})">Add task</button>
     <button onclick="closeModal();go('repair/${id}')">Repair request builder</button>
+    <button onclick="closeModal();emailContract('${id}')">Email contract to client for e-signature</button>
+    <button onclick="closeModal();importSigned('${id}')">Import signed contract (client's reply)</button>
     <button onclick="closeModal();fetchWeather('${id}')">Record current weather</button>
     <button onclick="closeModal();payModal('${id}')">Payment links / request payment</button>
     <button onclick="closeModal();downloadICS('${id}')">Add to calendar (.ics)</button>
@@ -1317,9 +1362,10 @@ function vSettings() {
     <div class="row2"><div><label class="lbl">Company name</label><input class="in" name="name" value="${esc(C.name)}"></div><div><label class="lbl">Primary inspector</label><input class="in" name="inspector" value="${esc(C.inspector)}"></div></div>
     <label class="lbl">All inspectors (comma separated)</label><input class="in" name="inspectorsText" value="${esc((C.inspectors || [C.inspector]).join(', '))}">
     <div class="row2"><div><label class="lbl">Phone</label><input class="in" name="phone" value="${esc(C.phone)}"></div><div><label class="lbl">Email</label><input class="in" name="email" value="${esc(C.email)}"></div></div>
-    <label class="lbl">Address</label><input class="in" name="address" value="${esc(C.address)}"><div class="row2"><div><label class="lbl">Website</label><input class="in" name="website" value="${esc(C.website)}"></div><div><label class="lbl">Licence #</label><input class="in" name="license" value="${esc(C.license)}"></div></div>
+    <label class="lbl">Address</label><input class="in" name="address" value="${esc(C.address)}"><div class="row3"><div><label class="lbl">Website</label><input class="in" name="website" value="${esc(C.website)}"></div><div><label class="lbl">Licence #</label><input class="in" name="license" value="${esc(C.license)}"></div><div><label class="lbl">Designation (shown on reports)</label><input class="in" name="designation" value="${esc(C.designation || '')}" placeholder="CPI"></div></div>
     <div class="row3"><div><label class="lbl">Currency</label><input class="in" name="currency" value="${esc(C.currency)}"></div><div><label class="lbl">Tax name</label><input class="in" name="taxName" value="${esc(C.taxName)}"></div><div><label class="lbl">Tax %</label><input class="in" type="number" step="0.01" name="taxRate" value="${esc(C.taxRate)}"></div></div></form>
-    <label class="lbl">Logo</label><div class="row gap">${C.logo ? `<img src="${C.logo}" class="logo-prev">` : ''}<label class="btn sm">Upload logo<input type="file" accept="image/*" hidden onchange="compressImage(this.files[0],400,.85).then(d=>{DB.company.logo=d;save();render()})"></label>${C.logo ? `<button class="btn sm" onclick="DB.company.logo='';save();render()">Remove</button>` : ''}</div>`);
+    <label class="lbl">Logo</label><div class="row gap">${C.logo ? `<img src="${C.logo}" class="logo-prev">` : ''}<label class="btn sm">Upload logo<input type="file" accept="image/*" hidden onchange="compressImage(this.files[0],400,.85).then(d=>{DB.company.logo=d;save();render()})"></label>${C.logo ? `<button class="btn sm" onclick="DB.company.logo='';save();render()">Remove</button>` : ''}</div>
+    <label class="lbl">Inspector photo (cover page &amp; summary)</label><div class="row gap">${C.inspectorPhoto ? `<img src="${C.inspectorPhoto}" class="logo-prev" style="border-radius:50%">` : ''}<label class="btn sm">Upload photo<input type="file" accept="image/*" hidden onchange="compressImage(this.files[0],300,.85).then(d=>{DB.company.inspectorPhoto=d;save();render()})"></label>${C.inspectorPhoto ? `<button class="btn sm" onclick="DB.company.inspectorPhoto='';save();render()">Remove</button>` : ''}</div>`);
   if (UI.stab === 'services') b = DB.services.map((s, k) => card(esc(s.name), `<form class="form" oninput="svcEdit(${k},this)"><div class="row2"><div><label class="lbl">Name</label><input class="in" name="name" value="${esc(s.name)}"></div><div><label class="lbl">Category</label><input class="in" name="category" value="${esc(s.category)}"></div></div>
     <label class="lbl">Description</label><textarea class="in" name="description">${esc(s.description)}</textarea>
     <div class="row3"><div><label class="lbl">Base cost</label><input class="in" type="number" step="0.01" name="base" value="${s.base}"></div><div><label class="lbl">Base hours</label><input class="in" type="number" step="0.25" name="hours" value="${s.hours}"></div><div><label class="lbl">Template</label><select class="in" name="templateId"><option value="">None</option>${DB.templates.map(t => `<option value="${t.id}" ${t.id === s.templateId ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select></div></div></form>
@@ -1331,7 +1377,9 @@ function vSettings() {
   if (UI.stab === 'payments') b = paymentSettings();
   if (UI.stab === 'website') b = websiteSettings();
   if (UI.stab === 'lists') b = [['referralSources', 'Referral sources'], ['contractorTypes', 'Contractor types for repair recommendations'], ['locationTags', 'Location tags']].map(([k, l]) => card(l, `<p class="muted sm">One per line</p><textarea class="in" rows="8" oninput="DB.${k}=this.value.split('\\n').map(s=>s.trim()).filter(Boolean);saveSoon()">${esc(DB[k].join('\n'))}</textarea>`)).join('');
-  if (UI.stab === 'report') b = card('Report text', `<label class="lbl">Introduction (top of every report)</label><textarea class="in" rows="5" oninput="DB.company.reportIntro=this.value;saveSoon()">${esc(C.reportIntro)}</textarea><label class="lbl">Footer / disclaimer</label><textarea class="in" rows="4" oninput="DB.company.reportFooter=this.value;saveSoon()">${esc(C.reportFooter)}</textarea><label class="lbl">Accent colour</label><input type="color" value="${esc(C.accent || '#1f6feb')}" oninput="DB.company.accent=this.value;applyAccent();saveSoon()">`);
+  if (UI.stab === 'report') b = card('Report text', `<label class="lbl">Inspection overview (section 1 of the full report)</label><textarea class="in" rows="6" oninput="DB.company.reportIntro=this.value;saveSoon()">${esc(C.reportIntro)}</textarea>
+    <label class="lbl">Cold climate &amp; seasonal limitations</label><textarea class="in" rows="5" oninput="DB.company.reportClimate=this.value;saveSoon()">${esc(C.reportClimate || '')}</textarea>
+    <label class="lbl">Scope and limitations</label><textarea class="in" rows="5" oninput="DB.company.reportScope=this.value;saveSoon()">${esc(C.reportScope || '')}</textarea><label class="lbl">Footer / disclaimer</label><textarea class="in" rows="4" oninput="DB.company.reportFooter=this.value;saveSoon()">${esc(C.reportFooter)}</textarea><label class="lbl">Accent colour</label><input type="color" value="${esc(C.accent || '#1f6feb')}" oninput="DB.company.accent=this.value;applyAccent();saveSoon()">`);
   if (UI.stab === 'availability') { const av = C.availability; b = card('Regular schedule', `<div class="row2"><div><label class="lbl">Start</label><input class="in" type="time" value="${av.start}" oninput="DB.company.availability.start=this.value;saveSoon()"></div><div><label class="lbl">End</label><input class="in" type="time" value="${av.end}" oninput="DB.company.availability.end=this.value;saveSoon()"></div></div><div class="row gap wrap">${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d, k) => `<label class="chk"><input type="checkbox" ${av.days.includes(k) ? 'checked' : ''} onchange="const a=DB.company.availability.days;this.checked?a.push(${k}):a.splice(a.indexOf(${k}),1);save()"><span>${d}</span></label>`).join('')}</div><p class="muted sm">You'll see a warning when booking outside these hours or on a day that already has an inspection.</p>`); }
   if (UI.stab === 'data') b = card('Backup & restore', `<p>All data is stored on this device (inspections & settings in local storage, photos in the browser's photo database). Back up regularly — and use a backup file to move data between your computer and phone.</p>
     <div class="row gap wrap"><button class="btn primary" onclick="backupNow()">Download full backup (with photos)</button><button class="btn" onclick="backupNow(true)">Backup without photos</button><label class="btn">Restore from backup<input type="file" accept=".json" hidden onchange="restore(this.files[0])"></label></div>
@@ -1405,8 +1453,8 @@ const Voice = {
   async listen(onPartial, onFinal, prompt = 'Speak now') {
     if (isNative() && window.Capacitor.Plugins?.SpeechRecognition) {
       const SR = window.Capacitor.Plugins.SpeechRecognition;
-      try { const p = await SR.requestPermissions(); if (p && p.speechRecognition && p.speechRecognition !== 'granted') { toast('Microphone permission denied', 'err'); onFinal(''); return; }
-        this.listening = true; const r = await SR.start({ language: navigator.language || 'en-US', maxResults: 3, prompt, partialResults: false, popup: true }); this.listening = false; onFinal((r && r.matches && r.matches[0]) || ''); }
+      try { let p = await SR.checkPermissions(); if (p.speechRecognition !== 'granted') p = await SR.requestPermissions(); if (p && p.speechRecognition && p.speechRecognition !== 'granted') { toast('Microphone permission denied', 'err'); onFinal(''); return; }
+        this.listening = true; const r = await SR.start({ language: navigator.language || 'en-US', maxResults: 3, prompt, partialResults: false, popup: false }); this.listening = false; onFinal((r && r.matches && r.matches[0]) || ''); }
       catch (e) { this.listening = false; toast('Voice: ' + (e.message || e), 'err'); onFinal(''); }
       return;
     }
@@ -1587,7 +1635,7 @@ function signModal(id) {
     <div class="agree-doc" id="agtxt">${mergeHTML(i, agreementHTML(ags[0]))}</div>
     <label class="chk"><input type="checkbox" id="agok"><span>I have read and agree to this contract.</span></label>
     <label class="lbl">Client full name</label><input class="in" id="signame" value="${esc(cname(c))}"><label class="lbl">Signature</label><canvas id="sigpad" class="sigpad" width="700" height="200"></canvas><button class="link" onclick="initSig()">Clear signature</button>`,
-    [{ label: 'Cancel' }, { label: 'Sign & save', cls: 'primary', fn: () => {
+    [{ label: 'Cancel' }, { label: '✉ Email to client to sign', fn: () => { emailContract(id, $('#agsel').value); return false; } }, { label: 'Sign & save', cls: 'primary', fn: () => {
       const cv = $('#sigpad'); if (!$('#agok').checked) { toast('Please tick “I agree”', 'err'); return false; } if (!cv._drawn) { toast('Please sign in the box', 'err'); return false; }
       const a = DB.agreements.find(x => x.id === $('#agsel').value);
       i.agreementSigned = { name: $('#signame').value, at: new Date().toISOString(), sig: cv.toDataURL('image/png'), agreement: a.name, html: mergeHTML(i, agreementHTML(a)) }; logEv(i, 'Contract signed by ' + $('#signame').value); save(); toast('Contract signed'); render(); } }], { noFocus: true, wide: true });
@@ -1836,7 +1884,7 @@ function annDraw() {
     x.shadowBlur = 0;
   });
 }
-async function viewPhoto(pid) { const u = await photoURL(pid); const orig = await PhotoDB.get(pid + '_orig'); modal('Photo', `<img src="${u}" class="ph-full">`, [...(orig ? [{ label: 'Restore original', fn: async () => { await PhotoDB.put(pid, orig); photoCache[pid] = orig; render(); } }] : []), { label: 'Mark up', cls: 'primary', fn: () => { setTimeout(() => annotatePhoto(pid), 50); } }, { label: 'Close' }], { wide: true }); }
+async function viewPhoto(pid) { const u = await photoURL(pid); const orig = await PhotoDB.get(pid + '_orig'); modal('Photo', `<img src="${u}" class="ph-full">`, [...(orig ? [{ label: 'Restore original', fn: async () => { await PhotoDB.put(pid, orig); photoCache[pid] = orig; render(); } }] : []), ...(route().v === 'report' ? [{ label: 'Use as cover photo', fn: () => setCover(pid, route().id) }] : []), { label: 'Mark up', cls: 'primary', fn: () => { setTimeout(() => annotatePhoto(pid), 50); } }, { label: 'Close' }], { wide: true }); }
 
 /* ---------- Weather ---------- */
 async function fetchWeather(id) {
@@ -1956,5 +2004,148 @@ function stripeSettings() {
       <li>Create, copy the key (starts with <code>rk_live_</code>) and paste it above. Press <b>Test</b>.</li>
       <li>Try it first with a <b>test</b> key (<code>rk_test_</code>) and Stripe's test card 4242 4242 4242 4242.</li></ol>
       <p class="sm">The key is stored only on this device and is <b>left out of backup files</b>. A restricted key cannot move money out of your account.</p></details>`);
+}
+/* ===== UI part 8: Full & Summary reports (DV Property Inspections style), remote contract signing ===== */
+const RSEV = { 1: { label: 'Maintenance Item', cls: 'm', color: '#36709b' }, 2: { label: 'Recommendation', cls: 'r', color: '#f7941d' }, 3: { label: 'Safety Hazard', cls: 's', color: '#e5392b' } };
+const SOP = {
+  'inspection details': 'Describes the general conditions present at the time of the inspection.',
+  'roof': 'The inspector inspects the roof covering, drainage systems, flashing, skylights, chimneys and roof penetrations from accessible vantage points, and describes the type of roof covering and the inspection method. The inspector is not required to walk on a roof that is unsafe or to predict remaining service life.',
+  'exterior': 'The inspector inspects wall coverings, flashing and trim, exterior doors, attached decks, balconies, stoops, steps and porches with their railings, eaves, soffits and fascia accessible from ground level, and vegetation, grading and drainage likely to affect the building. Fences, outbuildings, seasonal accessories and geological conditions are not included.',
+  'basement, foundation & structure': 'The inspector inspects the foundation, basement, crawlspace and visible structural components, and reports observed indications of wood in contact with soil, active water penetration and possible foundation movement. Engineering or architectural analysis is not included.',
+  'heating': 'The inspector inspects the heating system using normal operating controls and describes its location and energy source. Heat exchangers, concealed ducting and the adequacy of heat supply are not evaluated.',
+  'cooling': 'The inspector inspects the cooling system using normal operating controls when outdoor temperatures permit, and describes its location and type. Refrigerant charge and system adequacy are not evaluated.',
+  'plumbing': 'The inspector inspects the main water and fuel shut-off valves, water heating equipment, interior water supply and distribution, fixtures and faucets, drain, waste and vent systems, and sump pumps, and describes the water supply, drain materials and water heater. Wells, septic systems, water quality and concealed piping are not included.',
+  'electrical': 'The inspector inspects the service drop, service head, meter base, main panel and sub-panels, a representative number of switches, receptacles and fixtures, GFCI and AFCI devices, and smoke and carbon monoxide detectors, and describes the service amperage and wiring type. Low-voltage systems and concealed wiring are not included.',
+  'attic, insulation & ventilation': 'The inspector inspects insulation and vapour retarders in unfinished spaces, ventilation of attics and foundation areas, and mechanical exhaust systems, and describes the type of insulation observed. Insulation is not moved or disturbed.',
+  'doors, windows & interior': 'The inspector inspects a representative number of doors and windows, floors, walls, ceilings, stairs, steps, landings and railings, and garage doors and operators. Paint, wallpaper and other cosmetic finishes, and window treatments, are not evaluated.',
+  'bathrooms': 'The inspector inspects bathroom fixtures, faucets, drains, exhaust fans and a representative number of receptacles.',
+  'kitchen': 'The inspector operates installed kitchen appliances where possible using normal controls. Appliance thermostats, timers and self-cleaning functions are not evaluated.',
+  'laundry': 'The inspector inspects the laundry area, dryer venting and visible supply and drain connections.',
+  'garage': 'The inspector inspects the garage door and opener, including the automatic-reverse feature, and the separation between the garage and the living space.',
+  'fireplace & chimney': 'The inspector inspects readily accessible and visible portions of fireplaces and chimneys, lintels, damper doors and cleanout doors. The interior of the flue and the adequacy of draft are not evaluated.'
+};
+const rsev = p => RSEV[p.severity] || RSEV[2];
+const sevIcon = (s, sz = 16) => { const c = RSEV[s]?.color || '#888'; return s === 3 ? `<svg width="${sz}" height="${sz}" viewBox="0 0 20 20"><circle cx="10" cy="10" r="10" fill="${c}"/><path d="M10 4.5l5 9H5z" fill="#fff"/><rect x="9.3" y="8" width="1.4" height="3.2" fill="${c}"/><rect x="9.3" y="11.8" width="1.4" height="1.3" fill="${c}"/></svg>` : s === 1 ? `<svg width="${sz}" height="${sz}" viewBox="0 0 20 20"><circle cx="10" cy="10" r="10" fill="${c}"/><path d="M6 13.5l5.5-5.5M10 6.5l3.5 3.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>` : `<svg width="${sz}" height="${sz}" viewBox="0 0 20 20"><circle cx="10" cy="10" r="10" fill="${c}"/><rect x="5" y="8.8" width="10" height="2.4" rx="1" fill="#fff"/></svg>`; };
+const sevIconInv = (s, sz = 15) => { const c = RSEV[s]?.color || '#888'; return s === 3 ? `<svg width="${sz}" height="${sz}" viewBox="0 0 20 20"><circle cx="10" cy="10" r="10" fill="#fff"/><path d="M10 4.5l5 9H5z" fill="${c}"/><rect x="9.3" y="8" width="1.4" height="3.2" fill="#fff"/><rect x="9.3" y="11.8" width="1.4" height="1.3" fill="#fff"/></svg>` : s === 1 ? `<svg width="${sz}" height="${sz}" viewBox="0 0 20 20"><circle cx="10" cy="10" r="10" fill="#fff"/><path d="M6 13.5l5.5-5.5M10 6.5l3.5 3.5" stroke="${c}" stroke-width="2.2" stroke-linecap="round"/></svg>` : `<svg width="${sz}" height="${sz}" viewBox="0 0 20 20"><circle cx="10" cy="10" r="10" fill="#fff"/><rect x="5" y="8.8" width="10" height="2.4" rx="1" fill="${c}"/></svg>`; };
+const badge = p => `<span class="sr-badge ${rsev(p).cls}">${sevIconInv(p.severity || 2)}${rsev(p).label}</span>`;
+function numbered(i) {
+  const out = []; (i.report?.sections || []).forEach((s, si) => s.items.forEach((it, ii) => { let k = 0; it.picked.forEach(p => { if (p.type === 'defect') { k++; out.push({ num: `${si + 2}.${ii + 1}.${k}`, sec: s, item: it, p, si }); } }); }));
+  return out;
+}
+function coverPhotoId(i) { return i.coverPhoto || (i.report?.sections || []).flatMap(s => s.items.flatMap(it => [...it.photos, ...it.picked.flatMap(p => p.photos)]))[0]; }
+function srImg(id, opts, cls = '') { return opts.inline ? `<img class="${cls}" src="${opts.inline[id] || ''}" alt="">` : `<img class="${cls}" data-photo="${id}" alt="" onclick="viewPhoto('${id}')">`; }
+function sheet(i, inner, cls = '') {
+  const c = contact(i.clients?.[0]);
+  return `<section class="sr-sheet ${cls}"><div class="sr-hd"><span>${esc(i.address || '')}${i.unit ? ' ' + esc(i.unit) : ''}</span><span>${esc(cname(c))}</span></div>${inner}<div class="sr-ft"><span>${esc(DB.company.name)}</span><span class="sr-pg"></span></div></section>`;
+}
+function inspectorBlock() { const C = DB.company; return `<div class="sr-person">${C.inspectorPhoto ? `<img class="sr-face" src="${C.inspectorPhoto}" alt="">` : `<div class="sr-face blank">${esc((C.inspector || '?').split(' ').map(w => w[0]).join('').slice(0, 2))}</div>`}<small>Inspector</small><b>${esc(C.inspector)}</b>${C.designation ? `<span>${esc(C.designation)}</span>` : ''}${C.phone ? `<a>${esc(C.phone)}</a>` : ''}${C.email ? `<a>${esc(C.email)}</a>` : ''}</div>`; }
+function defectBlock(d, opts) {
+  const p = d.p; const photos = p.photos || [];
+  return `<div class="sr-def" id="d-${d.num.replace(/\./g, '-')}"><div class="sr-def-main"><div class="sr-def-top"><div><small>${d.num} ${esc(d.item.name)}</small><h4>${esc(p.title)}</h4></div>${badge(p)}</div>
+    <div class="sr-def-txt">${esc(p.text).split(/\n\n+/).map(x => `<p>${x.replace(/\n/g, '<br>')}</p>`).join('')}</div>
+    ${p.location ? `<p class="sr-loc">Location: ${esc(p.location)}</p>` : ''}
+    ${p.contractor ? `<p class="sr-rec"><small>Recommendation</small>Contact a qualified ${esc(p.contractor.toLowerCase())}.</p>` : ''}${p.cost ? `<p class="sr-rec"><small>Estimated cost</small>${money(p.cost)}</p>` : ''}</div>
+    ${photos.length ? `<div class="sr-def-ph">${srImg(photos[0], opts)}</div>` : ''}
+    ${photos.length > 1 ? `<div class="sr-grid">${photos.slice(1).map(x => srImg(x, opts)).join('')}</div>` : ''}</div>`;
+}
+function reportFull(i, opts = {}) {
+  const C = DB.company; const c = contact(i.clients?.[0]); const ag = contact(i.buyerAgent); const D = numbered(i); const R = i.report || { sections: [] };
+  const cnt = { 1: 0, 2: 0, 3: 0 }; D.forEach(d => cnt[d.p.severity || 2]++);
+  const svc = (service(i.services?.[0]?.serviceId)?.name || 'Home Inspection').toUpperCase();
+  const cov = coverPhotoId(i); const d8 = i.datetime ? new Date(i.datetime) : null; const dstr = d8 ? `${pad(d8.getMonth() + 1)}/${pad(d8.getDate())}/${d8.getFullYear()}` : '';
+  const logo = C.logo ? `<img src="${C.logo}" alt="">` : `<div class="sr-logo-txt">${esc(C.name)}</div>`;
+  const cover = `<section class="sr-sheet sr-cover"><div class="sr-cov-top"><div class="sr-logo">${logo}</div><div class="sr-cov-co"><h2>${esc(C.name)}</h2>${C.phone ? `<a>${esc(C.phone)}</a>` : ''}${C.email ? `<a>${esc(C.email)}</a>` : ''}${C.website ? `<a>${esc(C.website)}</a>` : ''}</div></div>
+    ${cov ? `<div class="sr-cov-photo">${srImg(cov, opts)}</div>` : '<div class="sr-cov-photo empty"></div>'}
+    <h3 class="sr-cov-svc">${esc(svc.includes('INSPECTION') ? svc.replace('RESIDENTIAL INSPECTION', 'RESIDENTIAL HOME INSPECTION') : svc + ' INSPECTION')}</h3>
+    <p class="sr-cov-addr">${esc(i.address || '')}${i.unit ? ' ' + esc(i.unit) : ''}<br>${esc([i.city, [i.province, i.postal].filter(Boolean).join(' ')].filter(Boolean).join(', '))}</p>
+    <p class="sr-cov-cl">${esc((i.clients || []).map(x => cname(contact(x))).join(', '))}<br><small>${dstr}</small></p>
+    <div class="sr-cov-people">${inspectorBlock()}${ag ? `<div class="sr-person"><div class="sr-face blank">${esc((ag.first || '?')[0])}${esc((ag.last || '')[0] || '')}</div><small>Agent</small><b>${esc(cname(ag))}</b>${ag.company ? `<span>${esc(ag.company)}</span>` : ''}${ag.phone ? `<a>${esc(ag.phone)}</a>` : ''}${ag.email ? `<a>${esc(ag.email)}</a>` : ''}</div>` : ''}</div></section>`;
+  const secs = [{ n: 1, name: 'Inspection Overview', id: 'sec-1' }, ...R.sections.map((s, si) => ({ n: si + 2, name: s.name, id: 'sec-' + (si + 2) })), { n: '', name: 'Standards of Practice', id: 'sec-sop' }];
+  const toc = sheet(i, `<h1 class="sr-title">Table of Contents</h1><div class="sr-toc">${secs.map(s => `<a href="#${s.id}"><span>${s.n ? s.n + ': ' : ''}${esc(s.name)}</span><i></i></a>`).join('')}</div>`);
+  const sum = sheet(i, `<div class="sr-counts">${[1, 2, 3].map(s => `<div><b style="background:${RSEV[s].color}">${cnt[s]}</b><span>${RSEV[s].label.toUpperCase()}</span></div>`).join('')}</div>
+    <h1 class="sr-title">Summary</h1>${autoSummary(i).replace('class="rp-auto"', 'class="sr-auto"')}
+    <div class="sr-sumlist">${D.length ? D.map(d => `<a href="#d-${d.num.replace(/\./g, '-')}">${sevIcon(d.p.severity, 14)}<span>${d.num} ${esc(d.sec.name)} - ${esc(d.item.name)}: ${esc(d.p.title)}</span></a>`).join('') : '<p>No deficiencies were recorded.</p>'}</div>`);
+  const overview = sheet(i, `<h1 class="sr-title" id="sec-1">1: Inspection Overview</h1><h3 class="sr-h">Information</h3>
+    <div class="sr-info full"><b>Inspection Overview</b>${esc(C.reportIntro || '').split(/\n+/).map(x => `<p>${x}</p>`).join('')}</div>
+    ${C.reportClimate ? `<div class="sr-info full"><b>Cold Climate &amp; Seasonal Limitations</b>${esc(C.reportClimate).split(/\n+/).map(x => `<p>${x}</p>`).join('')}</div>` : ''}
+    <h3 class="sr-h">Limitations</h3><div class="sr-lim"><small>General</small><h4>Scope and Limitations</h4>${esc(C.reportScope || C.reportFooter || '').split(/\n+/).map(x => `<p>${x}</p>`).join('')}</div>`);
+  const sections = R.sections.map((s, si) => {
+    const n = si + 2; const info = [], lims = [], defs = D.filter(d => d.si === si);
+    s.items.forEach(it => {
+      const inf = it.picked.filter(p => p.type === 'info');
+      inf.forEach((p, k) => info.push({ html: `<div class="sr-info ${p.text.length > 70 ? 'full' : ''}"><b><em>${esc(it.name)}:</em> ${esc(p.title)}</b>${esc(p.text).split(/\n+/).map(x => `<p>${x}</p>`).join('')}</div>`, full: p.text.length > 70, photos: k === inf.length - 1 ? it.photos : [] }));
+      if (!inf.length && (it.notes || it.photos.length || it.status === 'NI' || it.status === 'NP')) info.push({ html: `<div class="sr-info ${it.notes.length > 70 ? 'full' : ''}"><b><em>${esc(it.name)}:</em> ${it.status === 'NP' ? 'Not Present' : it.status === 'NI' ? 'Not Inspected' : 'Notes'}</b>${it.notes ? `<p>${esc(it.notes).replace(/\n/g, '<br>')}</p>` : ''}</div>`, full: it.notes.length > 70, photos: it.photos });
+      else if (inf.length && it.notes) info.push({ html: `<div class="sr-info full"><b><em>${esc(it.name)}:</em> Notes</b><p>${esc(it.notes).replace(/\n/g, '<br>')}</p></div>`, full: true, photos: [] });
+      it.picked.filter(p => p.type === 'limit').forEach(p => lims.push(`<div class="sr-lim"><small>${esc(it.name)}</small><h4>${esc(p.title)}</h4>${esc(p.text).split(/\n+/).map(x => `<p>${x}</p>`).join('')}${p.photos.length ? `<div class="sr-grid">${p.photos.map(x => srImg(x, opts)).join('')}</div>` : ''}</div>`));
+    });
+    let infoHTML = '', run = [];
+    const flush = () => { if (run.length) { infoHTML += `<div class="sr-info-grid">${run.join('')}</div>`; run = []; } };
+    info.forEach(x => { if (x.full) { flush(); infoHTML += x.html; } else run.push(x.html); if (x.photos?.length) { flush(); infoHTML += `<div class="sr-grid">${x.photos.map(ph => srImg(ph, opts)).join('')}</div>`; } }); flush();
+    if (!info.length && !lims.length && !defs.length) return '';
+    return sheet(i, `<h1 class="sr-title" id="sec-${n}">${n}: ${esc(s.name)}</h1>${info.length ? `<h3 class="sr-h">Information</h3>${infoHTML}` : ''}${lims.length ? `<h3 class="sr-h">Limitations</h3>${lims.join('')}` : ''}${defs.length ? `<h3 class="sr-h">Deficiencies</h3>${defs.map(d => defectBlock(d, opts)).join('')}` : ''}`);
+  }).join('');
+  const sop = sheet(i, `<h1 class="sr-title" id="sec-sop">Standards of Practice</h1>${R.sections.map(s => `<div class="sr-sop"><b>${esc(s.name)}</b><p>${esc(SOP[s.name.toLowerCase()] || 'The inspector inspects the readily accessible components of this system that are visible at the time of the inspection. Concealed, inaccessible or latent conditions are outside the scope of the inspection.')}</p></div>`).join('')}<p class="sr-foot-note">${esc(C.reportFooter || '')}</p>`);
+  return `<article class="sr-report">${pageCSS(i)}${cover}${toc}${sum}${overview}${sections}${sop}</article>`;
+}
+function reportSummary(i, opts = {}) {
+  const C = DB.company; const c = contact(i.clients?.[0]); const D = numbered(i); const d8 = i.datetime ? new Date(i.datetime) : null;
+  const head = `<div class="sr-sumhead"><div class="sr-logo sm">${C.logo ? `<img src="${C.logo}" alt="">` : `<div class="sr-logo-txt">${esc(C.name)}</div>`}</div>
+    <div class="sr-sumhead-mid"><h2>Summary</h2><p class="addr">${esc(i.address || '')}${i.unit ? ' ' + esc(i.unit) : ''}, ${esc(i.city || '')}<br>${esc([i.province, i.postal].filter(Boolean).join(' '))}</p><p class="cl">${esc(cname(c))}<br>${d8 ? `${pad(d8.getMonth() + 1)}/${pad(d8.getDate())}/${d8.getFullYear()}` : ''}</p></div>
+    <div class="sr-sumhead-r"><div><b>${esc(C.inspector)}</b>${C.designation ? `<span>${esc(C.designation)}</span>` : ''}<a>${esc(C.name)}</a>${C.phone ? `<a>${esc(C.phone)}</a>` : ''}${C.email ? `<a>${esc(C.email)}</a>` : ''}</div>${C.inspectorPhoto ? `<img class="sr-face sm" src="${C.inspectorPhoto}" alt="">` : ''}</div></div>`;
+  return `<article class="sr-report sr-summary">${pageCSS(i)}${sheet(i, head + (D.length ? D.map(d => defectBlock(d, opts)).join('') : '<p>No deficiencies were recorded.</p>'))}</article>`;
+}
+function pageCSS(i) {
+  const c = contact(i.clients?.[0]); const q = s => '"' + String(s || '').replace(/["\\]/g, '') + '"';
+  return `<style>@page{size:A4;margin:16mm 11mm 15mm;@top-left{content:${q(i.address + (i.unit ? ' ' + i.unit : ''))};font:8pt sans-serif;color:#444;border-bottom:.5pt solid #ccc}@top-right{content:${q(cname(c))};font:8pt sans-serif;color:#444;border-bottom:.5pt solid #ccc}@bottom-left{content:${q(DB.company.name)};font:8pt sans-serif;color:#444;border-top:.5pt solid #ccc}@bottom-right{content:"Page " counter(page) " of " counter(pages);font:8pt sans-serif;color:#444;border-top:.5pt solid #ccc}}@page:first{@top-left{content:none;border:0}@top-right{content:none;border:0}}</style>`;
+}
+/* overrides: report view with Full / Summary toggle */
+function reportHTML(i, opts = {}) { return (opts.kind || UI.rkind) === 'summary' ? reportSummary(i, opts) : reportFull(i, opts); }
+function vView(r) {
+  const i = insp(r.id); if (!i?.report) return shell(empty('No report yet.'), 'Report');
+  const p = pricing(i); const blocked = i.requirePayment && p.due > 0; UI.rkind ||= 'full';
+  const bar = `<div class="viewbar no-print"><div class="seg sr-kind"><button class="${UI.rkind === 'full' ? 'on' : ''}" onclick="UI.rkind='full';render()">Full report</button><button class="${UI.rkind === 'summary' ? 'on' : ''}" onclick="UI.rkind='summary';render()">Summary report</button></div>
+    ${i.published ? `<span class="pill published">Published ${fmtDate(i.publishedAt)}</span>` : '<span class="pill draft">Not published</span>'}
+    <button class="btn" onclick="go('report/${i.id}')">Edit report</button><button class="btn" onclick="window.print()">Print / PDF</button><button class="btn" onclick="exportReport('${i.id}')">Download ${UI.rkind === 'summary' ? 'summary' : 'full'} report</button><button class="btn" onclick="go('repair/${i.id}')">Repair request</button>
+    <button class="btn cta" onclick="publish('${i.id}')">${i.published ? 'Re-publish & notify' : 'Publish'}</button></div>${blocked ? `<p class="warn-note no-print">Balance of ${money(p.due)} outstanding — "Require payment to release report" is on. You can still print it yourself.</p>` : ''}`;
+  return shell(bar + `<div class="sr-wrap">${reportHTML(i)}</div>`, 'Report', { back: M ? `go('inspection/${i.id}')` : '', noTabs: M });
+}
+async function exportReport(id, kind) {
+  kind ||= UI.rkind || 'full'; const i = insp(id); const ids = new Set(); i.report.sections.forEach(s => s.items.forEach(it => { it.photos.forEach(x => ids.add(x)); it.picked.forEach(p => p.photos.forEach(x => ids.add(x))); })); const cv = coverPhotoId(i); if (cv) ids.add(cv);
+  const inline = {}; for (const x of ids) inline[x] = await photoURL(x);
+  const css = $('#report-css').textContent; const p = pricing(i); const L = payLinks(i); const D = allDefects(i); const ag = contact(i.buyerAgent);
+  const portal = `<section class="portal"><h2>Your next steps</h2>${p.due > 0 && L.length ? `<div class="pp-pay"><b>Balance due: ${money(p.due)}</b><div>${L.map(l => l.url ? `<a class="pbtn" href="${esc(l.url)}" target="_blank">${esc(l.label)}</a>` : `<p>${esc(l.text)}</p>`).join('')}</div></div>` : ''}
+    ${D.length ? `<h3>Build your repair request</h3><div id="rrl">${D.map((d, k) => `<label class="rrx"><input type="checkbox" data-k="${k}" ${d.p.severity === 3 ? 'checked' : ''}> ${esc(d.sec.name)} › ${esc(d.p.title)}${d.p.location ? ' (' + esc(d.p.location) + ')' : ''}</label>`).join('')}</div><button class="pbtn" onclick="rrCopy()">Copy request</button>${ag?.email ? `<button class="pbtn o" onclick="rrMail()">Email to ${esc(cname(ag))}</button>` : ''}` : ''}</section>
+    <script>const RR=${JSON.stringify(D.map(d => `${d.sec.name} › ${d.item.name}: ${d.p.title}${d.p.location ? ' (' + d.p.location + ')' : ''}`)).replace(/</g, '\\u003c')};function rrText(){return 'REPAIR REQUEST – ${esc(fullAddr(i)).replace(/'/g, '')}\\n\\n'+[...document.querySelectorAll('#rrl input:checked')].map((x,k)=>(k+1)+'. '+RR[x.dataset.k]).join('\\n')}function rrCopy(){navigator.clipboard.writeText(rrText());alert('Copied')}function rrMail(){location.href='mailto:${esc(ag?.email || '')}?subject='+encodeURIComponent('Repair request – ${esc(i.address || '').replace(/'/g, '')}')+'&body='+encodeURIComponent(rrText())}<\/script>`;
+  const extra = `body{background:#e9ecef;margin:0;padding:20px 0}.portal{max-width:794px;margin:0 auto 30px;background:#fff;padding:24px 30px;border-top:4px solid #f7941d;font-family:'Open Sans','Segoe UI',sans-serif}.pp-pay{background:#fff6ec;padding:14px;margin-bottom:16px}.pbtn{display:inline-block;background:#2e6896;color:#fff;border:0;border-radius:3px;padding:11px 18px;font:700 14px sans-serif;margin:6px 6px 0 0;cursor:pointer;text-decoration:none}.pbtn.o{background:#fff;color:#2e6896;border:2px solid #2e6896}.rrx{display:block;padding:7px 0;border-bottom:1px solid #eee}@media print{.portal{display:none}body{background:#fff;padding:0}}`;
+  const nm = `${kind === 'summary' ? 'Summary Report' : 'Full Report'} - ${(i.address || 'report').replace(/[^\w\s-]/g, '')}.html`;
+  download(nm, `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${kind === 'summary' ? 'Summary' : 'Inspection Report'} – ${esc(i.address)}</title><style>${css}${extra}</style></head><body>${reportHTML(i, { inline, kind })}${portal}</body></html>`, 'text/html');
+  toast(`${kind === 'summary' ? 'Summary' : 'Full'} report downloaded`);
+}
+async function setCover(pid, id) { insp(id).coverPhoto = pid; save(); toast('Cover photo set'); }
+
+/* ---------- Remote contract signing (email a link; client signs; paste reply) ---------- */
+const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+async function packData(obj) { const s = new Blob([JSON.stringify(obj)]).stream().pipeThrough(new CompressionStream('deflate-raw')); return b64u(await new Response(s).arrayBuffer()); }
+async function unpackData(str) { const s = new Blob([unb64u(str)]).stream().pipeThrough(new DecompressionStream('deflate-raw')); return JSON.parse(await new Response(s).text()); }
+function signPageURL() { return (DB.website && DB.website.signUrl) || 'https://dvpropertyinspections-blip.github.io/inspectpro/sign.html'; }
+async function emailContract(id, agId) {
+  const i = insp(id); const a = DB.agreements.find(x => x.id === agId) || agreementsFor(i)[0]; if (!a) return toast('No contract found', 'err');
+  const c = contact(i.clients?.[0]); if (!c?.email) { toast('Add the client\'s email address first', 'err'); return; }
+  const html = mergeHTML(i, agreementHTML(a));
+  const data = await packData({ v: 1, id: i.id, o: i.orderId || '', a: a.name, h: html, co: DB.company.name, ce: DB.company.email || '', cp: DB.company.phone || '', n: cname(c), ad: fullAddr(i), dt: fmtDT(i.datetime), t: money(pricing(i).total) });
+  i.signLink = signPageURL() + '#' + data; i.contractSent = { at: new Date().toISOString(), agreement: a.name, html }; logEv(i, 'Contract sent for e-signature'); save();
+  closeModal(); commsModal(id, 'Contract for Signature');
+  setTimeout(() => { const m = $('.modal-b'); if (m) m.insertAdjacentHTML('beforeend', `<p class="sm"><b>Signing link</b> (also in the message): <button class="link" onclick="navigator.clipboard?.writeText(insp('${id}').signLink);toast('Link copied')">Copy link</button> · <button class="link" onclick="openExternal(insp('${id}').signLink)">Preview</button></p><p class="muted sm">When the client signs, they email you a reply containing a code. Open the inspection → More → <b>Import signed contract</b> and paste it.</p>`); }, 60);
+}
+function importSigned(id) {
+  modal('Import signed contract', `<p class="muted sm">Paste the client's reply email (it contains <code>IPSIGNED:…:END</code>).</p><textarea class="in" id="sgn" rows="8"></textarea>`, [{ label: 'Cancel' }, { label: 'Import', cls: 'primary', fn: () => { (async () => {
+    const m = $('#sgn').value.replace(/\s+/g, '').match(/IPSIGNED:([A-Za-z0-9_-]+):END/); if (!m) return toast('No signature code found', 'err');
+    let d; try { d = await unpackData(m[1]); } catch (e) { return toast('The code is damaged — ask the client to send it again', 'err'); }
+    const i = insp(d.id) || insp(id); if (!i) return toast('Inspection not found', 'err');
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${d.w} ${d.h}" width="${d.w}" height="${d.h}"><rect width="100%" height="100%" fill="#fff"/><path d="${String(d.s).replace(/[^MLml0-9 .,-]/g, '')}" fill="none" stroke="#111" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    i.agreementSigned = { name: d.n, at: d.t, sig: 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svg))), agreement: i.contractSent?.agreement || d.a || 'Inspection agreement', html: i.contractSent?.html || '', remote: true };
+    logEv(i, `Contract signed online by ${d.n}`); save(); toast('Signed contract saved'); closeModal(); go('inspection/' + i.id);
+  })(); return false; } }], { wide: true });
 }
 </script></body></html>
