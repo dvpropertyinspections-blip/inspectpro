@@ -10,5 +10,7 @@ contextBridge.exposeInMainWorld('inspectproDesktop', {
   info: () => ipcRenderer.invoke('info'),
   openDir: () => ipcRenderer.invoke('open-dir'),
   chooseDir: () => ipcRenderer.invoke('choose-dir'),
-  stripe: req => ipcRenderer.invoke('stripe', req)
+  stripe: req => ipcRenderer.invoke('stripe', req),
+  http: req => ipcRenderer.invoke('http', req),
+  mailReport: req => ipcRenderer.invoke('mail-report', req)
 });

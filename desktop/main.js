@@ -93,6 +93,39 @@ ipcMain.handle('stripe', async (e, { method, path: p, body, key }) => {
   return { status: r.status, json };
 });
 
+/* ---------- Web services that block calls from pages (Twilio texting, GitHub sync) — only these hosts are allowed ---------- */
+const HTTP_ALLOW = ['api.twilio.com', 'api.github.com', 'api.stripe.com'];
+ipcMain.handle('http', async (e, { url, method, headers, body }) => {
+  const u = new URL(url); if (u.protocol !== 'https:' || !HTTP_ALLOW.includes(u.hostname)) throw new Error('Host not allowed: ' + u.hostname);
+  const r = await fetch(url, { method: method || 'GET', headers: headers || {}, body: method && method !== 'GET' ? body : undefined });
+  let json = {}; const t = await r.text(); try { json = JSON.parse(t); } catch (err) { json = { text: t }; }
+  return { status: r.status, json };
+});
+
+/* ---------- E-mail the report: make PDFs, then open a ready-to-send e-mail (.eml) with them attached ---------- */
+ipcMain.handle('mail-report', async (e, { to, subject, body, files, from }) => {
+  const outDir = path.join(dataDir(), 'reports'); fs.mkdirSync(outDir, { recursive: true });
+  const clean = s => String(s).replace(/[<>:"/\\|?*\x00-\x1f]/g, '').trim().slice(0, 120) || 'report';
+  const pdfs = [];
+  for (const f of files) {
+    const htmlPath = path.join(app.getPath('temp'), 'inspectpro-' + Date.now() + '.html'); fs.writeFileSync(htmlPath, f.html);
+    const w = new BrowserWindow({ show: false, width: 900, height: 1200, webPreferences: { sandbox: true, javascript: false } });
+    await w.loadFile(htmlPath); await new Promise(r => setTimeout(r, 2500));
+    const pdf = await w.webContents.printToPDF({ printBackground: true, preferCSSPageSize: true, pageSize: 'A4' });
+    w.destroy(); fs.unlink(htmlPath, () => { });
+    const pf = path.join(outDir, clean(f.name) + '.pdf'); fs.writeFileSync(pf, pdf); pdfs.push(pf);
+  }
+  const b = 'IPB' + Date.now(); const enc = s => '=?UTF-8?B?' + Buffer.from(s, 'utf8').toString('base64') + '?=';
+  const wrap = s => s.replace(/(.{76})/g, '$1\r\n');
+  let eml = `X-Unsent: 1\r\nTo: ${to.join(', ')}\r\n${from ? `From: ${from}\r\n` : ''}Subject: ${enc(subject)}\r\nMIME-Version: 1.0\r\nContent-Type: multipart/mixed; boundary="${b}"\r\n\r\n--${b}\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n${wrap(Buffer.from(body, 'utf8').toString('base64'))}\r\n`;
+  for (const pf of pdfs) eml += `--${b}\r\nContent-Type: application/pdf; name="${path.basename(pf)}"\r\nContent-Disposition: attachment; filename="${path.basename(pf)}"\r\nContent-Transfer-Encoding: base64\r\n\r\n${wrap(fs.readFileSync(pf).toString('base64'))}\r\n`;
+  eml += `--${b}--\r\n`;
+  const ef = path.join(outDir, clean(subject) + '.eml'); fs.writeFileSync(ef, eml);
+  const err = await shell.openPath(ef);
+  if (err) { shell.showItemInFolder(pdfs[0]); shell.openExternal(`mailto:${to.join(',')}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body + '\n\n(Attach the PDF report from the folder that just opened.)')}`); }
+  return { opened: !err, pdfs, eml: ef };
+});
+
 /* ---------- window ---------- */
 let win;
 function createWindow() {

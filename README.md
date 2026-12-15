@@ -25,6 +25,23 @@
 
 ---
 
+## 🆕 What's new (December 2026 update)
+
+| Feature | Where | What it does |
+|---|---|---|
+| **Your Spectora template built in** | Templates | All 13 sections and 1,168 comments from the DV Property Inspections Spectora template, with severities, recommendations and multiple-choice answers. All services use it. |
+| **Import any Spectora template** | Templates → *Import Spectora template* | Spectora → Templates → Export gives an .xlsx file. Import it here and it becomes a template. You can also use a .csv file. |
+| **Multiple-choice information** | Report writer → *Information* box | Tap one or more options, for example Roof material: *Asphalt, Metal*. The report shows "Material: Asphalt, Metal". Number answers have units, and **+ option** adds your own choice. |
+| **Report e-mailed with attachments** | Publish → *Send the report* | **Windows:** makes PDF full and summary reports and opens a ready-to-send e-mail with them attached. **Android:** the share sheet opens with the report files attached (choose Gmail or Outlook). The e-mail includes report counts and the list of deficiencies. |
+| **New contract** | Settings → Contracts | *Alberta Inspection Agreement (April 2024)*, typed from your contract letter, with client, address, fees and GST filled in automatically. |
+| **Inspection-area map** | Dashboard | Map of today's, upcoming and recent inspections. Click a pin to open the inspection. |
+| **Property photo and location map** | Inspection → Property / report cover | Photo of the house for the cover page, plus a location map in the Inspection Overview. |
+| **Clickable table of contents** | Report | Contents and summary lines jump to the right section or deficiency. *✎ Edit in report writer* opens that item. |
+| **Sync computer ↔ phone** | Settings → Sync devices | Changes go to your own **private** GitHub repository, and the other device picks them up within minutes. |
+| **Data-plate reader** | Report writer → *Data plate* | Take a photo of a furnace, water heater or A/C label. It reads the brand, model and serial and works out the year built, age and typical service life. |
+| **Two-way texting** | Messages; Settings → Text messaging | Uses your Twilio number. Text clients from the app, and their replies show up in *Messages*. Automations can text automatically. |
+| **Website quote widget** | Settings → Quote widget | Copy-and-paste instant-quote box for your website. Hosted version: [quote.html](https://dvpropertyinspections-blip.github.io/inspectpro/quote.html). Booking page: [booking.html](https://dvpropertyinspections-blip.github.io/inspectpro/booking.html). |
+
 ## ⬇️ Download and install
 
 The easiest way is the **[download page](https://dvpropertyinspections-blip.github.io/inspectpro/)**. It detects whether you're on a phone or a computer and offers the right file.
