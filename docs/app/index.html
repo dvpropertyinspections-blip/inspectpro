@@ -3173,7 +3173,7 @@ function portalOn() { const P = DB.portal; return !!(P && P.repo && P.token); }
 function portalBase() { const P = DB.portal || {}; if (P.baseUrl) return P.baseUrl.replace(/\/?$/, '/'); const [o, r] = (P.repo || '').trim().split('/'); if (!o || !r) return ''; return r.toLowerCase() === (o + '.github.io').toLowerCase() ? `https://${o}.github.io/` : `https://${o}.github.io/${r}/`; }
 function portalBlurb(i) { return `View your report online, see every photo and build your own repair request:\n${i.portalUrl}${i.portalCode ? `\n(Access code if asked: ${i.portalCode})` : ''}`; }
 async function portalGH(method, p, body) {
-  const P = DB.portal; const r = await httpReq(`https://api.github.com/repos/${P.repo.trim()}/${p}`, { method, headers: { Authorization: 'Bearer ' + P.token.trim(), Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined });
+  const P = DB.portal; const r = await httpReq(`https://api.github.com/repos/${P.repo.trim().replace(/^https?:\/\/github\.com\//i, '').replace(/\/+$/, '')}${p ? '/' + p : ''}`, { method, headers: { Authorization: 'Bearer ' + P.token.trim(), Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined });
   if (r.status === 404) return null; if (r.status >= 300) throw new Error((r.json && r.json.message) || 'GitHub error ' + r.status); return r.json;
 }
 const randCode = (n, abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789') => { const u = crypto.getRandomValues(new Uint8Array(n)); return [...u].map(x => abc[x % abc.length]).join(''); };
