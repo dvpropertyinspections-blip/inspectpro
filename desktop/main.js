@@ -152,10 +152,21 @@ ipcMain.handle('mail-files', async (e, { to, subject, body, files, from }) => {
   for (const pf of saved) { const nm = path.basename(pf); eml += `--${b}\r\nContent-Type: application/pdf; name="${nm}"\r\nContent-Disposition: attachment; filename="${nm}"\r\nContent-Transfer-Encoding: base64\r\n\r\n${wrap(fs.readFileSync(pf).toString('base64'))}\r\n`; }
   eml += `--${b}--\r\n`;
   const ef = path.join(outDir, clean(subject) + '.eml'); fs.writeFileSync(ef, eml);
+  if (mailApp === 'gmail') { if (saved[0]) shell.showItemInFolder(saved[0]); openLink(`mailto:${to.join(',')}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`); return { opened: false, gmail: true, files: saved, eml: ef }; }
   const err = await shell.openPath(ef);
   if (err) { shell.showItemInFolder(saved[0]); shell.openExternal(`mailto:${to.join(',')}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body + '\n\n(Attach the PDF from the folder that just opened.)')}`); }
   return { opened: !err, files: saved, eml: ef };
 });
+/* Gmail in the browser instead of a mail program (most users read mail in Gmail on the web) */
+let mailApp = 'gmail';
+ipcMain.handle('set-mail-app', (e, v) => { mailApp = v === 'program' ? 'program' : 'gmail'; return mailApp; });
+function gmailUrl(mailto) {
+  const u = new URL(mailto); const q = u.searchParams; const to = decodeURIComponent(u.pathname || '');
+  const p = new URLSearchParams({ view: 'cm', fs: '1' }); if (to) p.set('to', to); if (q.get('cc')) p.set('cc', q.get('cc')); if (q.get('bcc')) p.set('bcc', q.get('bcc'));
+  if (q.get('subject')) p.set('su', q.get('subject')); if (q.get('body')) p.set('body', q.get('body').slice(0, 6000));
+  return 'https://mail.google.com/mail/?' + p.toString();
+}
+function openLink(url) { if (mailApp === 'gmail' && /^mailto:/i.test(url)) { try { return shell.openExternal(gmailUrl(url)); } catch (err) { } } return shell.openExternal(url); }
 /* Save a file (PDF) with a normal "Save as" box */
 ipcMain.handle('save-file', async (e, { name, b64 }) => {
   const r = await dialog.showSaveDialog(win, { defaultPath: path.join(app.getPath('documents'), name), filters: [{ name: 'PDF', extensions: ['pdf'] }, { name: 'All files', extensions: ['*'] }] });
@@ -189,8 +200,8 @@ function createWindow() {
   win.webContents.session.setPermissionCheckHandler((wc, perm) => ALLOW.includes(perm));
   win.loadFile(path.join(__dirname, 'app', 'index.html'));
   // Links (email, maps, Stripe, PayPal…) open in the normal browser / email program
-  win.webContents.setWindowOpenHandler(({ url }) => { if (/^(https?|mailto|tel|sms):/i.test(url)) shell.openExternal(url); return { action: 'deny' }; });
-  win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('file:')) { e.preventDefault(); shell.openExternal(url); } });
+  win.webContents.setWindowOpenHandler(({ url }) => { if (/^(https?|mailto|tel|sms):/i.test(url)) openLink(url); return { action: 'deny' }; });
+  win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('file:')) { e.preventDefault(); openLink(url); } });
   // Right-click menu with copy/paste and spelling suggestions
   win.webContents.on('context-menu', (e, p) => {
     const items = p.dictionarySuggestions.slice(0, 5).map(s => ({ label: s, click: () => win.webContents.replaceMisspelling(s) }));

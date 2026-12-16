@@ -3822,4 +3822,27 @@ ruleDue = function (r, i) {
   return _ruleDue5(r, i);
 };
 
+/* ===== Gmail in the browser: e-mails open as a ready Gmail message when no mail server is connected ===== */
+function mailAppSync() { try { window.inspectproDesktop?.setMailApp?.(DB.mailApp || 'gmail'); } catch (e) { } }
+setTimeout(mailAppSync, 300);
+const _smtpSettings6 = smtpSettings;
+smtpSettings = function () {
+  if (!window.inspectproDesktop?.setMailApp) return _smtpSettings6();
+  const m = DB.mailApp || 'gmail';
+  return card('Where do e-mails open?', `<p class="sm">Until your mailbox is connected below, InspectPro prepares each e-mail for you to send yourself.</p>
+    <label class="chk"><input type="radio" name="mailapp" ${m === 'gmail' ? 'checked' : ''} onchange="DB.mailApp='gmail';save();mailAppSync();toast('E-mails will open in Gmail')"> <b>Gmail in my web browser</b> — the message opens ready in Gmail; the PDF folder opens next to it so you can drag the PDF in.</label>
+    <label class="chk"><input type="radio" name="mailapp" ${m === 'program' ? 'checked' : ''} onchange="DB.mailApp='program';save();mailAppSync();toast('E-mails will open in your mail program')"> <b>A mail program on this computer</b> (Outlook, Mail) — opens with the PDF already attached.</label>
+    <p class="muted sm">Connect your mailbox below and InspectPro sends everything itself, PDF attached — nothing to drag.</p>`) + _smtpSettings6();
+};
+const _emailWithPDFs6 = emailWithPDFs;
+emailWithPDFs = async function (to, subject, body, files) {
+  if (!smtpOn() && window.inspectproDesktop?.mailFiles && (DB.mailApp || 'gmail') === 'gmail') {
+    const emails = to.map(c => c.email).filter(Boolean);
+    await inspectproDesktop.mailFiles({ to: emails, subject, body, files, from: DB.company.email || '' });
+    modal('Finish in Gmail', `<p>Gmail is open in your browser with the message ready (client, subject and text${/github\.io/.test(body) ? ', including the client portal link' : ''}).</p><ol class="sm"><li>A folder also opened with the PDF${files.length > 1 ? 's' : ''} selected.</li><li><b>Drag the PDF${files.length > 1 ? 's' : ''}</b> from that folder into the Gmail message.</li><li>Press <b>Send</b> in Gmail.</li></ol><p class="muted sm">Tip: connect Gmail under Settings → E-mail sending and InspectPro will send it with the PDF by itself.</p>`, [{ label: 'OK', cls: 'primary' }]);
+    return true;
+  }
+  return _emailWithPDFs6(to, subject, body, files);
+};
+
 </script></body></html>
