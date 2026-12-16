@@ -107,7 +107,8 @@ document.getElementById('repoLink').href = base; document.getElementById('moreSh
 const $ = id => document.getElementById(id);
 function set(btn, asset) { if (!asset) return; $(btn).href = asset.browser_download_url; $(btn).removeAttribute('aria-disabled'); }
 const mb = n => (n / 1048576).toFixed(0) + ' MB';
-fetch(`https://api.github.com/repos/${owner}/${repo}/releases?per_page=30`).then(r => r.json()).then(list => {
+fetch(`https://api.github.com/repos/${owner}/${repo}/releases?per_page=100`).then(r => r.json()).then(list => {
+  list = (Array.isArray(list) ? list : []).filter(r => !r.draft).sort((x, y) => new Date(y.published_at || y.created_at) - new Date(x.published_at || x.created_at));
   const win = list.find(r => r.tag_name.startsWith('windows-')), and = list.find(r => r.tag_name.startsWith('android-'));
   if (win) { const setup = win.assets.find(a => /Setup.*\.exe$/i.test(a.name)), port = win.assets.find(a => /Portable.*\.exe$/i.test(a.name));
     set('btnWin', setup || port); if (port) $('btnWinPortable').href = port.browser_download_url;
