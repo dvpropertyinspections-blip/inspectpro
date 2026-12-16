@@ -105,6 +105,7 @@ $('#m').innerHTML='<div class="c ok"><h2>✓ Request '+(sent?'sent':'ready')+'</
     if (!(+fd.sqft > 0) || !(+fd.yearBuilt > 1700)) { alert('Please enter the square footage and the year the home was built.'); return; }
     var p = calc(); var names = svc.map(function (s) { return CFG.services.find(function (x) { return x.id === s.serviceId; }).name; }).join(', ');
     var data = Object.assign({ type: 'inspectpro-booking', v: 1, at: new Date().toISOString() }, fd, { services: svc, serviceNames: names, discount: p.code, quote: p.total }); delete data.website;
+    var nb = null; try { nb = window.ipNotifyBooked ? window.ipNotifyBooked(data) : null; } catch (e) { }
     var code = btoa(unescape(encodeURIComponent(JSON.stringify(data)))); var z = await packZ(data).catch(function () { return null; });
     var lines = ['NEW INSPECTION REQUEST', '', 'Client: ' + fd.first + ' ' + fd.last, 'Email: ' + fd.email, 'Phone: ' + fd.phone, 'Property: ' + fd.address + ', ' + fd.city + ' ' + (fd.postal || ''), 'Sq ft: ' + fd.sqft + '   Year built: ' + fd.yearBuilt + (fd.foundation ? '   Foundation: ' + fd.foundation : ''), 'Services: ' + names, 'Preferred: ' + fd.date + ' ' + fd.time, 'Quote: ' + fmt(p.total), 'Agent: ' + (fd.agentName || '-') + ' ' + (fd.agentContact || ''), 'Referral: ' + (fd.referral || '-'), 'Notes: ' + (fd.notes || '-')];
     var text = lines.join('\n') + '\n\n--- Paste everything below into InspectPro → Import booking ---\nIPBOOK:' + code + ':END';
@@ -115,6 +116,7 @@ $('#m').innerHTML='<div class="c ok"><h2>✓ Request '+(sent?'sent':'ready')+'</
       if (CFG.mode === 'endpoint' && CFG.endpoint) { var r = await fetch(CFG.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(Object.assign({}, data, { _subject: flat._subject, message: text, code: 'IPBOOK:' + code + ':END' })) }); sent = r.ok; }
       else if (CFG.mode !== 'mailto' && CFG.email) { var r2 = await fetch('https://formsubmit.co/ajax/' + encodeURIComponent(CFG.email), { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(flat) }); var j = await r2.json().catch(function () { return {}; }); sent = r2.ok && String(j.success) === 'true'; why = j.message || ''; }
     } catch (err) { why = String(err && err.message || err); }
+    if (!sent && nb) { try { sent = !!(await Promise.race([nb, new Promise(function (r) { setTimeout(function () { r(false); }, 6000); })])); } catch (e) { } }
     sb.disabled = false; sb.textContent = 'Request booking';
     var pay = []; var P = CFG.pay || {}; if (P.stripe) pay.push('<a class="btn" target="_blank" rel="noopener" href="' + P.stripe + '">Pay deposit by card</a>'); if (P.paypal) pay.push('<a class="btn o" target="_blank" rel="noopener" href="https://paypal.me/' + P.paypal + '/' + p.total + CFG.currency + '">PayPal</a>');
     var subj = encodeURIComponent('Inspection request – ' + fd.address);
@@ -132,3 +134,25 @@ $('#m').innerHTML='<div class="c ok"><h2>✓ Request '+(sent?'sent':'ready')+'</
 })();
 
 </script></body></html>
+<script>
+const BOOK_NOTIFY = function (NJ) {
+var C=null,bid=Math.random().toString(36).slice(2,10)+Date.now().toString(36),started=false,booked=false,leftSent=false,pending=null,tmr=null;
+var ready=fetch(NJ+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){C=j&&j.topic&&j.pub?j:null;return C}).catch(function(){return null});
+function b64(u){var s='';for(var k=0;k<u.length;k++)s+=String.fromCharCode(u[k]);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function enc(obj){var E=new TextEncoder(),pub,eph,iv=crypto.getRandomValues(new Uint8Array(12));return crypto.subtle.importKey('jwk',{kty:'EC',crv:'P-256',x:C.pub.x,y:C.pub.y,ext:true},{name:'ECDH',namedCurve:'P-256'},false,[]).then(function(k){pub=k;return crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveKey'])}).then(function(k){eph=k;return crypto.subtle.deriveKey({name:'ECDH',public:pub},eph.privateKey,{name:'AES-GCM',length:256},false,['encrypt'])}).then(function(key){return crypto.subtle.encrypt({name:'AES-GCM',iv:iv},key,E.encode(JSON.stringify(obj)))}).then(function(ct){return crypto.subtle.exportKey('jwk',eph.publicKey).then(function(e){return b64(E.encode(JSON.stringify({x:e.x,y:e.y,i:b64(iv),c:b64(new Uint8Array(ct))})))})})}
+function snap(){var f=document.getElementById('f');if(!f)return null;var o={};new FormData(f).forEach(function(v,k){if(k!=='website'&&typeof v==='string'&&v)o[k]=v});o.serviceNames=[].map.call(document.querySelectorAll('.svc.on'),function(x){var b=x.querySelector('b,strong');return (b||x).textContent.trim().split('\n')[0].replace(/\s*(from\s|CA\$|\$).*$/i,'').trim()}).join(', ');return o}
+function has(o){return !!o&&((o.phone||'').replace(/\D/g,'').length>=7||/@.+\./.test(o.email||'')||((o.first||'').length>1&&(o.last||'').length>1))}
+function bodies(kind,d,p){var when=d.date?' · '+d.date+(d.time?' '+d.time:''):'',sv=d.serviceNames||'an inspection';var A={booked:['New booking request','A client just booked '+sv+when+'. Open InspectPro to see the details.',['house'],5],started:['Someone is booking now','A visitor is filling in your booking form ('+sv+'). Open InspectPro to see who.',['pencil2'],4],left:['Booking not finished','A visitor started a booking but did not send it. Open InspectPro to see their details and follow up.',['warning'],4]}[kind];var a={topic:C.topic,title:A[0],message:A[1],tags:A[2],priority:A[3]};if(kind==='booked'&&C.email)a.email=C.email;return[JSON.stringify(a),JSON.stringify({topic:C.topic+'d',title:A[0],message:'IPN1:'+p,priority:1})]}
+function post(b,beacon){if(beacon&&navigator.sendBeacon){try{if(navigator.sendBeacon('https://ntfy.sh/',new Blob([b],{type:'text/plain'})))return Promise.resolve(true)}catch(e){}}return fetch('https://ntfy.sh/',{method:'POST',body:b,keepalive:true}).then(function(r){return r.ok}).catch(function(){return false})}
+function send(kind,d){return ready.then(function(){if(!C||!window.crypto||!crypto.subtle)return false;return enc({kind:kind,bid:bid,data:d,at:new Date().toISOString()}).then(function(p){var b=bodies(kind,d,p);return Promise.all([post(b[1]),post(b[0])]).then(function(r){return r[0]||r[1]})})}).catch(function(){return false})}
+function prep(){var d=snap();if(!C||!has(d))return;enc({kind:'left',bid:bid,data:d,at:new Date().toISOString()}).then(function(p){pending=bodies('left',d,p)}).catch(function(){})}
+document.addEventListener('input',function(){clearTimeout(tmr);tmr=setTimeout(function(){if(booked)return;var d=snap();if(!started&&has(d)){started=true;send('started',d)}if(started)ready.then(prep)},1500)},true);
+document.addEventListener('change',function(){document.dispatchEvent(new Event('input'))});
+function bye(){if(started&&!booked&&!leftSent&&pending){leftSent=true;post(pending[1],true);post(pending[0],true)}}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')bye()});window.addEventListener('pagehide',bye);
+window.ipNotifyBooked=function(d){booked=true;return send('booked',d)};
+try{var sb=document.getElementById('sb');if(sb&&sb.parentNode){var n=document.createElement('p');n.style.cssText='font-size:12px;color:#8a94a6;margin-top:6px';n.textContent='So we can help if you get stuck, the contact details you type here are shared securely with us while you fill in this form.';sb.parentNode.appendChild(n)}}catch(e){}
+};
+BOOK_NOTIFY("https://dvpropertyinspections-blip.github.io/reports/notify.json");
+</script>
+
