@@ -245,6 +245,7 @@ a.kpi{text-decoration:none;color:inherit;cursor:pointer}a.kpi:hover{filter:brigh
 .sr-report,.sr-report *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .back-btn{display:inline-flex;align-items:center;gap:6px;flex:none}.back-btn svg{stroke:currentColor}
 .route-teaser{box-shadow:0 1px 3px rgba(0,0,0,.06)}.route-teaser b{white-space:nowrap}.route-teaser .sm{flex:1 1 200px;min-width:0;white-space:nowrap}.route-teaser .btn{flex:none}
+.lead-row{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}.lead-row:last-child{border:0}.leads-card{border-left:4px solid var(--cta,#e8681f)}
 @media print{.back-btn{display:none!important}.sp-top,.sp-nav,.sp-band,.foot,.viewbar,.warn-note,.fab-mic,.r-nav{display:none!important}.content.wrap{padding:0!important;max-width:none!important}body{background:#fff!important}}
 .tmap{background:#e8ecef;max-width:100%}.tmap img{max-width:none}.tmap .osm{position:absolute;right:3px;bottom:2px;font-size:9px;background:rgba(255,255,255,.8);padding:0 3px;color:#333}
 .pin{position:absolute;transform:translate(-50%,-100%);text-decoration:none;z-index:2}.pin i{display:block;width:18px;height:18px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#2e6896;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}.pin.today i{background:#e5392b}.pin.up i{background:#2e6896}.pin.past i{background:#8a94a3}
@@ -1416,7 +1417,7 @@ function vMore() {
 
 /* ---------- Settings ---------- */
 function vSettings() {
-  const tabs = [['profile', 'Company'], ['services', 'Services & Fees'], ['agreements', 'Contracts'], ['payments', 'Payments'], ['website', 'Website & Booking'], ['discounts', 'Discount codes'], ['lists', 'Lists & Tags'], ['report', 'Report'], ['availability', 'Availability'], ['sync', 'Sync devices'], ['sms', 'Text messaging'], ['widget', 'Quote widget'], ['portal', 'Client portal'], ['ai', 'AI assistant'], ['email', 'E-mail sending'], ['spectora', 'Import from Spectora'], ['data', 'Backup & Data']];
+  const tabs = [['profile', 'Company'], ['services', 'Services & Fees'], ['agreements', 'Contracts'], ['payments', 'Payments'], ['website', 'Website & Booking'], ['discounts', 'Discount codes'], ['lists', 'Lists & Tags'], ['report', 'Report'], ['availability', 'Availability'], ['sync', 'Sync devices'], ['sms', 'Text messaging'], ['widget', 'Quote widget'], ['portal', 'Client portal'], ['notify', 'Booking alerts'], ['ai', 'AI assistant'], ['email', 'E-mail sending'], ['spectora', 'Import from Spectora'], ['data', 'Backup & Data']];
   const C = DB.company; let b = '';
   if (UI.stab === 'profile') b = card('Company profile', `<form class="form" oninput="Object.assign(DB.company,formData(this));DB.company.taxRate=+DB.company.taxRate;DB.company.inspectors=DB.company.inspectorsText.split(',').map(s=>s.trim()).filter(Boolean);saveSoon()">
     <div class="row2"><div><label class="lbl">Company name</label><input class="in" name="name" value="${esc(C.name)}"></div><div><label class="lbl">Primary inspector</label><input class="in" name="inspector" value="${esc(C.inspector)}"></div></div>
@@ -1453,6 +1454,7 @@ function vSettings() {
   if (UI.stab === 'portal') b = portalSettings();
   if (UI.stab === 'ai') b = aiSettings();
   if (UI.stab === 'email') b = smtpSettings();
+  if (UI.stab === 'notify') b = notifySettings();
   if (UI.stab === 'spectora') b = spectoraImportSettings();
   const nav = `<div class="${M ? 'chips' : 'stabs'}">${tabs.map(([k, l]) => `<button class="${M ? 'chip' : ''} ${UI.stab === k ? 'on' : ''}" onclick="UI.stab='${k}';render()">${l}</button>`).join('')}</div>`;
   return shell(M ? nav + b : `<div class="set-wrap">${nav}<div>${b}</div></div>`, 'Settings', { back: M ? "go('more')" : '' });
@@ -3058,6 +3060,7 @@ const BOOK_SUBMIT = function () {
     if (!(+fd.sqft > 0) || !(+fd.yearBuilt > 1700)) { alert('Please enter the square footage and the year the home was built.'); return; }
     var p = calc(); var names = svc.map(function (s) { return CFG.services.find(function (x) { return x.id === s.serviceId; }).name; }).join(', ');
     var data = Object.assign({ type: 'inspectpro-booking', v: 1, at: new Date().toISOString() }, fd, { services: svc, serviceNames: names, discount: p.code, quote: p.total }); delete data.website;
+    var nb = null; try { nb = window.ipNotifyBooked ? window.ipNotifyBooked(data) : null; } catch (e) { }
     var code = btoa(unescape(encodeURIComponent(JSON.stringify(data)))); var z = await packZ(data).catch(function () { return null; });
     var lines = ['NEW INSPECTION REQUEST', '', 'Client: ' + fd.first + ' ' + fd.last, 'Email: ' + fd.email, 'Phone: ' + fd.phone, 'Property: ' + fd.address + ', ' + fd.city + ' ' + (fd.postal || ''), 'Sq ft: ' + fd.sqft + '   Year built: ' + fd.yearBuilt + (fd.foundation ? '   Foundation: ' + fd.foundation : ''), 'Services: ' + names, 'Preferred: ' + fd.date + ' ' + fd.time, 'Quote: ' + fmt(p.total), 'Agent: ' + (fd.agentName || '-') + ' ' + (fd.agentContact || ''), 'Referral: ' + (fd.referral || '-'), 'Notes: ' + (fd.notes || '-')];
     var text = lines.join('\n') + '\n\n--- Paste everything below into InspectPro → Import booking ---\nIPBOOK:' + code + ':END';
@@ -3068,6 +3071,7 @@ const BOOK_SUBMIT = function () {
       if (CFG.mode === 'endpoint' && CFG.endpoint) { var r = await fetch(CFG.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(Object.assign({}, data, { _subject: flat._subject, message: text, code: 'IPBOOK:' + code + ':END' })) }); sent = r.ok; }
       else if (CFG.mode !== 'mailto' && CFG.email) { var r2 = await fetch('https://formsubmit.co/ajax/' + encodeURIComponent(CFG.email), { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(flat) }); var j = await r2.json().catch(function () { return {}; }); sent = r2.ok && String(j.success) === 'true'; why = j.message || ''; }
     } catch (err) { why = String(err && err.message || err); }
+    if (!sent && nb) { try { sent = !!(await Promise.race([nb, new Promise(function (r) { setTimeout(function () { r(false); }, 6000); })])); } catch (e) { } }
     sb.disabled = false; sb.textContent = 'Request booking';
     var pay = []; var P = CFG.pay || {}; if (P.stripe) pay.push('<a class="btn" target="_blank" rel="noopener" href="' + P.stripe + '">Pay deposit by card</a>'); if (P.paypal) pay.push('<a class="btn o" target="_blank" rel="noopener" href="https://paypal.me/' + P.paypal + '/' + p.total + CFG.currency + '">PayPal</a>');
     var subj = encodeURIComponent('Inspection request – ' + fd.address);
@@ -3889,5 +3893,142 @@ async function openPortalWhenLive(id) {
   if (!ok) toast('GitHub is still preparing the page — it will open, but may show “not found” for a few more seconds', 'info');
   openExternal(url);
 }
+
+
+/* ===== Booking alerts: instant notification when someone books or starts booking (ntfy.sh, details encrypted) ===== */
+const BN_HOST = 'https://ntfy.sh';
+const bnE = u8 => { let s = ''; for (let k = 0; k < u8.length; k++) s += String.fromCharCode(u8[k]); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const bnD = s => { s = s.replace(/-/g, '+').replace(/_/g, '/'); s += '==='.slice((s.length + 3) % 4); return Uint8Array.from(atob(s), c => c.charCodeAt(0)); };
+function notifyOn() { const N = DB.notify; return !!(N && N.on && N.topic && N.priv && N.pub); }
+async function notifyPublishConfig() {
+  const N = DB.notify; const P = DB.portal; const br = P.branch || 'main';
+  const body = JSON.stringify({ topic: N.topic, pub: { x: N.pub.x, y: N.pub.y }, email: N.emailOn === false ? '' : (N.email || DB.company.email || ''), company: DB.company.name }, null, 1);
+  const ex = await portalGH('GET', `contents/notify.json?ref=${br}`).catch(() => null);
+  await portalGH('PUT', 'contents/notify.json', { message: 'Booking alert settings', content: u8b64(new TextEncoder().encode(body)), branch: br, ...(ex?.sha ? { sha: ex.sha } : {}) });
+}
+async function notifyEnable() {
+  if (!portalOn()) { toast('Set up Settings → Client portal first', 'err'); return; }
+  try {
+    toast('Turning on booking alerts…', 'info');
+    const kp = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveKey']);
+    const pub = await crypto.subtle.exportKey('jwk', kp.publicKey), priv = await crypto.subtle.exportKey('jwk', kp.privateKey);
+    DB.notify = { on: true, topic: 'dvpi' + randCode(20, 'abcdefghijkmnpqrstuvwxyz23456789'), pub: { kty: 'EC', crv: 'P-256', x: pub.x, y: pub.y }, priv, email: DB.company.email || '', emailOn: true, since: new Date().toISOString() };
+    save(); await notifyPublishConfig(); bnStart(); toast('Booking alerts are on'); render();
+  } catch (e) { toast('Could not turn on alerts: ' + (e.message || e), 'err'); }
+}
+async function bnDecrypt(blob) {
+  const j = JSON.parse(new TextDecoder().decode(bnD(blob))); const N = DB.notify;
+  const priv = await crypto.subtle.importKey('jwk', N.priv, { name: 'ECDH', namedCurve: 'P-256' }, false, ['deriveKey']);
+  const eph = await crypto.subtle.importKey('jwk', { kty: 'EC', crv: 'P-256', x: j.x, y: j.y, ext: true }, { name: 'ECDH', namedCurve: 'P-256' }, false, []);
+  const key = await crypto.subtle.deriveKey({ name: 'ECDH', public: eph }, priv, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bnD(j.i) }, key, bnD(j.c));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+let bnSeen; try { bnSeen = new Set(JSON.parse(localStorage.getItem('ipBnSeen') || '[]')); } catch (e) { bnSeen = new Set(); }
+function bnMark(id) { bnSeen.add(id); try { localStorage.setItem('ipBnSeen', JSON.stringify([...bnSeen].slice(-400))); } catch (e) { } }
+function bnAlert(title, body, hash) {
+  toast(title + ' — ' + body, 'info');
+  try { if (!M && 'Notification' in window) { const n = new Notification(title, { body }); n.onclick = () => { try { window.focus(); } catch (e) { } if (hash) location.hash = hash; }; } } catch (e) { }
+}
+const bnName = d => [d.first, d.last].filter(Boolean).join(' ') || 'Someone';
+function bnImport(p) {
+  const d = p.data || {}; const id = 'bk' + p.bid; if (insp(id)) return null;
+  let c = DB.contacts.find(x => x.email && d.email && x.email.toLowerCase() === String(d.email).toLowerCase());
+  if (!c) { c = DB.contacts.find(x => x.id === 'bkc' + p.bid) || { id: 'bkc' + p.bid, kind: 'client', first: d.first || '', last: d.last || '', email: d.email || '', phone: d.phone || '', smsOk: !!d.smsOk, tags: ['online booking'], notes: '', created: new Date().toISOString() }; if (!DB.contacts.includes(c)) DB.contacts.push(c); }
+  let agent = '';
+  if (d.agentName) { const ex = DB.contacts.find(x => x.kind === 'agent' && cname(x).toLowerCase() === d.agentName.toLowerCase().trim()); if (ex) agent = ex.id; else { const [f, ...l] = d.agentName.trim().split(/\s+/); const a = { id: 'bka' + p.bid, kind: 'agent', first: f, last: l.join(' '), email: /@/.test(d.agentContact || '') ? d.agentContact : '', phone: /@/.test(d.agentContact || '') ? '' : (d.agentContact || ''), tags: [], notes: '', created: new Date().toISOString() }; if (!DB.contacts.find(x => x.id === a.id)) DB.contacts.push(a); agent = a.id; } }
+  const hh = /Midday/.test(d.time || '') ? '12:00' : /Afternoon/.test(d.time || '') ? '14:00' : (DB.company.availability?.start || '09:00');
+  const svcs = (d.services || []).filter(s => service(s.serviceId));
+  const i = { id, inspector: DB.company.inspector, datetime: `${d.date || todayStr()}T${hh}`, address: d.address || '', city: d.city || '', province: d.province || '', postal: d.postal || '', sqft: d.sqft || '', yearBuilt: d.yearBuilt || '', foundation: d.foundation || '', unit: '', clients: [c.id], buyerAgent: agent, listingAgent: '', others: [], services: svcs, discountCode: d.discount || '', payments: [], requirePayment: true, confirmed: false, referral: d.referral || 'Website', orderId: nextOrderId(), notes: d.notes || '', internalNotes: `Online request ${fmtDT(p.at || d.at || new Date().toISOString())} · preferred ${d.time || ''}${d.agree ? ' · agreed to contract online' : ''}`, created: new Date().toISOString(), log: [{ t: 'Booked online', at: new Date().toISOString() }] };
+  DB.inspections.push(i); return i;
+}
+async function bnHandle(msg) {
+  if (!msg || msg.event !== 'message' || !msg.id || bnSeen.has(msg.id)) return; bnMark(msg.id);
+  const m = /IPN1:([A-Za-z0-9_-]+)/.exec(msg.message || ''); if (!m || !notifyOn()) return;
+  let p; try { p = await bnDecrypt(m[1]); } catch (e) { return; }
+  if (p.kind === 'test') { bnAlert('InspectPro test alert', 'Booking alerts work on this device.'); return; }
+  if (!p.bid) return; const d = p.data || {}; DB.leads ||= [];
+  if (p.kind === 'booked') {
+    const fresh = bnImport(p); DB.leads = DB.leads.filter(l => l.bid !== p.bid); save(); render();
+    if (fresh) bnAlert('New booking: ' + bnName(d), [d.address, d.city].filter(Boolean).join(', ') + (d.date ? ' · ' + d.date + ' ' + (d.time || '') : ''), '#/inspection/' + fresh.id);
+    return;
+  }
+  if (insp('bk' + p.bid)) return;
+  let L = DB.leads.find(l => l.bid === p.bid); const first = !L;
+  if (!L) { L = { id: 'ld' + p.bid, bid: p.bid, created: p.at || new Date().toISOString() }; DB.leads.push(L); }
+  if (!L.dismissed) { L.kind = p.kind; L.data = d; L.at = p.at || new Date().toISOString(); }
+  DB.leads = DB.leads.filter(l => Date.now() - Date.parse(l.at || l.created || 0) < 30 * 864e5).slice(-60); save(); render();
+  if (L.dismissed) return;
+  const who = bnName(d) + (d.phone ? ' · ' + d.phone : d.email ? ' · ' + d.email : '');
+  if (p.kind === 'started' && first) bnAlert('Someone is booking now', who + (d.serviceNames ? ' · ' + d.serviceNames : ''), '#/dashboard');
+  if (p.kind === 'left') bnAlert('Booking not finished', who + ' — follow up?', '#/dashboard');
+}
+async function bnPoll() {
+  if (!notifyOn() || !navigator.onLine) return;
+  try { const r = await fetch(`${BN_HOST}/${DB.notify.topic}d/json?poll=1&since=12h`, { cache: 'no-store' }); if (!r.ok) return; const t = await r.text(); for (const line of t.split('\n')) { if (!line.trim()) continue; try { await bnHandle(JSON.parse(line)); } catch (e) { } } } catch (e) { }
+}
+let bnES = null, bnTimer = null;
+function bnStart() {
+  if (!notifyOn()) return; bnPoll();
+  if (!bnTimer) bnTimer = setInterval(bnPoll, 90000);
+  if (bnES || !window.EventSource) return;
+  try { bnES = new EventSource(`${BN_HOST}/${DB.notify.topic}d/sse`); bnES.onmessage = e => { try { bnHandle(JSON.parse(e.data)); } catch (x) { } }; bnES.onerror = () => { }; } catch (e) { bnES = null; }
+}
+setTimeout(bnStart, 2500); document.addEventListener('visibilitychange', () => { if (!document.hidden) bnPoll(); });
+async function bnTest() {
+  if (!notifyOn()) return; const N = DB.notify;
+  try {
+    const pub = await crypto.subtle.importKey('jwk', { ...N.pub, ext: true }, { name: 'ECDH', namedCurve: 'P-256' }, false, []);
+    const eph = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey({ name: 'ECDH', public: pub }, eph.privateKey, { name: 'AES-GCM', length: 256 }, false, ['encrypt']);
+    const iv = crypto.getRandomValues(new Uint8Array(12)); const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify({ kind: 'test', at: new Date().toISOString() }))));
+    const e = await crypto.subtle.exportKey('jwk', eph.publicKey); const blob = bnE(new TextEncoder().encode(JSON.stringify({ x: e.x, y: e.y, i: bnE(iv), c: bnE(ct) })));
+    await fetch(BN_HOST + '/', { method: 'POST', body: JSON.stringify({ topic: N.topic, title: 'InspectPro test alert', message: 'If you see this on your phone, booking alerts work.', tags: ['white_check_mark'], priority: 4 }) });
+    await fetch(BN_HOST + '/', { method: 'POST', body: JSON.stringify({ topic: N.topic + 'd', title: 'test', message: 'IPN1:' + blob, priority: 1 }) });
+    toast('Test alert sent — check your phone', 'info');
+  } catch (e) { toast('Could not send the test: ' + (e.message || e), 'err'); }
+}
+function notifySettings() {
+  const N = DB.notify || {};
+  if (!portalOn()) return card('Booking alerts', `<p>Get a notification on your phone and computer the moment someone books online, starts filling in your booking form, or leaves without finishing.</p><p class="warn-note">Set up <b>Settings → Client portal</b> first (on the computer) — the alerts use the same GitHub page.</p>`);
+  if (!notifyOn()) return card('Booking alerts', `<p>Get a notification on your <b>phone</b> and in <b>InspectPro</b> the moment someone:</p><ul><li><b>books online</b> — the booking is added to InspectPro automatically and you get an e-mail,</li><li><b>starts filling in</b> your booking form,</li><li><b>leaves without finishing</b> — you see their name and phone on the dashboard so you can follow up.</li></ul><p class="muted sm">Uses the free ntfy.sh service. Client details are encrypted on the booking page and can only be read by your InspectPro apps.</p><button class="btn primary" onclick="notifyEnable()">Turn on booking alerts</button>`);
+  let qr = ''; try { if (!window.qrcode) { loadScriptAny('vendor/qrcode.js').then(() => { if (UI.stab === 'notify') render(); }).catch(() => { }); throw 0; } const q = qrcode(0, 'M'); q.addData(`ntfy://ntfy.sh/${N.topic}`); q.make(); qr = q.createSvgTag({ cellSize: 5, margin: 3, scalable: true }); } catch (e) { }
+  return card('Booking alerts', `<p class="ok-note">Booking alerts are ON. InspectPro adds online bookings automatically and shows unfinished bookings on the dashboard.</p>
+    <h3>Alerts on your phone (even when InspectPro is closed)</h3>
+    <ol><li>On your phone install the free app <b>ntfy</b> from the Play Store <a href="#" onclick="openExternal('https://play.google.com/store/apps/details?id=io.heckel.ntfy');return false">(open)</a>.</li><li>Open ntfy → tap <b>+</b> → Topic name: <b class="mono">${esc(N.topic)}</b> <button class="btn sm" onclick="navigator.clipboard?.writeText('${esc(N.topic)}');toast('Copied')">Copy</button> → <b>Subscribe</b>.</li><li>Press <b>Send test alert</b> below — your phone should ring.</li></ol>
+    ${qr && !M ? `<div class="row gap" style="align-items:center"><div style="width:150px;background:#fff;padding:4px;border-radius:6px">${qr}</div><p class="muted sm">Or scan this with the phone camera after installing ntfy.</p></div>` : ''}
+    <label class="chk"><input type="checkbox" ${N.emailOn !== false ? 'checked' : ''} onchange="DB.notify.emailOn=this.checked;save();notifyPublishConfig().then(()=>toast('Saved'))"> Also e-mail me when a booking comes in (${esc(N.email || DB.company.email || '')})</label>
+    <div class="row gap wrap" style="margin-top:10px"><button class="btn primary" onclick="bnTest()">Send test alert</button><button class="btn" onclick="notifyPublishConfig().then(()=>toast('Alert settings re-published'),e=>toast(e.message||e,'err'))">Re-publish settings</button></div>
+    <p class="muted sm">Topic names are private — don't share yours. Client details in alerts are encrypted; only your InspectPro apps can read them.</p>`);
+}
+function leadsCard() {
+  const L = (DB.leads || []).filter(l => !l.dismissed && !insp('bk' + l.bid) && Date.now() - Date.parse(l.at || l.created || 0) < 14 * 864e5).sort((a, b) => (b.at || '').localeCompare(a.at || ''));
+  if (!L.length) return '';
+  return card(`Unfinished online bookings (${L.length})`, L.map(l => { const d = l.data || {}; return `<div class="lead-row"><div><b>${esc(bnName(d))}</b> <span class="pill ${l.kind === 'left' ? 'unconf' : 'progress'}">${l.kind === 'left' ? 'did not finish' : 'filling in now'}</span><div class="muted sm">${[d.serviceNames, [d.address, d.city].filter(Boolean).join(', '), d.date ? 'wants ' + d.date + ' ' + (d.time || '') : ''].filter(Boolean).map(esc).join(' · ')}</div><div class="muted sm">${esc(fmtDT(l.at || l.created))}</div></div><div class="row gap wrap">${d.phone ? `<a class="btn sm primary" href="tel:${esc(d.phone)}">Call ${esc(d.phone)}</a>` : ''}${d.email ? `<a class="btn sm" href="#" onclick="openExternal('mailto:${esc(d.email)}?subject=${encodeURIComponent('Your inspection booking')}');return false">E-mail</a>` : ''}<button class="btn sm" onclick="bnMakeBooking('${l.bid}')">Make booking</button><button class="btn sm" onclick="bnDismiss('${l.bid}')">Dismiss</button></div></div>`; }).join(''), '', 'leads-card');
+}
+function bnDismiss(bid) { const l = (DB.leads || []).find(x => x.bid === bid); if (l) { l.dismissed = true; save(); render(); } }
+function bnMakeBooking(bid) { const l = (DB.leads || []).find(x => x.bid === bid); if (!l) return; const i = bnImport({ bid, data: l.data || {}, at: l.at }); l.dismissed = true; save(); if (i) go('inspection/' + i.id); }
+const _vDashboard8 = vDashboard;
+vDashboard = function (r) { const h = _vDashboard8(r), t = leadsCard(); if (!t) return h; return /<div class="kpis">/.test(h) ? h.replace('<div class="kpis">', () => t + '<div class="kpis">') : h.replace(/<main class="[^"]*">/, m => m + t); };
+const BOOK_NOTIFY = function (NJ) {
+var C=null,bid=Math.random().toString(36).slice(2,10)+Date.now().toString(36),started=false,booked=false,leftSent=false,pending=null,tmr=null;
+var ready=fetch(NJ+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){C=j&&j.topic&&j.pub?j:null;return C}).catch(function(){return null});
+function b64(u){var s='';for(var k=0;k<u.length;k++)s+=String.fromCharCode(u[k]);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function enc(obj){var E=new TextEncoder(),pub,eph,iv=crypto.getRandomValues(new Uint8Array(12));return crypto.subtle.importKey('jwk',{kty:'EC',crv:'P-256',x:C.pub.x,y:C.pub.y,ext:true},{name:'ECDH',namedCurve:'P-256'},false,[]).then(function(k){pub=k;return crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveKey'])}).then(function(k){eph=k;return crypto.subtle.deriveKey({name:'ECDH',public:pub},eph.privateKey,{name:'AES-GCM',length:256},false,['encrypt'])}).then(function(key){return crypto.subtle.encrypt({name:'AES-GCM',iv:iv},key,E.encode(JSON.stringify(obj)))}).then(function(ct){return crypto.subtle.exportKey('jwk',eph.publicKey).then(function(e){return b64(E.encode(JSON.stringify({x:e.x,y:e.y,i:b64(iv),c:b64(new Uint8Array(ct))})))})})}
+function snap(){var f=document.getElementById('f');if(!f)return null;var o={};new FormData(f).forEach(function(v,k){if(k!=='website'&&typeof v==='string'&&v)o[k]=v});o.serviceNames=[].map.call(document.querySelectorAll('.svc.on'),function(x){var b=x.querySelector('b,strong');return (b||x).textContent.trim().split('\n')[0].replace(/\s*(from\s|CA\$|\$).*$/i,'').trim()}).join(', ');return o}
+function has(o){return !!o&&((o.phone||'').replace(/\D/g,'').length>=7||/@.+\./.test(o.email||'')||((o.first||'').length>1&&(o.last||'').length>1))}
+function bodies(kind,d,p){var when=d.date?' · '+d.date+(d.time?' '+d.time:''):'',sv=d.serviceNames||'an inspection';var A={booked:['New booking request','A client just booked '+sv+when+'. Open InspectPro to see the details.',['house'],5],started:['Someone is booking now','A visitor is filling in your booking form ('+sv+'). Open InspectPro to see who.',['pencil2'],4],left:['Booking not finished','A visitor started a booking but did not send it. Open InspectPro to see their details and follow up.',['warning'],4]}[kind];var a={topic:C.topic,title:A[0],message:A[1],tags:A[2],priority:A[3]};if(kind==='booked'&&C.email)a.email=C.email;return[JSON.stringify(a),JSON.stringify({topic:C.topic+'d',title:A[0],message:'IPN1:'+p,priority:1})]}
+function post(b,beacon){if(beacon&&navigator.sendBeacon){try{if(navigator.sendBeacon('https://ntfy.sh/',new Blob([b],{type:'text/plain'})))return Promise.resolve(true)}catch(e){}}return fetch('https://ntfy.sh/',{method:'POST',body:b,keepalive:true}).then(function(r){return r.ok}).catch(function(){return false})}
+function send(kind,d){return ready.then(function(){if(!C||!window.crypto||!crypto.subtle)return false;return enc({kind:kind,bid:bid,data:d,at:new Date().toISOString()}).then(function(p){var b=bodies(kind,d,p);return Promise.all([post(b[1]),post(b[0])]).then(function(r){return r[0]||r[1]})})}).catch(function(){return false})}
+function prep(){var d=snap();if(!C||!has(d))return;enc({kind:'left',bid:bid,data:d,at:new Date().toISOString()}).then(function(p){pending=bodies('left',d,p)}).catch(function(){})}
+document.addEventListener('input',function(){clearTimeout(tmr);tmr=setTimeout(function(){if(booked)return;var d=snap();if(!started&&has(d)){started=true;send('started',d)}if(started)ready.then(prep)},1500)},true);
+document.addEventListener('change',function(){document.dispatchEvent(new Event('input'))});
+function bye(){if(started&&!booked&&!leftSent&&pending){leftSent=true;post(pending[1],true);post(pending[0],true)}}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')bye()});window.addEventListener('pagehide',bye);
+window.ipNotifyBooked=function(d){booked=true;return send('booked',d)};
+try{var sb=document.getElementById('sb');if(sb&&sb.parentNode){var n=document.createElement('p');n.style.cssText='font-size:12px;color:#8a94a6;margin-top:6px';n.textContent='So we can help if you get stuck, the contact details you type here are shared securely with us while you fill in this form.';sb.parentNode.appendChild(n)}}catch(e){}
+};
+const _bookingPage8 = bookingPage;
+bookingPage = function () { const h = _bookingPage8.apply(this, arguments); if (!notifyOn() || !portalOn()) return h; return h.replace(/<\/script><\/body><\/html>\s*$/, () => `\n(${BOOK_NOTIFY.toString()})(${JSON.stringify(portalBase() + 'notify.json')});\n<\/script></body></html>`); };
 
 </script></body></html>
