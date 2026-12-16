@@ -25,6 +25,12 @@
 
 ---
 
+## 🆕 Update 3 (December 2026): always-on sync + all Spectora templates
+
+- **Sync computer ↔ phone, always on.** Settings → Sync devices. One-time setup on the computer (paste a GitHub access key), then the phone connects by scanning a QR code. Changes go out ~4 seconds after you make them and come in within a minute — and straight away when you open the app. A small light in the bottom corner shows the sync state; tap it if it turns orange or red.
+- **All Spectora templates.** 12 templates added: CCPIA, DVPI IAQ, DVPI IAQ & Mold Analysis, DVPI Mold, DV Rental Inspection, Sandeep Sahota, Asbestos Survey, Ben Gromicko's Template, Mold/Indoor Air Quality Assessment, InterNACHI Commercial, Commercial Property Inspection, Commercial Inspection 2024 (every comment checked against Spectora).
+- Template import now accepts Spectora's `.xls` export directly and keeps comments that have no title.
+
 ## 🆕 What's new (December 2026, update 2)
 
 | Feature | Where | What it does |
