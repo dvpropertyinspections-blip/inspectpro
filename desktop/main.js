@@ -97,7 +97,7 @@ ipcMain.handle('stripe', async (e, { method, path: p, body, key }) => {
 });
 
 /* ---------- Web services that block calls from pages (Twilio texting, GitHub sync) — only these hosts are allowed ---------- */
-const HTTP_ALLOW = ['api.twilio.com', 'api.github.com', 'api.stripe.com', 'api.anthropic.com'];
+const HTTP_ALLOW = ['api.twilio.com', 'api.github.com', 'api.stripe.com', 'api.anthropic.com', 'ntfy.sh'];
 ipcMain.handle('http', async (e, { url, method, headers, body }) => {
   const u = new URL(url); if (u.protocol !== 'https:' || !HTTP_ALLOW.includes(u.hostname)) throw new Error('Host not allowed: ' + u.hostname);
   const r = await fetch(url, { method: method || 'GET', headers: headers || {}, body: method && method !== 'GET' ? body : undefined });
