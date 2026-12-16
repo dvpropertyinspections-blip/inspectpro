@@ -20,7 +20,7 @@ function dataDir() {
 const safeId = id => String(id).replace(/[^\w.-]/g, '_');
 function photoFile(id) {
   const base = path.join(dataDir(), 'photos', safeId(id));
-  for (const ext of ['.jpg', '.png', '.webp']) if (fs.existsSync(base + ext)) return base + ext;
+  for (const ext of ['.jpg', '.png', '.webp', '.mp4', '.webm', '.mov', '.3gp']) if (fs.existsSync(base + ext)) return base + ext;
   return null;
 }
 
@@ -46,23 +46,26 @@ ipcMain.handle('db-save', async (e, json) => {
 });
 
 /* ---------- photos ---------- */
+const MEDIA_EXT = { png: '.png', webp: '.webp', jpeg: '.jpg', jpg: '.jpg', mp4: '.mp4', webm: '.webm', quicktime: '.mov', '3gpp': '.3gp' };
+const MIME = { '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.mp4': 'video/mp4', '.webm': 'video/webm', '.mov': 'video/quicktime', '.3gp': 'video/3gpp' };
 ipcMain.handle('photo-put', async (e, id, dataUrl) => {
-  const m = /^data:image\/(\w+);base64,(.*)$/s.exec(dataUrl || ''); if (!m) throw new Error('Not an image');
-  const ext = m[1] === 'png' ? '.png' : m[1] === 'webp' ? '.webp' : '.jpg';
+  const m = /^data:(?:image|video)\/([\w.+-]+);base64,(.*)$/s.exec(dataUrl || ''); if (!m) throw new Error('Not an image or video');
+  const ext = MEDIA_EXT[m[1].toLowerCase()] || (/^data:video/.test(dataUrl) ? '.mp4' : '.jpg');
   const old = photoFile(id); if (old && !old.endsWith(ext)) fs.unlinkSync(old);
   await fs.promises.writeFile(path.join(dataDir(), 'photos', safeId(id) + ext), Buffer.from(m[2], 'base64'));
   return true;
 });
 ipcMain.handle('photo-get', async (e, id) => {
   const f = photoFile(id); if (!f) return null;
-  const mime = f.endsWith('.png') ? 'image/png' : f.endsWith('.webp') ? 'image/webp' : 'image/jpeg';
+  const mime = MIME[path.extname(f)] || 'image/jpeg';
   return `data:${mime};base64,` + (await fs.promises.readFile(f)).toString('base64');
 });
 ipcMain.handle('photo-del', async (e, id) => { const f = photoFile(id); if (f) await fs.promises.unlink(f); return true; });
 ipcMain.handle('photo-all', async () => {
   const dir = path.join(dataDir(), 'photos'); const out = {};
   for (const n of fs.readdirSync(dir)) {
-    const id = n.replace(/\.(jpg|png|webp)$/, ''); const mime = n.endsWith('.png') ? 'image/png' : n.endsWith('.webp') ? 'image/webp' : 'image/jpeg';
+    if (!/\.(jpg|png|webp)$/.test(n)) continue; // videos are not part of photo migration/backup bundles
+    const id = n.replace(/\.(jpg|png|webp)$/, ''); const mime = MIME[path.extname(n)] || 'image/jpeg';
     out[id] = `data:${mime};base64,` + fs.readFileSync(path.join(dir, n)).toString('base64');
   }
   return out;
@@ -94,7 +97,7 @@ ipcMain.handle('stripe', async (e, { method, path: p, body, key }) => {
 });
 
 /* ---------- Web services that block calls from pages (Twilio texting, GitHub sync) — only these hosts are allowed ---------- */
-const HTTP_ALLOW = ['api.twilio.com', 'api.github.com', 'api.stripe.com'];
+const HTTP_ALLOW = ['api.twilio.com', 'api.github.com', 'api.stripe.com', 'api.anthropic.com'];
 ipcMain.handle('http', async (e, { url, method, headers, body }) => {
   const u = new URL(url); if (u.protocol !== 'https:' || !HTTP_ALLOW.includes(u.hostname)) throw new Error('Host not allowed: ' + u.hostname);
   const r = await fetch(url, { method: method || 'GET', headers: headers || {}, body: method && method !== 'GET' ? body : undefined });
@@ -124,6 +127,39 @@ ipcMain.handle('mail-report', async (e, { to, subject, body, files, from }) => {
   const err = await shell.openPath(ef);
   if (err) { shell.showItemInFolder(pdfs[0]); shell.openExternal(`mailto:${to.join(',')}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body + '\n\n(Attach the PDF report from the folder that just opened.)')}`); }
   return { opened: !err, pdfs, eml: ef };
+});
+
+/* ---------- PDF from HTML (reports, invoices) ---------- */
+async function htmlToPdf(html) {
+  const htmlPath = path.join(app.getPath('temp'), 'inspectpro-' + Date.now() + '-' + Math.random().toString(36).slice(2) + '.html'); fs.writeFileSync(htmlPath, html);
+  const w = new BrowserWindow({ show: false, width: 900, height: 1200, webPreferences: { sandbox: true, javascript: false } });
+  try {
+    await w.loadFile(htmlPath);
+    await w.webContents.executeJavaScript('1').catch(() => { });
+    await new Promise(r => setTimeout(r, 1500));
+    return await w.webContents.printToPDF({ printBackground: true, preferCSSPageSize: true, pageSize: 'A4' });
+  } finally { w.destroy(); fs.unlink(htmlPath, () => { }); }
+}
+ipcMain.handle('print-pdf', async (e, { html }) => (await htmlToPdf(html)).toString('base64'));
+/* E-mail ready-made PDFs: write them to "reports" and open a ready-to-send e-mail (.eml) with them attached */
+ipcMain.handle('mail-files', async (e, { to, subject, body, files, from }) => {
+  const outDir = path.join(dataDir(), 'reports'); fs.mkdirSync(outDir, { recursive: true });
+  const clean = s => String(s).replace(/[<>:"/\\|?*\x00-\x1f]/g, '').trim().slice(0, 120) || 'file';
+  const saved = files.map(f => { const pf = path.join(outDir, clean(f.name)); fs.writeFileSync(pf, Buffer.from(f.b64, 'base64')); return pf; });
+  const b = 'IPB' + Date.now(); const enc = s => '=?UTF-8?B?' + Buffer.from(s, 'utf8').toString('base64') + '?=';
+  const wrap = s => s.replace(/(.{76})/g, '$1\r\n');
+  let eml = `X-Unsent: 1\r\nTo: ${to.join(', ')}\r\n${from ? `From: ${from}\r\n` : ''}Subject: ${enc(subject)}\r\nMIME-Version: 1.0\r\nContent-Type: multipart/mixed; boundary="${b}"\r\n\r\n--${b}\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n${wrap(Buffer.from(body, 'utf8').toString('base64'))}\r\n`;
+  for (const pf of saved) { const nm = path.basename(pf); eml += `--${b}\r\nContent-Type: application/pdf; name="${nm}"\r\nContent-Disposition: attachment; filename="${nm}"\r\nContent-Transfer-Encoding: base64\r\n\r\n${wrap(fs.readFileSync(pf).toString('base64'))}\r\n`; }
+  eml += `--${b}--\r\n`;
+  const ef = path.join(outDir, clean(subject) + '.eml'); fs.writeFileSync(ef, eml);
+  const err = await shell.openPath(ef);
+  if (err) { shell.showItemInFolder(saved[0]); shell.openExternal(`mailto:${to.join(',')}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body + '\n\n(Attach the PDF from the folder that just opened.)')}`); }
+  return { opened: !err, files: saved, eml: ef };
+});
+/* Save a file (PDF) with a normal "Save as" box */
+ipcMain.handle('save-file', async (e, { name, b64 }) => {
+  const r = await dialog.showSaveDialog(win, { defaultPath: path.join(app.getPath('documents'), name), filters: [{ name: 'PDF', extensions: ['pdf'] }, { name: 'All files', extensions: ['*'] }] });
+  if (r.canceled || !r.filePath) return null; fs.writeFileSync(r.filePath, Buffer.from(b64, 'base64')); shell.openPath(r.filePath); return r.filePath;
 });
 
 /* ---------- window ---------- */
