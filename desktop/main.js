@@ -162,6 +162,18 @@ ipcMain.handle('save-file', async (e, { name, b64 }) => {
   if (r.canceled || !r.filePath) return null; fs.writeFileSync(r.filePath, Buffer.from(b64, 'base64')); shell.openPath(r.filePath); return r.filePath;
 });
 
+/* ---------- Send e-mail through the user's own mail server (automatic reminders, receipts, reports) ---------- */
+let nodemailer = null; try { nodemailer = require('nodemailer'); } catch (e) { }
+ipcMain.handle('smtp-send', async (e, o) => {
+  if (!nodemailer) throw new Error('E-mail sending is not available in this version');
+  const port = +o.port || 465; const secure = o.secure !== false && port === 465 ? true : !!o.secure && port !== 587;
+  const t = nodemailer.createTransport({ host: o.host, port, secure, auth: { user: o.user, pass: o.pass }, requireTLS: !secure, connectionTimeout: 20000, greetingTimeout: 15000, socketTimeout: 60000 });
+  const to = (o.to || []).filter(Boolean); if (!to.length) throw new Error('No recipient');
+  const info = await t.sendMail({ from: o.fromName ? { name: o.fromName, address: o.from } : o.from, to: to.join(', '), replyTo: o.replyTo || undefined, subject: o.subject || '', text: o.text || '',
+    attachments: (o.files || []).map(f => ({ filename: f.name, content: Buffer.from(f.b64, 'base64'), contentType: /\.pdf$/i.test(f.name) ? 'application/pdf' : undefined })) });
+  return { id: info.messageId, accepted: info.accepted };
+});
+
 /* ---------- window ---------- */
 let win;
 function createWindow() {

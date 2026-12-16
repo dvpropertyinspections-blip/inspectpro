@@ -15,5 +15,6 @@ contextBridge.exposeInMainWorld('inspectproDesktop', {
   mailReport: req => ipcRenderer.invoke('mail-report', req),
   printPDF: req => ipcRenderer.invoke('print-pdf', req),
   mailFiles: req => ipcRenderer.invoke('mail-files', req),
-  saveFile: req => ipcRenderer.invoke('save-file', req)
+  saveFile: req => ipcRenderer.invoke('save-file', req),
+  smtpSend: req => ipcRenderer.invoke('smtp-send', req)
 });

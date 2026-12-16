@@ -25,6 +25,14 @@
 
 ---
 
+## 🆕 Update 4 (December 2026): Spectora data, route planner, automatic reminders, live reports, faster reporting
+
+- **Import from Spectora** (Settings → Import from Spectora): clients, agents and past inspections. Safe to run twice — nothing is duplicated, and imported past jobs never trigger messages.
+- **Today's route**: dashboard card / More → Today's route. Stops in appointment order on a map, km and drive-time estimates, a warning when two jobs are too close together, Navigate / Call buttons and "Open whole day in Google Maps".
+- **Automatic reminders and receipts**: day-before reminder and payment receipt rules now send by themselves — texts through Twilio, e-mails from the Windows app through your own mailbox (Settings → E-mail sending). Reports and receipts sent from the computer then go straight out with the PDF attached, no Outlook window. Old jobs and old payments are never messaged.
+- **Share live**: in the report writer, "Share live" keeps the client portal page updated about a minute after each change, with a "Report in progress" banner until you publish.
+- **Faster reporting**: one-tap chips for the comments you use most on each item, and "Photo → comment" — take a photo and AI writes the comment in your template's style (needs the AI key) and attaches the photo.
+
 ## 🆕 Update 3 (December 2026): always-on sync + all Spectora templates
 
 - **Sync computer ↔ phone, always on.** Settings → Sync devices. One-time setup on the computer (paste a GitHub access key), then the phone connects by scanning a QR code. Changes go out ~4 seconds after you make them and come in within a minute — and straight away when you open the app. A small light in the bottom corner shows the sync state; tap it if it turns orange or red.

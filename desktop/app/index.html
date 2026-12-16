@@ -301,6 +301,14 @@ body.m .syncpill,.m .syncpill{bottom:calc(72px + env(safe-area-inset-bottom));ri
 .sync-big{display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px}.sync-big i{width:12px;height:12px;border-radius:50%;background:#9aa4b5}.sync-big.ok i{background:#1a9a55}.sync-big.err{color:#c62828}.sync-big.err i{background:#c62828}.sync-big.busy i{background:#2e6896}
 .sync-steps{display:flex;flex-direction:column;gap:12px;margin-top:10px}.sstep{display:flex;gap:12px;border:1px solid var(--line);border-radius:8px;padding:12px 14px}.sstep>b{flex:none;width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center}.sstep.done>b{background:#1a9a55}.sstep h4{margin:2px 0 4px}.sstep p{margin:0 0 6px}.sstep>div{flex:1;min-width:0}
 .pair{display:flex;gap:20px;align-items:center;flex-wrap:wrap}.pair-qr{width:260px;max-width:100%;background:#fff;padding:8px;border-radius:8px}.pair-qr svg{width:100%;height:auto;display:block}.pair ol{flex:1;min-width:220px}
+/* update 4 */
+.route-teaser{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:10px 14px;margin:0 0 14px}.route-teaser>div{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}.route-teaser .sm{overflow:hidden;text-overflow:ellipsis}
+.m .route-teaser,body .pad>.route-teaser{margin:10px}
+.route-page .route-h{margin-bottom:12px}.rmap{border-radius:8px;overflow:hidden;margin-bottom:12px;min-height:120px;background:var(--bg2,#eef1f5)}
+.rstops{display:flex;flex-direction:column;gap:8px}.rstop{display:flex;gap:12px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--card)}.rstop.warn{border-color:#e6a100}.rstop.home{opacity:.8}.rnum{flex:none;width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800}.rmain{flex:1;min-width:0}
+.tmap .pin span{font-weight:800}
+.fav-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 10px}.fav{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:5px 11px;font:600 13px inherit;cursor:pointer;display:inline-flex;align-items:center;gap:5px}.fav:hover{border-color:var(--accent)}.fav.ai{border-color:#7c4dff;color:#5b34d6}[data-theme=dark] .fav.ai{color:#b9a3ff}
+.ai-ph img{max-width:100%;max-height:260px;border-radius:6px;display:block;margin-bottom:8px}
 </style>
 </head><body><div id="app" style="display:contents"></div>
 <script>window.MODE="desktop";</script>
@@ -1127,10 +1135,10 @@ function vReport(r) {
   const secList = `<div class="r-secs">${R.sections.map((s, k) => { const p = secProgress(s); return `<button style="--sc:var(--p${k % 8})" class="${k === UI.rsec ? 'on' : ''} ${p.d === p.t && p.t ? 'complete' : ''}" onclick="UI.rsec=${k};UI.ritem=0;UI.mview='items';render()"><span>${esc(s.name)}</span><small>${p.d}/${p.t}${p.def ? ` · <b class="sev2t">${p.def}</b>` : ''}</small><i class="prog sm"><span style="width:${p.t ? p.d / p.t * 100 : 0}%"></span></i></button>`; }).join('')}<button class="add" onclick="addReportSection('${i.id}')">+ Section</button></div>`;
   const itemList = sec ? `<div class="r-items">${sec.items.map((x, k) => `<button class="${k === UI.ritem ? 'on' : ''} st-${itemState(x)}" onclick="UI.ritem=${k};UI.mview='item';render()"><span>${esc(x.name)}</span><small>${x.status ? STATUS_ITEM[x.status] : ''}${x.picked.length ? ` · ${x.picked.length} comment${x.picked.length > 1 ? 's' : ''}` : ''}${x.photos.length ? ` · 📷${x.photos.length}` : ''}</small></button>`).join('')}<button class="add" onclick="addReportItem('${i.id}')">+ Item</button></div>` : '';
   const editor = it ? itemEditor(i, sec, it) : empty('Select an item.');
-  const head = `<div class="r-top"><div><b>${esc(i.address)}</b><small>${rs.done}/${rs.total} items · ${rs.pct}%</small></div><div class="prog"><span style="width:${rs.pct}%"></span></div>${M ? '' : `<div class="row gap"><button class="btn" onclick="go('inspection/${i.id}')">Details</button><button class="btn" onclick="coverModal('${i.id}')">${ic('img', 16)} Cover photo</button><button class="btn primary" onclick="go('view/${i.id}')">Preview & Publish</button></div>`}</div>`;
+  const head = `<div class="r-top"><div><b>${esc(i.address)}</b><small>${rs.done}/${rs.total} items · ${rs.pct}%</small></div><div class="prog"><span style="width:${rs.pct}%"></span></div>${M ? '' : `<div class="row gap"><button class="btn" onclick="go('inspection/${i.id}')">Details</button><button class="btn" onclick="coverModal('${i.id}')">${ic('img', 16)} Cover photo</button><button class="btn ${i.portalLive ? 'primary' : ''}" onclick="liveModal('${i.id}')">${ic('live', 16)} ${i.portalLive ? 'Live ●' : 'Share live'}</button><button class="btn primary" onclick="go('view/${i.id}')">Preview & Publish</button></div>`}</div>`;
   if (M) {
     const v = UI.mview || 'sections';
-    if (v === 'sections') return shell(head + secList + `<div class="pad"><button class="btn block" style="margin-bottom:8px" onclick="coverModal('${i.id}')">${ic('img', 16)} Cover photo (front page)</button><button class="btn primary block" onclick="go('view/${i.id}')">Preview & Publish</button></div>`, 'Report', { back: `go('inspection/${i.id}')`, flush: 1, noTabs: 1 });
+    if (v === 'sections') return shell(head + secList + `<div class="pad"><button class="btn block" style="margin-bottom:8px" onclick="coverModal('${i.id}')">${ic('img', 16)} Cover photo (front page)</button><button class="btn block ${i.portalLive ? 'primary' : ''}" style="margin-bottom:8px" onclick="liveModal('${i.id}')">${ic('live', 16)} ${i.portalLive ? 'Live sharing is ON' : 'Share report live with client'}</button><button class="btn primary block" onclick="go('view/${i.id}')">Preview & Publish</button></div>`, 'Report', { back: `go('inspection/${i.id}')`, flush: 1, noTabs: 1 });
     if (v === 'items') return shell(`<div class="r-crumb">${esc(sec.name)}</div>` + itemList, sec.name, { back: "UI.mview='sections';render()", flush: 1, noTabs: 1, right: `<button class="icon-btn" onclick="sectionAllInspected('${i.id}')" title="Mark all inspected">${ic('check', 22)}</button>` });
     const flat = R.sections.flatMap((s, si) => s.items.map((x, ii) => [si, ii])); const idx = flat.findIndex(([a, b]) => a === UI.rsec && b === UI.ritem);
     return shell(editor + `<button class="fab-mic" onclick="voicePanel('${i.id}')" aria-label="Voice">${ic('mic', 26)}</button><div class="r-nav"><button class="btn" ${idx <= 0 ? 'disabled' : ''} onclick="UI.rsec=${flat[idx - 1]?.[0]};UI.ritem=${flat[idx - 1]?.[1]};render();scrollTo(0,0)">‹ Prev</button><span>${idx + 1}/${flat.length}</span><button class="btn primary" ${idx >= flat.length - 1 ? 'disabled' : ''} onclick="UI.rsec=${flat[idx + 1]?.[0]};UI.ritem=${flat[idx + 1]?.[1]};render();scrollTo(0,0)">Next ›</button></div>`, it.name, { back: "UI.mview='items';render()", flush: 1, noTabs: 1 });
@@ -1384,7 +1392,7 @@ function vMore() {
 
 /* ---------- Settings ---------- */
 function vSettings() {
-  const tabs = [['profile', 'Company'], ['services', 'Services & Fees'], ['agreements', 'Contracts'], ['payments', 'Payments'], ['website', 'Website & Booking'], ['discounts', 'Discount codes'], ['lists', 'Lists & Tags'], ['report', 'Report'], ['availability', 'Availability'], ['sync', 'Sync devices'], ['sms', 'Text messaging'], ['widget', 'Quote widget'], ['portal', 'Client portal'], ['ai', 'AI assistant'], ['data', 'Backup & Data']];
+  const tabs = [['profile', 'Company'], ['services', 'Services & Fees'], ['agreements', 'Contracts'], ['payments', 'Payments'], ['website', 'Website & Booking'], ['discounts', 'Discount codes'], ['lists', 'Lists & Tags'], ['report', 'Report'], ['availability', 'Availability'], ['sync', 'Sync devices'], ['sms', 'Text messaging'], ['widget', 'Quote widget'], ['portal', 'Client portal'], ['ai', 'AI assistant'], ['email', 'E-mail sending'], ['spectora', 'Import from Spectora'], ['data', 'Backup & Data']];
   const C = DB.company; let b = '';
   if (UI.stab === 'profile') b = card('Company profile', `<form class="form" oninput="Object.assign(DB.company,formData(this));DB.company.taxRate=+DB.company.taxRate;DB.company.inspectors=DB.company.inspectorsText.split(',').map(s=>s.trim()).filter(Boolean);saveSoon()">
     <div class="row2"><div><label class="lbl">Company name</label><input class="in" name="name" value="${esc(C.name)}"></div><div><label class="lbl">Primary inspector</label><input class="in" name="inspector" value="${esc(C.inspector)}"></div></div>
@@ -1420,6 +1428,8 @@ function vSettings() {
     <h5>Danger zone</h5><button class="btn danger" onclick="confirmBox('Erase ALL data on this device? This cannot be undone. Make a backup first.',eraseAll,'Erase everything')">Erase all data</button>`) + card('Sample data', `<p class="muted">Add a few demo inspections to try every feature. You can delete them afterwards.</p><button class="btn" onclick="addDemo()">Add demo data</button>`);
   if (UI.stab === 'portal') b = portalSettings();
   if (UI.stab === 'ai') b = aiSettings();
+  if (UI.stab === 'email') b = smtpSettings();
+  if (UI.stab === 'spectora') b = spectoraImportSettings();
   const nav = `<div class="${M ? 'chips' : 'stabs'}">${tabs.map(([k, l]) => `<button class="${M ? 'chip' : ''} ${UI.stab === k ? 'on' : ''}" onclick="UI.stab='${k}';render()">${l}</button>`).join('')}</div>`;
   return shell(M ? nav + b : `<div class="set-wrap">${nav}<div>${b}</div></div>`, 'Settings', { back: M ? "go('more')" : '' });
 }
@@ -2926,7 +2936,7 @@ function invoiceBody(i) {
     <p class="inv-thanks">${paid ? 'Thank you for your payment.' : 'Thank you for your business.'} ${esc(C.name)}${C.phone ? ' · ' + esc(C.phone) : ''}</p></section>`;
 }
 const INVOICE_CSS = `.inv{font:13px/1.5 "Open Sans","Segoe UI",Arial,sans-serif;color:#1d2330;padding:30px 44px}.inv h1{font-size:20px;margin:6px 0 4px}.inv h2{font-size:26px;letter-spacing:.08em;margin:0 0 8px;color:#2e6896}.inv h3{font-size:13px;margin:18px 0 4px;text-transform:uppercase;color:#5b6780}.inv p{margin:0}.inv-logo{max-height:56px;max-width:180px}.inv-hd{display:flex;justify-content:space-between;gap:20px;border-bottom:3px solid #2e6896;padding-bottom:14px}.inv-r{text-align:right}.inv-r table{margin-left:auto}.inv-r td{padding:1px 0 1px 12px}.inv-paid{display:inline-block;margin-top:10px;border:3px solid #1a7f4b;color:#1a7f4b;font-weight:800;font-size:20px;letter-spacing:.15em;padding:2px 14px;transform:rotate(-4deg)}.inv-to{display:flex;gap:40px;margin:18px 0}.inv-to small{display:block;text-transform:uppercase;color:#5b6780;font-size:11px;font-weight:700}.inv-t{width:100%;border-collapse:collapse;margin-top:8px}.inv-t th{text-align:left;background:#eef2f7;padding:8px}.inv-t td{padding:8px;border-bottom:1px solid #e3e7ee}.inv-t .r{text-align:right}.inv-t .sub td{border-top:1px solid #9aa4b5}.inv-t .tot td{font-weight:800;font-size:15px;border-top:2px solid #1d2330}.inv-t .tot.due td{color:#c62828}.inv-t .tot.ok td{color:#1a7f4b}.inv-pay{background:#fff6ec;padding:12px 14px;margin-top:16px}.inv-pay a{color:#2e6896;font-weight:700}.inv-thanks{margin-top:26px!important;color:#5b6780}@page{size:A4;margin:12mm}`;
-async function invoicePDF(id) { const i = insp(id); const p = pricing(i); const b64 = await makePDF(INVOICE_CSS, invoiceBody(i), {}); return { name: `${p.due <= 0 && p.total > 0 ? 'Receipt' : 'Invoice'} ${cleanFile(i.orderId || '')} - ${cleanFile(i.address || '')}.pdf`, b64 }; }
+async function invoicePDF(id) { const i = insp(id); const p = pricing(i); const b64 = await makePDF(INVOICE_CSS, invoiceBody(i), {}); return { name: `${p.due <= 0 && p.total > 0 ? 'Receipt' : 'Invoice'} ${i.orderId ? cleanFile(String(i.orderId)) + ' ' : ''}- ${cleanFile(i.address || '')}.pdf`, b64 }; }
 async function invoice(id) { try { toast('Making the invoice PDF…', 'info'); const f = await invoicePDF(id); await saveBinary(f.name, f.b64, 'application/pdf'); } catch (e) { toast('Could not make the invoice: ' + (e.message || e), 'err'); } }
 function receiptModal(id, note) {
   const i = insp(id); const p = pricing(i); const c = contact(i.clients?.[0]); const t = DB.emailTemplates.find(x => x.trigger === 'Payment Receipt') || { subject: 'Receipt – {{address}}', body: 'Thank you for your payment.' };
@@ -3245,7 +3255,8 @@ const PORTAL_CSS = `*{box-sizing:border-box}body{margin:0;font:15px/1.5 "Open Sa
 .rr-bar{position:sticky;bottom:0;background:#fff;border-top:2px solid #2e6896;padding:10px 16px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;box-shadow:0 -4px 16px rgba(0,0,0,.08)}.rr-bar b{margin-right:auto}
 .rr-doc{background:#fff;padding:30px;max-width:794px;margin:0 auto}.rr-doc h1{font-size:22px;margin:0 0 4px}.rr-doc table{width:100%;border-collapse:collapse;font-size:13px}.rr-doc td,.rr-doc th{border:1px solid #ccd;padding:7px;text-align:left;vertical-align:top}.rr-doc th{background:#eef2f7}.rr-sig{display:flex;gap:30px;margin-top:40px}.rr-sig div{flex:1;border-top:1px solid #333;padding-top:4px;font-size:12px}
 .sr-wrap{padding:0}.sr-vid video{width:100%;max-height:420px;background:#000;border-radius:4px}
-@media print{.pp-top,.pp-tabs,.rr-bar,.no-print,.pp-noprint{display:none!important}body{background:#fff}.pp-main{padding:0;max-width:none}.pp-box{border:0;padding:0}}`;
+.pp-live{background:#fff3e0;border:1px solid #f7941d;color:#8a4b00;border-radius:6px;padding:10px 14px;margin-bottom:12px;font-weight:600}
+@media print{.pp-live,.pp-top,.pp-tabs,.rr-bar,.no-print,.pp-noprint{display:none!important}body{background:#fff}.pp-main{padding:0;max-width:none}.pp-box{border:0;padding:0}}`;
 /* This function is copied into every client-portal page and runs there (not in the app). */
 function portalRuntime() {
   var META = JSON.parse(document.getElementById('meta').textContent), D = null, TAB = 'report';
@@ -3270,7 +3281,7 @@ function portalRuntime() {
       '<div class="pp-tabs"><div class="w">' + [['report', 'Full report'], ['summary', 'Summary'], ['repair', 'Repair request'], ['invoice', 'Invoice' + (D.due > 0 ? ' · ' + money(D.due) + ' due' : '')], ['help', 'Contact']].map(function (t) { return '<button class="' + (TAB === t[0] ? 'on' : '') + '" data-tab="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div></div>';
   }
   function view() {
-    if (TAB === 'report' || TAB === 'summary') return '<div class="pp-box pp-noprint" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span style="flex:1">' + (TAB === 'report' ? 'The complete report with every photo.' : 'All deficiencies on one page.') + '</span><button class="pp-btn o" onclick="print()">Print / save as PDF</button><button class="pp-btn or" data-tab="repair">Build repair request</button></div><div class="sr-wrap">' + (TAB === 'report' ? D.full : D.summary) + '</div>';
+    if (TAB === 'report' || TAB === 'summary') return (D.live ? '<div class="pp-live">● Report in progress — the inspector is still on site. Last updated ' + new Date(D.liveAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + '. Pull down or refresh to see the latest.</div>' : '') + '<div class="pp-box pp-noprint" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span style="flex:1">' + (TAB === 'report' ? 'The complete report with every photo.' : 'All deficiencies on one page.') + '</span><button class="pp-btn o" onclick="print()">Print / save as PDF</button><button class="pp-btn or" data-tab="repair">Build repair request</button></div><div class="sr-wrap">' + (TAB === 'report' ? D.full : D.summary) + '</div>';
     if (TAB === 'invoice') return '<div class="pp-box">' + (D.pay && D.pay.length ? '<h2>Pay ' + money(D.due) + '</h2>' + D.pay.map(function (l) { return l.url ? '<a class="pp-btn" target="_blank" rel="noopener" href="' + esc(l.url) + '">' + esc(l.label) + '</a>' : '<p>' + esc(l.text) + '</p>'; }).join('') : '<h2>' + (D.due > 0 ? 'Balance ' + money(D.due) : 'Paid in full — thank you!') + '</h2>') + '<p><button class="pp-btn o" onclick="print()">Print / save invoice as PDF</button></p></div>' + D.invoice;
     if (TAB === 'help') { var C = D.company; return '<div class="pp-box"><h2>Questions about your report?</h2><p>' + esc(C.inspector) + ' · ' + esc(C.name) + '</p><p>' + (C.phone ? '<a class="pp-btn" href="tel:' + esc(C.phone) + '">Call ' + esc(C.phone) + '</a>' : '') + (C.email ? '<a class="pp-btn o" href="mailto:' + esc(C.email) + '?subject=' + encodeURIComponent('Question about my report – ' + D.address) + '">E-mail</a>' : '') + (C.website ? '<a class="pp-btn o" target="_blank" rel="noopener" href="' + esc(/^http/.test(C.website) ? C.website : 'https://' + C.website) + '">Website</a>' : '') + '</p></div>'; }
     if (TAB === 'repair') return repairView();
@@ -3546,6 +3557,246 @@ syncSettings = function () {
       <button class="btn" onclick="openExternal(tokenLink())">Open GitHub to create the key ↗</button></div></div>
     <div class="sstep"><b>3</b><div><h4>Paste the key here</h4><input class="in" id="sy-token" type="password" placeholder="github_pat_…" autocomplete="off"><input type="hidden" id="sy-repo" value="${esc(S.repo || SYNC_DEFAULT_REPO)}"><button class="btn primary" style="margin-top:8px" onclick="syncConnect()">Connect</button></div></div>
     <div class="sstep"><b>4</b><div><h4>Connect your phone</h4><p>After connecting, press <b>Connect phone (QR code)</b> and scan it with the phone.</p></div></div></div>`);
+};
+
+
+/* =====================================================================
+   Update 4 — Spectora data import, day route planner, automatic reminders
+   (texts by Twilio, e-mails from the Windows app through your own mail server),
+   live report sharing, AI photo → comment, one-tap favourite comments
+   ===================================================================== */
+Object.assign(ICON, {
+  route: '<circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H16a3.5 3.5 0 0 0 0-7H8a3.5 3.5 0 0 1 0-7h7.5"/>',
+  star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+  live: '<circle cx="12" cy="12" r="3"/><path d="M6.3 6.3a8 8 0 0 0 0 11.4M17.7 6.3a8 8 0 0 1 0 11.4M3.5 3.5a12 12 0 0 0 0 17M20.5 3.5a12 12 0 0 1 0 17"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>'
+});
+SECRETS.push(['smtp', 'pass']);
+
+/* ---------- screens added by this update ---------- */
+const _render4 = render;
+render = function () {
+  const r = route();
+  if (r.v === 'route') { const app = $('#app'); app.innerHTML = vRoute(r); hydratePhotos(app); if (!M) window.scrollTo(0, 0); setTimeout(drawRouteMap, 0); updateSyncPill(); return; }
+  _render4(); updateSyncPill();
+};
+const _vDashboard4 = vDashboard;
+vDashboard = function (r) { return routeTeaser() + _vDashboard4(r); };
+const _vMore4 = vMore;
+vMore = function (r) { const h = _vMore4(r); return `<div class="pad"><a class="btn block" href="#/route">${ic('route', 18)} Today's route</a></div>` + h; };
+
+/* =====================================================================
+   1. Import contacts and past inspections from Spectora
+   ===================================================================== */
+function spectoraLocal(iso) { const m = String(iso || '').match(/^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})/); return m ? `${m[1]}T${m[2]}` : ''; }
+async function importSpectoraData(file) {
+  if (!file) return; let d;
+  try { d = JSON.parse(await file.text()); } catch (e) { toast('That file could not be read', 'err'); return; }
+  if (d.type !== 'spectora-export') { toast('That is not a Spectora export file (spectora-data-export…json)', 'err'); return; }
+  const now = new Date().toISOString(); let nc = 0, na = 0, ni = 0, skip = 0;
+  const findC = (p, kind) => p && DB.contacts.find(c => (p.sid && c.spectoraId === p.sid && c.kind === kind) || (p.email && c.email && c.email.toLowerCase() === p.email.toLowerCase()) || (!p.email && p.first && cname(c).toLowerCase() === `${p.first} ${p.last}`.trim().toLowerCase()));
+  const addC = (p, kind) => {
+    if (!p || !(p.first || p.last || p.email)) return '';
+    const ex = findC(p, kind); if (ex) { if (!ex.phone && p.phone) ex.phone = p.phone; if (!ex.email && p.email) ex.email = p.email; ex.spectoraId ||= p.sid; return ex.id; }
+    const c = { id: uid(), kind, first: p.first || '', last: p.last || '', email: p.email || '', phone: p.phone || '', company: p.agency || '', address: p.address || '', notes: p.notes || '', tags: [...new Set([...(p.tags || []), 'from Spectora'])], spectoraId: p.sid, created: now };
+    DB.contacts.push(c); kind === 'agent' ? na++ : nc++; return c.id;
+  };
+  (d.agents || []).forEach(a => addC(a, 'agent')); (d.clients || []).forEach(c => addC(c, 'client'));
+  const rate = +DB.company.taxRate || 0;
+  for (const s of d.inspections || []) {
+    const dt = spectoraLocal(s.datetime);
+    if (DB.inspections.some(i => i.spectoraId === s.sid || (i.datetime === dt && String(i.address || '').toLowerCase().trim() === String(s.address || '').toLowerCase().trim()))) { skip++; continue; }
+    const clients = [addC(s.client, 'client'), addC(s.client2, 'client')].filter(Boolean);
+    const label = (s.services || []).join(' + ') || 'Home inspection';
+    const svc = (s.services || []).map(n => DB.services.find(x => x.name.toLowerCase() === n.toLowerCase())).filter(Boolean);
+    const i = { id: uid(), inspector: DB.company.inspector, datetime: dt, address: s.address || '', unit: /,\s*[A-Z]{2}\b/.test(s.unit || '') ? '' : (s.unit || ''), city: s.city || '', province: s.state || 'AB', postal: s.zip || '', geo: s.lat && s.lng ? { lat: +s.lat, lon: +s.lng } : undefined,
+      clients, buyerAgent: addC(s.buyingAgent, 'agent'), listingAgent: addC(s.sellingAgent, 'agent'), others: [], services: [], extraFees: [{ label, amt: Math.round((+s.total || 0) / (1 + rate / 100) * 100) / 100 }],
+      templateHint: svc[0]?.templateId || '', payments: s.paid && +s.total ? [{ date: (s.paidOn || dt).slice(0, 10), method: 'Paid in Spectora', amt: +s.total, ref: 'Imported' }] : [],
+      requirePayment: false, confirmed: !!s.confirmed, cancelled: !!s.canceled, referral: s.referral || '', orderId: s.orderId || nextOrderId(), notes: s.notes || '',
+      internalNotes: `Imported from Spectora${s.published ? ' · report published in Spectora' : ''}${s.agreementsSigned ? ' · agreement signed' : ''}${s.occupied ? ' · occupied' : ''}`, spectoraId: s.sid, spectoraUrl: s.url || '', noNotify: !dt || new Date(dt) < new Date(), created: now, log: [{ t: 'Imported from Spectora', at: now }] };
+    DB.inspections.push(i); ni++;
+  }
+  save(); toast(`Imported ${ni} inspection${ni === 1 ? '' : 's'}, ${nc} client${nc === 1 ? '' : 's'} and ${na} agent${na === 1 ? '' : 's'}${skip ? ` (${skip} already here)` : ''}`);
+  DB.migr.spectoraData = now; save(); go('inspections');
+}
+function spectoraImportSettings() {
+  return card('Import from Spectora', `<p>Brings your Spectora <b>clients, agents and past inspections</b> into InspectPro (templates are already included). Nothing is changed in Spectora, and anything already here is skipped, so it is safe to import more than once.</p>
+    ${DB.migr?.spectoraData ? `<p class="ok-note">Imported ${fmtDT(DB.migr.spectoraData)}.</p>` : ''}
+    <label class="btn primary">${ic('upload', 16)} Choose the Spectora file<input type="file" accept=".json,application/json" hidden onchange="importSpectoraData(this.files[0])"></label>
+    <p class="muted sm" style="margin-top:8px">The file is in your <b>Downloads</b> folder and is called <b>spectora-data-export-3.json</b> (use the newest one). Past inspection reports stay in Spectora — each imported job keeps a link to it. With sync turned on, the imported data appears on the phone too.</p>`);
+}
+
+/* =====================================================================
+   2. Day route planner (map + driving order + Google Maps)
+   ===================================================================== */
+const kmBetween = (a, b) => { const R = 6371, t = x => x * Math.PI / 180; const dLat = t(b.lat - a.lat), dLon = t(b.lon - a.lon); const h = Math.sin(dLat / 2) ** 2 + Math.cos(t(a.lat)) * Math.cos(t(b.lat)) * Math.sin(dLon / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
+const driveMin = km => Math.round(km * 1.3 / 55 * 60 + 4);
+function dayJobs(day) { return liveInspections().filter(i => !i.cancelled && dayOf(i.datetime) === day).sort(byDate); }
+function routeTeaser() {
+  const L = dayJobs(todayStr()); if (!L.length) return '';
+  return `<div class="route-teaser"><div>${ic('route', 20)}<b>Today: ${L.length} inspection${L.length === 1 ? '' : 's'}</b><span class="muted sm">${L.map(i => fmtTime(i.datetime) + ' ' + esc(i.address || '')).join(' · ')}</span></div><a class="btn sm primary" href="#/route">Open today's route</a></div>`;
+}
+function gmapsDir(stops) {
+  const enc = s => encodeURIComponent(s); const A = stops.map(fullAddr).filter(Boolean); if (!A.length) return '';
+  const origin = DB.company.address ? `&origin=${enc(DB.company.address)}` : '';
+  return `https://www.google.com/maps/dir/?api=1${origin}&destination=${enc(A[A.length - 1])}${A.length > 1 ? `&waypoints=${enc(A.slice(0, -1).join('|'))}` : ''}&travelmode=driving`;
+}
+function vRoute() {
+  const day = UI.rday ||= todayStr(); const L = dayJobs(day); const d = new Date(day + 'T12:00');
+  const shift = n => { const x = new Date(day + 'T12:00'); x.setDate(x.getDate() + n); return x.toISOString().slice(0, 10); };
+  const home = UI.homeGeo; let prev = home, clock = null; const rows = [];
+  L.forEach((i, k) => {
+    const g = i.geo; const km = prev && g ? kmBetween(prev, g) : null; const dm = km != null ? driveMin(km) : null; const start = new Date(i.datetime);
+    let warn = ''; if (clock && dm != null && clock.getTime() + dm * 60000 > start.getTime()) warn = `Tight: about ${Math.round((clock.getTime() + dm * 60000 - start.getTime()) / 60000)} min late if the previous job runs to time`;
+    const hrs = pricing(i).hours || 2.5; clock = new Date(start.getTime() + hrs * 3600000); prev = g || prev;
+    const c = contact(i.clients?.[0]);
+    rows.push(`<div class="rstop ${warn ? 'warn' : ''}"><div class="rnum">${k + 1}</div><div class="rmain"><div class="row between gap"><b>${fmtTime(i.datetime)} · ${esc(i.address || 'No address')}</b><small class="muted">${hrs} h · until ${fmtTime(clock.toISOString())}</small></div>
+      <div class="muted sm">${esc([i.city, cname(c)].filter(Boolean).join(' · '))}${km != null ? ` · ${km.toFixed(1)} km, about ${dm} min drive` : (g ? '' : ' · location not found yet')}</div>${warn ? `<div class="warn-note sm">${esc(warn)}</div>` : ''}
+      <div class="row gap wrap" style="margin-top:6px"><a class="btn sm primary" href="${esc(gmapsDir([i]).replace(/&origin=[^&]*/, ''))}" target="_blank" rel="noopener" onclick="event.preventDefault();openExternal(this.href)">Navigate</a>${c?.phone ? `<a class="btn sm" href="tel:${esc(c.phone)}">Call client</a>` : ''}<a class="btn sm" href="#/inspection/${i.id}">Open job</a>${i.report ? `<a class="btn sm" href="#/report/${i.id}">Report</a>` : ''}</div></div></div>`);
+  });
+  const totKm = L.reduce((a, i, k) => { const p = k ? L[k - 1].geo : home; return a + (p && i.geo ? kmBetween(p, i.geo) : 0); }, 0);
+  return `${M ? '' : `<div class="page-h"><h1>Route</h1></div>`}<div class="pad route-page">
+    <div class="row between gap wrap route-h"><div class="row gap"><button class="btn sm" onclick="UI.rday='${shift(-1)}';render()">‹</button><b>${d.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}</b><button class="btn sm" onclick="UI.rday='${shift(1)}';render()">›</button>${day !== todayStr() ? `<button class="btn sm" onclick="UI.rday='${todayStr()}';render()">Today</button>` : ''}</div>
+      ${L.length ? `<div class="row gap wrap"><span class="muted sm">${L.length} stop${L.length === 1 ? '' : 's'}${totKm ? ` · about ${Math.round(totKm * 1.3)} km driving` : ''}</span><button class="btn primary" onclick="openExternal('${esc(gmapsDir(L))}')">${ic('route', 16)} Open whole day in Google Maps</button></div>` : ''}</div>
+    ${L.length ? `<div id="rmap" class="rmap"></div><div class="rstops">${home ? `<div class="rstop home"><div class="rnum">⌂</div><div class="rmain"><b>Start: ${esc(DB.company.address || 'Office')}</b></div></div>` : ''}${rows.join('')}</div>` : `<div class="empty">No inspections on this day.</div>`}
+    <p class="muted sm">Stops are in appointment order. Drive times are estimates. Addresses are saved on this device, so the list works without internet; the map and turn-by-turn directions need a connection.</p></div>`;
+}
+async function drawRouteMap() {
+  const box = $('#rmap'); if (!box) return; const L = dayJobs(UI.rday || todayStr());
+  let changed = false;
+  if (!UI.homeGeo && DB.company.address && navigator.onLine) { const g = await geocode(DB.company.address); if (g) { UI.homeGeo = g; changed = true; } }
+  for (const i of L) if (!i.geo && navigator.onLine) { const g = await geoFor(i); if (g) changed = true; }
+  if (changed && route().v === 'route' && !box.dataset.redrawn) { box.dataset.redrawn = 1; render(); return; }
+  const pts = L.filter(i => i.geo).map((i, k) => ({ lat: i.geo.lat, lon: i.geo.lon, label: String(L.indexOf(i) + 1), href: '#/inspection/' + i.id, title: i.address, cls: 'today' }));
+  if (UI.homeGeo) pts.unshift({ lat: UI.homeGeo.lat, lon: UI.homeGeo.lon, label: '⌂', title: 'Start', cls: 'past' });
+  if (!pts.length) { box.innerHTML = '<div class="empty sm">Map shows once the addresses are found (needs internet once).</div>'; return; }
+  const W = Math.max(280, box.clientWidth || 600), H = M ? 260 : 360;
+  const lats = pts.map(p => p.lat), lons = pts.map(p => p.lon); const center = { lat: (Math.min(...lats) + Math.max(...lats)) / 2, lon: (Math.min(...lons) + Math.max(...lons)) / 2 };
+  let z = 15; while (z > 4 && (lon2x(Math.max(...lons), z) - lon2x(Math.min(...lons), z) > W - 70 || lat2y(Math.min(...lats), z) - lat2y(Math.max(...lats), z) > H - 70)) z--;
+  box.innerHTML = tileMap(W, H, center, z, pts);
+}
+
+/* =====================================================================
+   3. Automatic reminders: e-mail from the Windows app through your own mail server
+   ===================================================================== */
+function smtpOn() { const S = DB.smtp; return !!(window.inspectproDesktop?.smtpSend && S && S.host && S.user && S.pass); }
+async function smtpSend(to, subject, text, files) {
+  const S = DB.smtp; return inspectproDesktop.smtpSend({ host: S.host.trim(), port: +S.port || 465, secure: S.secure !== false && String(S.secure) !== 'false', user: S.user.trim(), pass: S.pass, fromName: S.fromName || DB.company.name, from: S.from || S.user.trim(), replyTo: DB.company.email || '', to, subject, text, files: files || [] });
+}
+const SMTP_PRESETS = { google: ['smtp.gmail.com', 465, true, 'Google / Gmail (use an app password)'], m365: ['smtp.office365.com', 587, false, 'Microsoft 365 / Outlook.com'], godaddy: ['smtpout.secureserver.net', 465, true, 'GoDaddy e-mail'], zoho: ['smtp.zoho.com', 465, true, 'Zoho Mail'] };
+function smtpSettings() {
+  const S = DB.smtp ||= { host: '', port: 465, secure: true, user: '', pass: '', fromName: DB.company.name };
+  if (!window.inspectproDesktop?.smtpSend) return card('Automatic e-mails', `<p>Automatic e-mails (day-before reminders, receipts, reports) are sent by the <b>Windows app</b> on your computer. Set it up there under Settings → E-mail sending.</p><p>On the phone, reminders by <b>text message</b> go out automatically once Text messaging (Twilio) is set up.</p>`);
+  return card('Send e-mails automatically', `<p>Connect your business mailbox once. Then InspectPro sends e-mails by itself — no Outlook window: <b>day-before reminders</b>, <b>payment receipts</b> and <b>reports with the PDF attached</b>. They are sent from your address, and a copy appears in your mailbox's Sent folder only if your mail service keeps one.</p>
+    <label class="lbl">Who hosts your e-mail?</label><div class="row gap wrap">${Object.entries(SMTP_PRESETS).map(([k, p]) => `<button class="btn sm" onclick="Object.assign(DB.smtp,{host:'${p[0]}',port:${p[1]},secure:${p[2]}});save();render()">${p[3]}</button>`).join('')}</div>
+    <form class="form" oninput="Object.assign(DB.smtp,formData(this));DB.smtp.secure=this.secure.checked;saveSoon()"><div class="row3"><div><label class="lbl">Mail server (SMTP)</label><input class="in" name="host" value="${esc(S.host)}" placeholder="smtp.example.com"></div><div><label class="lbl">Port</label><input class="in" name="port" type="number" value="${esc(S.port || 465)}"></div><div><label class="lbl">&nbsp;</label><label class="chk"><input type="checkbox" name="secure" ${S.secure !== false ? 'checked' : ''}> SSL (port 465)</label></div></div>
+    <div class="row2"><div><label class="lbl">E-mail address (login)</label><input class="in" name="user" value="${esc(S.user)}" placeholder="${esc(DB.company.email || 'you@company.com')}"></div><div><label class="lbl">Password or app password</label><input class="in" type="password" name="pass" value="${esc(S.pass)}" autocomplete="off"></div></div>
+    <label class="lbl">Sender name</label><input class="in" name="fromName" value="${esc(S.fromName || DB.company.name)}"></form>
+    <div class="row gap" style="margin-top:10px"><button class="btn primary" onclick="smtpTest()">Send a test e-mail to myself</button>${smtpOn() ? '<span class="ok-note sm">Ready</span>' : ''}</div>
+    <p class="muted sm">Gmail / Google Workspace: turn on 2-step verification, then create an <b>app password</b> (Google account → Security → App passwords) and paste it here. The password stays on this computer — it is never synced or backed up.</p>`) +
+  card('What is sent automatically', `<ul class="sm"><li><b>Day-before reminder</b> to the client (e-mail here, text by Twilio) — the day before each confirmed inspection.</li><li><b>Payment receipt</b> with the PDF when an inspection is paid in full.</li><li>Change or turn rules off under <a href="#/automations">Automations → Rules</a> ("Send automatically").</li></ul><p class="muted sm">The computer sends them while InspectPro is open. Anything not sent waits in the Outbox.</p>`);
+}
+async function smtpTest() { if (!smtpOn()) { toast('Fill in the server, e-mail and password first', 'err'); return; } toast('Sending test e-mail…', 'info'); try { await smtpSend([DB.smtp.user.trim()], 'InspectPro test e-mail', 'It works! InspectPro can now send e-mails automatically.'); toast('Test e-mail sent — check your inbox'); } catch (e) { toast('Could not send: ' + (e.message || e), 'err'); } }
+const _emailWithPDFs4 = emailWithPDFs;
+emailWithPDFs = async function (to, subject, body, files) {
+  if (smtpOn()) { const emails = to.map(c => c.email).filter(Boolean); toast('Sending…', 'info'); await smtpSend(emails, subject, body, files.map(f => ({ name: cleanFile(f.name), b64: f.b64 }))); toast(`Sent to ${emails.join(', ')}`); return true; }
+  return _emailWithPDFs4(to, subject, body, files);
+};
+runAutomations = async function (manual) {
+  if (autoBusy || (!DB.integrations?.webhook && !twilioOn() && !smtpOn())) return; autoBusy = true; let n = 0;
+  try {
+    for (const q of outbox().filter(q => manual || (q.r.auto && Date.now() - q.due < 2 * 864e5))) {
+      const t = DB.emailTemplates.find(x => x.id === q.r.templateId); if (!t) continue; let sentAny = false, pending = false;
+      for (const to of q.rc) {
+        const chans = q.r.channel === 'both' ? ['email', 'sms'] : [q.r.channel];
+        for (const ch of chans) {
+          if ((ch === 'email' && !to.email) || (ch === 'sms' && !to.phone)) continue;
+          if (ch === 'sms' && twilioOn()) { await twSend(to.phone, mergeFields(q.i, t.sms || t.body), q.i.id); n++; sentAny = true; continue; }
+          if (ch === 'email' && smtpOn()) { const files = q.r.trigger === 'paid' ? [await invoicePDF(q.i.id)] : []; await smtpSend([to.email], mergeFields(q.i, t.subject), mergeFields(q.i, t.body), files); n++; sentAny = true; continue; }
+          if (!DB.integrations?.webhook) { pending = true; continue; }
+          await postWebhook({ app: 'InspectPro', event: q.r.trigger, rule: q.r.name, channel: ch, to_name: cname(to), to_email: to.email || '', to_phone: to.phone || '', subject: mergeFields(q.i, t.subject), body: mergeFields(q.i, ch === 'sms' ? (t.sms || t.body) : t.body), inspection_id: q.i.id, order_id: q.i.orderId, address: fullAddr(q.i), date: q.i.datetime, company: DB.company.name, reply_to: DB.company.email }); n++; sentAny = true;
+        }
+      }
+      if (sentAny && !pending) recordMsg(q.i, { to: q.rc.map(cname).join(', '), channel: 'auto', subject: q.r.name, ruleId: q.r.id });
+      if (sentAny && q.r.trigger === 'paid') q.i.receiptSent = new Date().toISOString();
+    }
+  } catch (e) { if (manual) toast('Sending failed: ' + (e.message || e), 'err'); console.error(e); }
+  autoBusy = false; if (n) { save(); toast(`Sent ${n} automatic message${n === 1 ? '' : 's'}`); if (/automations|dashboard/.test(location.hash) || !location.hash) render(); }
+};
+
+/* =====================================================================
+   4. Live report sharing — the client portal updates by itself while you write
+   ===================================================================== */
+let liveTimer = null;
+function liveSoon() {
+  const r = route(); if (!(r.v === 'report' || r.v === 'view') || !r.id) return; const i = insp(r.id); if (!i?.portalLive || !portalOn() || !navigator.onLine) return;
+  clearTimeout(liveTimer); liveTimer = setTimeout(async () => { try { await publishPortal(i.id, { quiet: true }); UI.liveAt = Date.now(); } catch (e) { console.warn('live share', e); } }, 60000);
+}
+const _save4 = save;
+save = function () { _save4(); try { liveSoon(); } catch (e) { } };
+function liveModal(id) {
+  const i = insp(id);
+  if (!portalOn()) { portalModal(id); return; }
+  modal('Share the report live', `<p>The client (and their agent) can follow the report on their phone <b>while you are still inspecting</b>. Every change you make is sent to their page about a minute later. The page shows <b>“Report in progress”</b> until you publish.</p>
+    ${i.portalLive ? `<p class="ok-note">Live sharing is ON${i.portalAt ? ` · last update ${fmtTime(i.portalAt)}` : ''}</p><label class="lbl">Client link</label><input class="in" readonly value="${esc(i.portalUrl || '')}" onclick="this.select()">` : ''}`,
+    [{ label: 'Close' }, ...(i.portalLive ? [{ label: 'Stop live sharing', fn: () => { i.portalLive = false; save(); publishPortal(id, { quiet: true }).catch(() => { }); toast('Live sharing stopped'); render(); } }, { label: 'Text / e-mail the link', fn: () => { closeModal(); commsModal(id); setTimeout(() => { const b = $('#ebody'); if (b) b.value = `Hi, you can follow your inspection report live here while I'm on site: ${i.portalUrl}\n\n${DB.company.name}`; }, 60); return false; } }]
+      : [{ label: 'Start live sharing', cls: 'primary', fn: () => { i.portalLive = true; save(); toast('Publishing the live page…', 'info'); publishPortal(id, { quiet: true }).then(() => { toast('Live page ready'); liveModal(id); }).catch(e => toast(e.message, 'err')); return false; } }])], { wide: true });
+}
+const _portalPayload4 = portalPayload;
+portalPayload = async function (i) { const p = await _portalPayload4(i); p.live = !!i.portalLive && !i.published; p.liveAt = new Date().toISOString(); return p; };
+const _publish4 = publish;
+publish = function (id, ...a) { const r = _publish4.call(this, id, ...a); try { const i = insp(id); if (i?.portalLive) { i.portalLive = false; save(); publishPortal(i.id, { quiet: true }).catch(() => { }); } } catch (e) { } return r; };
+
+/* =====================================================================
+   5. Faster reporting: one-tap favourite comments + AI photo → comment
+   ===================================================================== */
+const _togglePick4 = togglePick;
+togglePick = function (id, s, k, cid, on) { if (on) { DB.usage ||= {}; DB.usage[cid] = (DB.usage[cid] || 0) + 1; } return _togglePick4(id, s, k, cid, on); };
+function favChips(i, sec, it) {
+  const lib = (findTplItem(i, sec, it)?.comments || it.comments || []); const used = DB.usage || {}; const have = new Set(it.picked.map(p => p.cid));
+  const top = lib.filter(c => used[c.id] && !have.has(c.id)).sort((a, b) => used[b.id] - used[a.id]).slice(0, 6); const path = `'${i.id}',${UI.rsec},${UI.ritem}`;
+  return `<div class="fav-row">${top.length ? `<span class="muted xs">${ic('star', 13)} One tap:</span>${top.map(c => `<button class="fav ${c.type}" onclick="togglePick(${path},'${c.id}',true)">${c.type === 'defect' ? `<i class="sevdot ${SEV[c.severity]?.cls}"></i>` : ''}${esc(c.title)}</button>`).join('')}` : ''}<label class="fav ai" title="Take a photo — AI suggests the comment">${ic('cam', 14)} Photo → comment<input type="file" accept="image/*" ${M ? 'capture="environment"' : ''} hidden onchange="aiPhoto(${path},this.files[0])"></label></div>`;
+}
+const _itemEditor4 = itemEditor;
+itemEditor = function (i, sec, it) { return favChips(i, sec, it) + _itemEditor4(i, sec, it); };
+async function claudeVision(system, text, dataURL, maxTokens = 1400) {
+  const A = DB.ai || {}; const m = /^data:(image\/[\w.+-]+);base64,(.*)$/s.exec(dataURL); if (!m) throw new Error('Not an image');
+  const r = await httpReq('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'x-api-key': A.key.trim(), 'anthropic-version': '2023-06-01', 'content-type': 'application/json', 'anthropic-dangerous-direct-browser-access': 'true' }, body: JSON.stringify({ model: (A.model || 'claude-sonnet-5-5').trim(), max_tokens: maxTokens, system, messages: [{ role: 'user', content: [{ type: 'image', source: { type: 'base64', media_type: m[1], data: m[2] } }, { type: 'text', text }] }] }) });
+  if (r.status >= 300 || !r.json?.content) throw new Error(r.json?.error?.message || ('AI service error ' + r.status));
+  return r.json.content.map(c => c.text || '').join('');
+}
+async function aiPhoto(id, s, k, file) {
+  if (!file) return; const i = insp(id); const sec = i.report.sections[s]; const it = sec.items[k];
+  const d = await compressImage(file); const pid = 'ph_' + uid(); await PhotoDB.put(pid, d); photoCache[pid] = d; UI.aiPhotoId = pid;
+  if (!aiOn()) { (it.photos ||= []).push(pid); save(); render(); toast('Photo added. For AI comment suggestions from photos, add a key in Settings → AI assistant', 'info'); return; }
+  modal(`✨ Photo → comment — ${sec.name} › ${it.name}`, `<div class="ai-ph"><img src="${d}" alt=""></div><input class="in" id="aiobs" placeholder="Optional: add what you know (e.g. 'basement, north wall')"><div id="aiout"><p class="muted">Looking at the photo…</p></div>`, [{ label: 'Close' }], { wide: true });
+  try {
+    const ex = styleExamples(i, it, sec, 'auto');
+    const sys = `You are an experienced certified home inspector in Alberta, Canada writing report comments for ${DB.company.name}. Look at the photo and write report comments in exactly the same style as the company's examples. Describe only what is visible; if something is uncertain, recommend evaluation rather than guessing. Reply with JSON only.`;
+    const txt = `Section: ${sec.name}\nItem: ${it.name}\n${$('#aiobs')?.value ? 'Inspector note: ' + $('#aiobs').value + '\n' : ''}\nCompany examples (match this style):\n${ex.map(c => `- [${c.type}${c.type === 'defect' ? ', severity ' + c.severity : ''}${c.contractor ? ', ' + c.contractor : ''}] ${c.title}: ${c.text.replace(/\s+/g, ' ').slice(0, 500)}`).join('\n')}\n\nSeverity: 1 maintenance, 2 recommendation, 3 safety. Contractor one of: ${DB.contractorTypes.join(', ')}.\nIf the photo shows nothing wrong, give an informational comment. Return a JSON array of up to 3: [{"title":"","text":"","type":"defect|info|limit","severity":0-3,"contractor":""}]`;
+    const out = await claudeVision(sys, txt, d); const mm = out.match(/\[[\s\S]*\]/); if (!mm) throw new Error('The AI reply could not be read');
+    UI.aiSug = JSON.parse(mm[0]).filter(x => x?.title && x?.text).slice(0, 3).map(x => ({ title: String(x.title), text: String(x.text), type: ['info', 'limit', 'defect'].includes(x.type) ? x.type : 'defect', severity: x.type === 'defect' ? Math.min(3, Math.max(1, +x.severity || 2)) : 0, contractor: DB.contractorTypes.includes(x.contractor) ? x.contractor : '' }));
+    $('#aiout').innerHTML = UI.aiSug.map((c, n) => `<div class="ai-sug ${c.type}"><div class="row between gap"><b>${c.type === 'defect' ? `<i class="sevdot ${SEV[c.severity]?.cls}"></i>` : ''}${esc(c.title)}</b><small class="muted">${c.type === 'defect' ? SEV[c.severity]?.short + (c.contractor ? ' · ' + esc(c.contractor) : '') : c.type === 'limit' ? 'Limitation' : 'Informational'}</small></div><p>${esc(c.text)}</p><div class="row gap wrap"><button class="btn sm primary" onclick="aiUsePhoto('${id}',${s},${k},${n},false)">Add with photo</button><button class="btn sm" onclick="aiUsePhoto('${id}',${s},${k},${n},true)">Add + save to template</button></div></div>`).join('');
+  } catch (e) { $('#aiout').innerHTML = `<p class="warn-note">${esc(e.message || e)}</p><button class="btn sm" onclick="(R_('${id}',${s},${k}).photos ||= []).push(UI.aiPhotoId);save();closeModal();render()">Just add the photo</button>`; }
+}
+function aiUsePhoto(id, s, k, n, toTpl) { aiUse(id, s, k, n, toTpl); const it = R_(id, s, k); const pk = it.picked[it.picked.length - 1]; if (pk && UI.aiPhotoId) { (pk.photos ||= []).push(UI.aiPhotoId); UI.aiPhotoId = null; save(); render(); } }
+
+/* ---------- one-time upgrades for this update ---------- */
+function migrateV4() {
+  const G = DB.migr ||= {}; if (G.v4) return;
+  (DB.automations || []).forEach(r => { if (r.trigger === 'before' && /reminder/i.test(r.name)) r.auto = true; if (r.trigger === 'paid') r.auto = true; });
+  DB.smtp ||= { host: '', port: 465, secure: true, user: '', pass: '', fromName: DB.company.name }; G.v4 = 1;
+}
+const _load4 = load;
+load = function () { _load4(); try { migrateV4(); } catch (e) { console.error(e); } };
+
+/* Safety: automatic messages only for things that are current —
+   no day-before reminder for an inspection that already happened, no receipt for an old payment. */
+const _ruleDue5 = ruleDue;
+ruleDue = function (r, i) {
+  if (r.trigger === 'before') { const t = i.datetime ? new Date(i.datetime).getTime() : 0; if (!t || t <= Date.now() || i.cancelled) return null; }
+  if (r.trigger === 'paid') { const at = i.lastPaymentAt || i.paidAt; if (!at || Date.now() - new Date(at).getTime() > 3 * 864e5) return null; }
+  return _ruleDue5(r, i);
 };
 
 </script></body></html>

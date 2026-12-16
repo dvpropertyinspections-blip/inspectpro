@@ -18,11 +18,32 @@
     "appId": "ca.dvproperty.inspectpro",
     "productName": "InspectPro",
     "copyright": "DV Property Inspections",
-    "directories": { "output": "dist", "buildResources": "build" },
-    "files": [ "main.js", "preload.js", "app/**/*", "build/icon.png" ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "app/**/*",
+      "build/icon.png"
+    ],
     "win": {
       "icon": "build/icon.ico",
-      "target": [ { "target": "nsis", "arch": [ "x64" ] }, { "target": "portable", "arch": [ "x64" ] } ]
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
     },
     "nsis": {
       "oneClick": false,
@@ -34,6 +55,11 @@
       "artifactName": "InspectPro-Setup-${version}.exe",
       "deleteAppDataOnUninstall": false
     },
-    "portable": { "artifactName": "InspectPro-Portable-${version}.exe" }
+    "portable": {
+      "artifactName": "InspectPro-Portable-${version}.exe"
+    }
+  },
+  "dependencies": {
+    "nodemailer": "^6.9.16"
   }
 }
