@@ -276,6 +276,19 @@ a.kpi{text-decoration:none;color:inherit;cursor:pointer}a.kpi:hover{filter:brigh
 @media(max-width:860px){.grid2,.grid3,.form-grid,.grid-cal,.set-wrap{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}.sp-nav a span{display:none}.sp-brand span{display:none}}
 .sp-nav .wrap{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.sp-nav a{padding:14px 10px}.sp-nav .sp-nav-r a span{display:none}
 @media(max-width:1250px){.sp-nav a{padding:14px 8px;font-size:13px}.sp-nav .nav-ic{display:none}}
+/* ===== December 2026 update (part 2) ===== */
+.photos.drop{outline:2px dashed var(--accent);outline-offset:3px}.xs{font-size:12px}.drop-hint{margin:4px 0 0}
+.ph.add svg{opacity:.8}
+.media-ed{margin-top:8px;display:flex;flex-direction:column;gap:6px}.vid-chip video{width:100%;max-width:360px;max-height:220px;border-radius:6px;background:#000;display:block}.link-chip{display:flex;align-items:center;gap:6px;font-size:14px;word-break:break-all}.link-chip a{color:var(--accent)}
+.sr-vid{margin:8px 0}.sr-vid video{width:100%;max-height:380px;background:#000;border-radius:4px}.sr-vidnote{font-size:12px;color:#2e6896;margin:6px 0}.sr-links{font-size:12.5px;margin:6px 0;line-height:1.7}.sr-links a{color:#2e6896;text-decoration:underline;word-break:break-all}
+.ai-btn{border-color:#7c4dff;color:#5b34d6}.ai-btn svg{color:#7c4dff}
+.ai-sug{border:1px solid var(--line);border-left:4px solid var(--s2);border-radius:6px;padding:10px 12px;margin-top:10px;background:var(--card)}.ai-sug.info{border-left-color:var(--s1)}.ai-sug.limit{border-left-color:#888}.ai-sug p{margin:6px 0 8px;font-size:14px;white-space:pre-wrap}
+.ai-hint{background:#f4f0ff;border:1px dashed #7c4dff;border-radius:6px;padding:8px 10px;margin:6px 0;font-size:13px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}[data-theme=dark] .ai-hint{background:#2a2440}
+.cov-cur img{width:100%;max-height:300px;object-fit:cover;border-radius:6px}.cov-cur .prop-ph-empty{height:160px}
+.cov-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;max-height:320px;overflow:auto}.cov-pick img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:4px;cursor:pointer;border:2px solid transparent}.cov-pick img:hover{border-color:var(--accent)}
+.sec-it{display:flex;gap:6px;align-items:center;margin-bottom:6px}.sec-it input{flex:1}.sec-it small{white-space:nowrap}
+.ok-note{background:#e8f6ee;color:#1a7f4b;border-radius:6px;padding:8px 10px;font-weight:600}
+@media (hover:none){.mv{display:flex}}
 </style>
 </head><body><div id="app" style="display:contents"></div>
 <script>window.MODE="desktop";</script>
@@ -915,7 +928,7 @@ function vInspection(r) {
       ${card('People', [...(i.clients || []).map((c, k) => ppl(k ? 'Additional client' : 'Client', c)), ppl("Client's agent", i.buyerAgent), ppl('Listing agent', i.listingAgent), ...(i.others || []).map(o => ppl(o.role || 'Other', o.id))].join('') || empty('No people added.'))}
       ${card('Fees', `<table class="fees">${p.lines.map(l => `<tr><td>${esc(l.label)}</td><td class="r">${money(l.amt)}</td></tr>`).join('')}${p.disc ? `<tr><td>Discount (${esc(i.discountCode)})</td><td class="r">−${money(p.disc)}</td></tr>` : ''}<tr><td>${esc(DB.company.taxName)} ${DB.company.taxRate}%</td><td class="r">${money(p.tax)}</td></tr><tr class="tot"><td>Total</td><td class="r">${money(p.total)}</td></tr><tr><td>Paid</td><td class="r">${money(p.paid)}</td></tr><tr class="${p.due > 0 ? 'due' : ''}"><td>Balance due</td><td class="r">${money(p.due)}</td></tr></table>${i.requirePayment ? '<p class="muted sm">Payment required to release report.</p>' : ''}`)}
       ${card('Property', `${propPhotoBlock(i)}<dl class="dl"><dt>Sq ft</dt><dd>${esc(i.sqft || '—')}</dd><dt>Year built</dt><dd>${esc(i.yearBuilt || '—')}</dd><dt>Foundation</dt><dd>${esc(i.foundation || '—')}</dd><dt>Unit</dt><dd>${esc(i.unit || '—')}</dd><dt>Referral</dt><dd>${esc(i.referral || '—')}</dd><dt>Template</dt><dd>${esc(i.report?.templateName || template(service(i.services?.[0]?.serviceId)?.templateId)?.name || '—')}</dd></dl>`)}
-      ${card('Report', i.report ? `<div class="prog big"><span style="width:${rs.pct}%"></span></div><p>${rs.done}/${rs.total} items · <b class="sev3t">${rs.defects[3]} safety</b> · <b class="sev2t">${rs.defects[2]} recommend</b> · <b class="sev1t">${rs.defects[1]} maintenance</b></p>${i.published ? `<p class="muted">Published ${fmtDT(i.publishedAt)}</p>` : ''}` : empty('Report not started.', `<button class="btn cta" onclick="startReport('${i.id}')">Start Report</button>`))}
+      ${card('Report', i.report ? `<div class="prog big"><span style="width:${rs.pct}%"></span></div><p>${rs.done}/${rs.total} items · <b class="sev3t">${rs.defects[3]} safety</b> · <b class="sev2t">${rs.defects[2]} recommend</b> · <b class="sev1t">${rs.defects[1]} maintenance</b></p>${i.published ? `<p class="muted">Published ${fmtDT(i.publishedAt)}</p>` : ''}<p class="sm">${ic('globe', 14)} Client portal: ${i.portalUrl ? `<a href="#" onclick="event.preventDefault();portalModal('${i.id}')">published ${fmtDate(i.portalAt)}</a>` : `<a href="#" onclick="event.preventDefault();portalModal('${i.id}')">${portalOn() ? 'not published' : 'set up'}</a>`}</p>` : empty('Report not started.', `<button class="btn cta" onclick="startReport('${i.id}')">Start Report</button>`))}
       ${card('Notes', `<label class="lbl">Notes (client-visible)</label><textarea class="in auto" oninput="insp('${i.id}').notes=this.value;saveSoon();autoGrow(this)">${esc(i.notes)}</textarea><label class="lbl">Internal notes</label><textarea class="in auto" oninput="insp('${i.id}').internalNotes=this.value;saveSoon();autoGrow(this)">${esc(i.internalNotes)}</textarea>`)}
       ${card('Activity', (i.log || []).length ? `<ul class="log">${i.log.slice(0, 30).map(l => `<li><span>${esc(l.t)}</span><small>${fmtDT(l.at)}</small></li>`).join('')}</ul>` : empty('No activity yet.'))}
     </div>`;
@@ -1102,10 +1115,10 @@ function vReport(r) {
   const secList = `<div class="r-secs">${R.sections.map((s, k) => { const p = secProgress(s); return `<button style="--sc:var(--p${k % 8})" class="${k === UI.rsec ? 'on' : ''} ${p.d === p.t && p.t ? 'complete' : ''}" onclick="UI.rsec=${k};UI.ritem=0;UI.mview='items';render()"><span>${esc(s.name)}</span><small>${p.d}/${p.t}${p.def ? ` · <b class="sev2t">${p.def}</b>` : ''}</small><i class="prog sm"><span style="width:${p.t ? p.d / p.t * 100 : 0}%"></span></i></button>`; }).join('')}<button class="add" onclick="addReportSection('${i.id}')">+ Section</button></div>`;
   const itemList = sec ? `<div class="r-items">${sec.items.map((x, k) => `<button class="${k === UI.ritem ? 'on' : ''} st-${itemState(x)}" onclick="UI.ritem=${k};UI.mview='item';render()"><span>${esc(x.name)}</span><small>${x.status ? STATUS_ITEM[x.status] : ''}${x.picked.length ? ` · ${x.picked.length} comment${x.picked.length > 1 ? 's' : ''}` : ''}${x.photos.length ? ` · 📷${x.photos.length}` : ''}</small></button>`).join('')}<button class="add" onclick="addReportItem('${i.id}')">+ Item</button></div>` : '';
   const editor = it ? itemEditor(i, sec, it) : empty('Select an item.');
-  const head = `<div class="r-top"><div><b>${esc(i.address)}</b><small>${rs.done}/${rs.total} items · ${rs.pct}%</small></div><div class="prog"><span style="width:${rs.pct}%"></span></div>${M ? '' : `<div class="row gap"><button class="btn" onclick="go('inspection/${i.id}')">Details</button><button class="btn primary" onclick="go('view/${i.id}')">Preview & Publish</button></div>`}</div>`;
+  const head = `<div class="r-top"><div><b>${esc(i.address)}</b><small>${rs.done}/${rs.total} items · ${rs.pct}%</small></div><div class="prog"><span style="width:${rs.pct}%"></span></div>${M ? '' : `<div class="row gap"><button class="btn" onclick="go('inspection/${i.id}')">Details</button><button class="btn" onclick="coverModal('${i.id}')">${ic('img', 16)} Cover photo</button><button class="btn primary" onclick="go('view/${i.id}')">Preview & Publish</button></div>`}</div>`;
   if (M) {
     const v = UI.mview || 'sections';
-    if (v === 'sections') return shell(head + secList + `<div class="pad"><button class="btn primary block" onclick="go('view/${i.id}')">Preview & Publish</button></div>`, 'Report', { back: `go('inspection/${i.id}')`, flush: 1, noTabs: 1 });
+    if (v === 'sections') return shell(head + secList + `<div class="pad"><button class="btn block" style="margin-bottom:8px" onclick="coverModal('${i.id}')">${ic('img', 16)} Cover photo (front page)</button><button class="btn primary block" onclick="go('view/${i.id}')">Preview & Publish</button></div>`, 'Report', { back: `go('inspection/${i.id}')`, flush: 1, noTabs: 1 });
     if (v === 'items') return shell(`<div class="r-crumb">${esc(sec.name)}</div>` + itemList, sec.name, { back: "UI.mview='sections';render()", flush: 1, noTabs: 1, right: `<button class="icon-btn" onclick="sectionAllInspected('${i.id}')" title="Mark all inspected">${ic('check', 22)}</button>` });
     const flat = R.sections.flatMap((s, si) => s.items.map((x, ii) => [si, ii])); const idx = flat.findIndex(([a, b]) => a === UI.rsec && b === UI.ritem);
     return shell(editor + `<button class="fab-mic" onclick="voicePanel('${i.id}')" aria-label="Voice">${ic('mic', 26)}</button><div class="r-nav"><button class="btn" ${idx <= 0 ? 'disabled' : ''} onclick="UI.rsec=${flat[idx - 1]?.[0]};UI.ritem=${flat[idx - 1]?.[1]};render();scrollTo(0,0)">‹ Prev</button><span>${idx + 1}/${flat.length}</span><button class="btn primary" ${idx >= flat.length - 1 ? 'disabled' : ''} onclick="UI.rsec=${flat[idx + 1]?.[0]};UI.ritem=${flat[idx + 1]?.[1]};render();scrollTo(0,0)">Next ›</button></div>`, it.name, { back: "UI.mview='items';render()", flush: 1, noTabs: 1 });
@@ -1126,14 +1139,14 @@ function itemEditor(i, sec, it) {
       <select class="in sm" onchange="setPick(${path},${k},'contractor',this.value)"><option value="">Contractor…</option>${DB.contractorTypes.map(c => `<option ${c === p.contractor ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
       <input class="in sm" type="number" placeholder="Est. cost $" value="${esc(p.cost || '')}" oninput="setPick(${path},${k},'cost',this.value)">` : `<select class="in sm" onchange="setPick(${path},${k},'type',this.value);render()"><option value="info" ${p.type === 'info' ? 'selected' : ''}>Informational</option><option value="limit" ${p.type === 'limit' ? 'selected' : ''}>Limitation</option><option value="defect">→ Defect</option></select>`}
       <select class="in sm" onchange="setPick(${path},${k},'location',this.value)"><option value="">Location…</option>${DB.locationTags.map(c => `<option ${c === p.location ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>
-    ${photoStrip(p.photos, `${path},${k}`)}
+    ${photoStrip(p.photos, `${path},${k}`)}${mediaEditor(path, k, p)}
     ${!p.cid ? `<button class="link sm" onclick="saveToTemplate(${path},${k})">Save to template library</button>` : ''}</div>`).join('');
   return `<div class="ied"><div class="ied-h row between"><h3>${esc(sec.name)} › ${esc(it.name)}</h3><div class="row gap"><button class="btn sm" onclick="plateModal(${path})" title="Read an equipment data plate">${ic('cam', 16)} Data plate</button><button class="btn sm voice-btn" onclick="voicePanel('${i.id}')">${ic('mic', 16)} Speak a defect</button></div></div>
     <div class="seg">${Object.entries(STATUS_ITEM).map(([k, l]) => `<button class="${it.status === k ? 'on' : ''}" onclick="setItem(${path},'status','${it.status === k ? '' : k}')">${l}</button>`).join('')}</div>
     ${choiceHTML}
     ${picked.replace(/\s/g, '') ? `<div class="picks">${picked}</div>` : ''}
-    <div class="row gap wrap"><button class="btn sm" onclick="customPick(${path},'defect')">+ Custom defect</button><button class="btn sm" onclick="customPick(${path},'info')">+ Custom note</button></div>
-    <details class="lib" ${M && it.picked.length ? '' : 'open'}><summary>Comment library (${lib.length})</summary><input class="in sm" placeholder="Filter comments…" oninput="$$('.lib-c').forEach(l=>l.style.display=l.textContent.toLowerCase().includes(this.value.toLowerCase())?'':'none')">${libHTML || '<p class="muted">No saved comments for this item.</p>'}</details>
+    <div class="row gap wrap"><button class="btn sm" onclick="customPick(${path},'defect')">+ Custom defect</button><button class="btn sm" onclick="customPick(${path},'info')">+ Custom note</button><button class="btn sm ai-btn" onclick="aiPanel(${path})">${ic('spark', 15)} Suggest comment${aiOn() ? ' (AI)' : ''}</button></div>
+    <details class="lib" ${M && it.picked.length ? '' : 'open'}><summary>Comment library (${lib.length})</summary><input class="in sm" placeholder="Filter comments…" oninput="libFilter(this,${path})"><div id="libnone"></div>${libHTML || `<p class="muted">No saved comments for this item.</p><button class="btn sm primary" onclick="aiPanel(${path})">${ic('spark', 14)} Write a comment ${aiOn() ? 'with AI' : 'in my style'}</button>`}</details>
     <label class="lbl">Item notes</label><div class="dict"><textarea class="in auto" oninput="setItem(${path},'notes',this.value,1);autoGrow(this)">${esc(it.notes)}</textarea><button class="mic-mini" onclick="dictate(this)" title="Dictate">${ic('mic', 16)}</button></div>
     <label class="lbl">Item photos</label>${photoStrip(it.photos, path)}</div>`;
 }
@@ -1191,7 +1204,7 @@ function vView(r) {
   const i = insp(r.id); if (!i?.report) return shell(empty('No report yet.'), 'Report');
   const p = pricing(i); const blocked = i.requirePayment && p.due > 0;
   const bar = `<div class="viewbar no-print">${i.published ? `<span class="pill published">Published ${fmtDate(i.publishedAt)}</span>` : '<span class="pill draft">Not published</span>'}
-    <button class="btn" onclick="go('report/${i.id}')">Edit report</button><button class="btn" onclick="window.print()">Print / PDF</button><button class="btn" onclick="exportReport('${i.id}')">Download report file</button><button class="btn" onclick="go('repair/${i.id}')">Repair request</button>
+    <button class="btn" onclick="go('report/${i.id}')">Edit report</button><button class="btn" onclick="window.print()">Print / PDF</button><button class="btn" onclick="exportReport('${i.id}')">Download report file</button><button class="btn" onclick="go('repair/${i.id}')">Repair request</button><button class="btn" onclick="coverModal('${i.id}')">Cover photo</button><button class="btn" onclick="portalModal('${i.id}')">${ic('globe', 16)} Client portal</button>
     <button class="btn cta" onclick="publish('${i.id}')">${i.published ? 'Re-publish & notify' : 'Publish'}</button></div>${blocked ? `<p class="warn-note no-print">Balance of ${money(p.due)} outstanding — "Require payment to release report" is on. You can still print it yourself.</p>` : ''}`;
   return shell(bar + reportHTML(i), 'Report', { back: M ? `go('inspection/${i.id}')` : '', noTabs: M });
 }
@@ -1223,7 +1236,7 @@ function vTemplates() {
   const t = template(UI.tplId) || DB.templates[0]; if (!t) return shell(empty('No templates.', `<button class="btn primary" onclick="newTemplate()">New template</button>`), 'Templates');
   UI.tplId = t.id; UI.tsec = Math.min(UI.tsec, t.sections.length - 1); const s = t.sections[UI.tsec]; UI.titem = Math.min(UI.titem, Math.max(0, (s?.items.length || 1) - 1)); const it = s?.items[UI.titem];
   const head = `<div class="toolbar"><select class="in" style="max-width:340px" onchange="UI.tplId=this.value;UI.tsec=0;UI.titem=0;render()">${DB.templates.map(x => `<option value="${x.id}" ${x.id === t.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select>
-    <button class="btn sm" onclick="renameTpl()">Rename</button><button class="btn sm" onclick="dupTpl()">Duplicate</button><button class="btn sm" onclick="newTemplate()">New</button><button class="btn sm" onclick="download((template(UI.tplId).name)+'.template.json',JSON.stringify(template(UI.tplId),null,1),'application/json')">Export</button><label class="btn sm">Import<input type="file" accept=".json" hidden onchange="importTpl(this.files[0])"></label>${DB.templates.length > 1 ? `<button class="btn sm danger" onclick="confirmBox('Delete template ${esc(t.name)}?',()=>{DB.templates=DB.templates.filter(x=>x.id!==UI.tplId);UI.tplId=null;save();render()})">Delete</button>` : ''}</div>`;
+    <button class="btn sm" onclick="renameTpl()">Rename</button><button class="btn sm" onclick="dupTpl()">Duplicate</button><button class="btn sm" onclick="newTemplate()">New</button><button class="btn sm" onclick="download((template(UI.tplId).name)+'.template.json',JSON.stringify(template(UI.tplId),null,1),'application/json')">Export</button><label class="btn sm primary">Import Spectora template<input type="file" accept=".xlsx,.csv,.json" hidden onchange="importAnyTemplate(this.files[0]);this.value=''"></label><button class="btn sm" onclick="editSection(UI.tsec)">Edit section</button>${DB.templates.length > 1 ? `<button class="btn sm danger" onclick="confirmBox('Delete template ${esc(t.name)}?',()=>{DB.templates=DB.templates.filter(x=>x.id!==UI.tplId);UI.tplId=null;save();render()})">Delete</button>` : ''}</div>`;
   const mv = (arr, k, d) => `<span class="mv"><button onclick="event.stopPropagation();moveIn('${arr}',${k},-1)" title="Up">↑</button><button onclick="event.stopPropagation();moveIn('${arr}',${k},1)" title="Down">↓</button><button onclick="event.stopPropagation();renameIn('${arr}',${k})" title="Rename">✎</button><button onclick="event.stopPropagation();delIn('${arr}',${k})" title="Delete">✕</button></span>`;
   const secs = `<div class="t-col"><h4>Sections</h4>${t.sections.map((x, k) => `<div class="t-row ${k === UI.tsec ? 'on' : ''}" onclick="UI.tsec=${k};UI.titem=0;render()"><span>${esc(x.name)}</span><small>${x.items.length}</small>${mv('sections', k)}</div>`).join('')}<button class="add" onclick="addIn('sections')">+ Section</button></div>`;
   const items = s ? `<div class="t-col"><h4>Items</h4>${s.items.map((x, k) => `<div class="t-row ${k === UI.titem ? 'on' : ''}" onclick="UI.titem=${k};render()"><span>${esc(x.name)}</span><small>${x.comments.length}</small>${mv('items', k)}</div>`).join('')}<button class="add" onclick="addIn('items')">+ Item</button></div>` : '';
@@ -1359,7 +1372,7 @@ function vMore() {
 
 /* ---------- Settings ---------- */
 function vSettings() {
-  const tabs = [['profile', 'Company'], ['services', 'Services & Fees'], ['agreements', 'Contracts'], ['payments', 'Payments'], ['website', 'Website & Booking'], ['discounts', 'Discount codes'], ['lists', 'Lists & Tags'], ['report', 'Report'], ['availability', 'Availability'], ['sync', 'Sync devices'], ['sms', 'Text messaging'], ['widget', 'Quote widget'], ['data', 'Backup & Data']];
+  const tabs = [['profile', 'Company'], ['services', 'Services & Fees'], ['agreements', 'Contracts'], ['payments', 'Payments'], ['website', 'Website & Booking'], ['discounts', 'Discount codes'], ['lists', 'Lists & Tags'], ['report', 'Report'], ['availability', 'Availability'], ['sync', 'Sync devices'], ['sms', 'Text messaging'], ['widget', 'Quote widget'], ['portal', 'Client portal'], ['ai', 'AI assistant'], ['data', 'Backup & Data']];
   const C = DB.company; let b = '';
   if (UI.stab === 'profile') b = card('Company profile', `<form class="form" oninput="Object.assign(DB.company,formData(this));DB.company.taxRate=+DB.company.taxRate;DB.company.inspectors=DB.company.inspectorsText.split(',').map(s=>s.trim()).filter(Boolean);saveSoon()">
     <div class="row2"><div><label class="lbl">Company name</label><input class="in" name="name" value="${esc(C.name)}"></div><div><label class="lbl">Primary inspector</label><input class="in" name="inspector" value="${esc(C.inspector)}"></div></div>
@@ -1393,6 +1406,8 @@ function vSettings() {
     <h5>Where your data is saved</h5><div class="store-loc">${esc(Store.label())}</div>
     ${Store.kind === 'desktop' ? `<div class="row gap" style="margin-top:8px"><button class="btn" onclick="inspectproDesktop.openDir()">Open data folder</button><button class="btn" onclick="inspectproDesktop.chooseDir().then(d=>{if(d){Store.dir=d;toast('Data folder changed');render()}})">Change data folder…</button></div><p class="muted sm">Data file: <code>inspectpro-data.json</code>, photos in <code>photos\\</code>, automatic daily copies in <code>backups\\</code>. Put the folder in OneDrive/Dropbox to back it up automatically.</p>` : Store.kind === 'android' ? `<p class="muted sm">Data is saved in the app's private storage on the phone, with an automatic daily copy. Use <b>Download full backup</b> to keep a copy on Google Drive or move to another device.</p>` : `<p class="muted sm">In a web browser, data is kept by the browser. Clearing browser data erases it — use the Windows app for files on disk.</p>`}
     <h5>Danger zone</h5><button class="btn danger" onclick="confirmBox('Erase ALL data on this device? This cannot be undone. Make a backup first.',eraseAll,'Erase everything')">Erase all data</button>`) + card('Sample data', `<p class="muted">Add a few demo inspections to try every feature. You can delete them afterwards.</p><button class="btn" onclick="addDemo()">Add demo data</button>`);
+  if (UI.stab === 'portal') b = portalSettings();
+  if (UI.stab === 'ai') b = aiSettings();
   const nav = `<div class="${M ? 'chips' : 'stabs'}">${tabs.map(([k, l]) => `<button class="${M ? 'chip' : ''} ${UI.stab === k ? 'on' : ''}" onclick="UI.stab='${k}';render()">${l}</button>`).join('')}</div>`;
   return shell(M ? nav + b : `<div class="set-wrap">${nav}<div>${b}</div></div>`, 'Settings', { back: M ? "go('more')" : '' });
 }
@@ -1805,7 +1820,7 @@ function websiteSettings() {
     <form class="form" oninput="Object.assign(DB.website,formData(this));saveSoon()">
     <label class="lbl">Page heading</label><input class="in" name="title" value="${esc(W.title || 'Book your home inspection')}">
     <label class="lbl">Intro text</label><textarea class="in" name="intro">${esc(W.intro || 'Get an instant quote and request a date. We will confirm by email or text within a few hours.')}</textarea>
-    <label class="lbl">Where requests go</label><select class="in" name="mode"><option value="email" ${W.mode !== 'endpoint' ? 'selected' : ''}>Email to ${esc(DB.company.email || '(set your email in Company settings)')}</option><option value="endpoint" ${W.mode === 'endpoint' ? 'selected' : ''}>Form service / webhook URL (Formspree, Zapier…)</option></select>
+    <label class="lbl">Where requests go</label><select class="in" name="mode"><option value="email" ${W.mode !== 'endpoint' && W.mode !== 'mailto' ? 'selected' : ''}>E-mailed to ${esc(DB.company.email || '(set your email in Company settings)')} automatically (free FormSubmit service)</option><option value="endpoint" ${W.mode === 'endpoint' ? 'selected' : ''}>Form service / webhook URL (Formspree, Zapier…)</option><option value="mailto" ${W.mode === 'mailto' ? 'selected' : ''}>Client's own e-mail app only (not recommended)</option></select><p class="muted sm">First time only: FormSubmit sends an <b>Activate form</b> e-mail to your address after the first booking request — click it once, then every request arrives by e-mail. Download the booking page again and upload it to your site after changing this.</p>
     <label class="lbl">Form / webhook URL (if using a form service)</label><input class="in" name="endpoint" value="${esc(W.endpoint || '')}" placeholder="https://formspree.io/f/xxxxxx">
     <div class="row2"><div><label class="lbl">Earliest booking (days ahead)</label><input class="in" type="number" name="lead" value="${esc(W.lead ?? 1)}"></div><div><label class="lbl">Show prices</label><select class="in" name="showPrices"><option value="yes" ${W.showPrices !== 'no' ? 'selected' : ''}>Yes – instant quote</option><option value="no" ${W.showPrices === 'no' ? 'selected' : ''}>No</option></select></div></div></form>
     <div class="row gap wrap" style="margin-top:12px"><button class="btn primary" onclick="download('booking.html',bookingPage(),'text/html')">Download booking page</button><button class="btn" onclick="previewBooking()">Preview</button><button class="btn" onclick="navigator.clipboard?.writeText(embedCode());toast('Embed code copied')">Copy embed code</button></div>`) +
@@ -2082,10 +2097,10 @@ function reportFull(i, opts = {}) {
     const n = si + 2; const info = [], lims = [], defs = D.filter(d => d.si === si);
     s.items.forEach(it => {
       const inf = it.picked.filter(p => p.type === 'info');
-      inf.forEach((p, k) => { const ans = infoAnswer(p); const long = (p.text || '').length > 70; info.push({ html: `<div class="sr-info ${long ? 'full' : ''}"><b><em>${esc(it.name)}:</em> ${esc(p.title)}</b>${ans ? `<p class="sr-ans">${esc(ans)}</p>` : ''}${esc(p.text || '').split(/\n+/).filter(Boolean).map(x => `<p>${x}</p>`).join('')}${(p.photos || []).length ? `<div class="sr-grid">${p.photos.map(x => srImg(x, opts)).join('')}</div>` : ''}</div>`, full: long, photos: k === inf.length - 1 ? it.photos : [] }); });
+      inf.forEach((p, k) => { const ans = infoAnswer(p); const long = (p.text || '').length > 70; info.push({ html: `<div class="sr-info ${long ? 'full' : ''}"><b><em>${esc(it.name)}:</em> ${esc(p.title)}</b>${ans ? `<p class="sr-ans">${esc(ans)}</p>` : ''}${esc(p.text || '').split(/\n+/).filter(Boolean).map(x => `<p>${x}</p>`).join('')}${(p.photos || []).length ? `<div class="sr-grid">${p.photos.map(x => srImg(x, opts)).join('')}</div>` : ''}${mediaOut(p, opts)}</div>`, full: long || !!(p.videos || []).length, photos: k === inf.length - 1 ? it.photos : [] }); });
       if (!inf.length && (it.notes || it.photos.length || it.status === 'NI' || it.status === 'NP')) info.push({ html: `<div class="sr-info ${it.notes.length > 70 ? 'full' : ''}"><b><em>${esc(it.name)}:</em> ${it.status === 'NP' ? 'Not Present' : it.status === 'NI' ? 'Not Inspected' : 'Notes'}</b>${it.notes ? `<p>${esc(it.notes).replace(/\n/g, '<br>')}</p>` : ''}</div>`, full: it.notes.length > 70, photos: it.photos });
       else if (inf.length && it.notes) info.push({ html: `<div class="sr-info full"><b><em>${esc(it.name)}:</em> Notes</b><p>${esc(it.notes).replace(/\n/g, '<br>')}</p></div>`, full: true, photos: [] });
-      it.picked.filter(p => p.type === 'limit').forEach(p => lims.push(`<div class="sr-lim"><small>${esc(it.name)}</small><h4>${esc(p.title)}</h4>${esc(p.text).split(/\n+/).map(x => `<p>${x}</p>`).join('')}${p.photos.length ? `<div class="sr-grid">${p.photos.map(x => srImg(x, opts)).join('')}</div>` : ''}</div>`));
+      it.picked.filter(p => p.type === 'limit').forEach(p => lims.push(`<div class="sr-lim"><small>${esc(it.name)}</small><h4>${esc(p.title)}</h4>${esc(p.text).split(/\n+/).map(x => `<p>${x}</p>`).join('')}${p.photos.length ? `<div class="sr-grid">${p.photos.map(x => srImg(x, opts)).join('')}</div>` : ''}${mediaOut(p, opts)}</div>`));
     });
     let infoHTML = '', run = [];
     const flush = () => { if (run.length) { infoHTML += `<div class="sr-info-grid">${run.join('')}</div>`; run = []; } };
@@ -2114,7 +2129,7 @@ function vView(r) {
   const p = pricing(i); const blocked = i.requirePayment && p.due > 0; UI.rkind ||= 'full';
   const bar = `<div class="viewbar no-print"><div class="seg sr-kind"><button class="${UI.rkind === 'full' ? 'on' : ''}" onclick="UI.rkind='full';render()">Full report</button><button class="${UI.rkind === 'summary' ? 'on' : ''}" onclick="UI.rkind='summary';render()">Summary report</button></div>
     ${i.published ? `<span class="pill published">Published ${fmtDate(i.publishedAt)}</span>` : '<span class="pill draft">Not published</span>'}
-    <button class="btn" onclick="go('report/${i.id}')">Edit report</button><button class="btn" onclick="window.print()">Print / PDF</button><button class="btn" onclick="exportReport('${i.id}')">Download ${UI.rkind === 'summary' ? 'summary' : 'full'} report</button><button class="btn" onclick="go('repair/${i.id}')">Repair request</button>
+    <button class="btn" onclick="go('report/${i.id}')">Edit report</button><button class="btn" onclick="window.print()">Print / PDF</button><button class="btn" onclick="exportReport('${i.id}')">Download ${UI.rkind === 'summary' ? 'summary' : 'full'} PDF</button><button class="btn" onclick="go('repair/${i.id}')">Repair request</button><button class="btn" onclick="coverModal('${i.id}')">Cover photo</button><button class="btn" onclick="portalModal('${i.id}')">${ic('globe', 16)} Client portal</button>
     <button class="btn cta" onclick="publish('${i.id}')">${i.published ? 'Re-publish & notify' : 'Publish'}</button></div>${blocked ? `<p class="warn-note no-print">Balance of ${money(p.due)} outstanding — "Require payment to release report" is on. You can still print it yourself.</p>` : ''}`;
   return shell(bar + `<div class="sr-wrap">${reportHTML(i)}</div>`, 'Report', { back: M ? `go('inspection/${i.id}')` : '', noTabs: M });
 }
@@ -2677,4 +2692,723 @@ document.addEventListener('DOMContentLoaded', () => {
   setInterval(() => { const n = smsUnread(); $$('.sp-nav a[href="#/messages"] em, .menu button em.smsb').forEach(e => e.remove()); if (n) { const a = $('.sp-nav a[href="#/messages"]'); if (a && !a.querySelector('em')) a.insertAdjacentHTML('beforeend', `<em class="badge">${n}</em>`); } }, 3000);
   new MutationObserver(() => { if ($('[id^="pmap-"]:empty')) drawPropMap(); }).observe(document.getElementById('app'), { childList: true });
 });
+</script>
+<script>/* =====================================================================
+   December 2026 update (part 2)
+   1. Reports and invoices go out as PDF files (Windows, Android and browser)
+   2. Invoice / receipt goes to the client when a payment is recorded
+   3. Photos: camera OR upload from phone/computer (and drag & drop)
+   4. Cover ("main page") photo from the report writer and report view
+   5. Website booking: requests are e-mailed automatically; sq ft + year required
+   6. AI comment suggestions in your own template's writing style
+   7. Client portal: report, summary, repair-request builder, invoice
+   8. Comments: photos, video and web links (template + report)
+   9. Edit sections in templates; import Spectora templates (.xlsx / .csv)
+   ===================================================================== */
+Object.assign(ICON, {
+  upload: '<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>',
+  video: '<rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-3v10l-6-3z"/>',
+  link: '<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>',
+  spark: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+  img: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-5-5-9 8"/>'
+});
+SECRETS.push(['ai', 'key'], ['portal', 'token']);
+
+/* ---------- small helpers ---------- */
+const b64ToU8 = b => Uint8Array.from(atob(b), c => c.charCodeAt(0));
+const b64Blob = (b64, type) => new Blob([b64ToU8(b64)], { type });
+const cleanFile = s => String(s || 'file').replace(/[^\w .()-]/g, '').replace(/\s+/g, ' ').trim().slice(0, 100) || 'file';
+const asciiPDF = s => String(s || '').replace(/[–—]/g, '-').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[^\x20-\x7E\xA0-\xFF]/g, '');
+function loadScriptAny(src) { return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => { s.remove(); rej(new Error('Could not load ' + src)); }; document.head.appendChild(s); }); }
+const VENDOR = { jspdf: ['vendor/jspdf.umd.min.js', 'https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js'], h2c: ['vendor/html2canvas.min.js', 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js'] };
+async function needLib(k) {
+  const ok = () => k === 'jspdf' ? !!window.jspdf : !!window.html2canvas;
+  if (ok()) return; for (const src of VENDOR[k]) { try { await loadScriptAny(src); if (ok()) return; } catch (e) { } }
+  throw new Error('The PDF maker could not be loaded. Check the internet connection and try again.');
+}
+async function shrinkDataURL(d, max = 1280, q = 0.72) {
+  if (!d || !/^data:image/.test(d)) return d;
+  return new Promise(res => { const im = new Image(); im.onload = () => { const s = Math.min(1, max / Math.max(im.width, im.height)); if (s >= 1 && d.length < 400000) return res(d); const c = document.createElement('canvas'); c.width = Math.round(im.width * s); c.height = Math.round(im.height * s); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', q)); }; im.onerror = () => res(d); im.src = d; });
+}
+function reportMediaIds(i) {
+  const ph = new Set(), vd = new Set();
+  (i.report?.sections || []).forEach(s => s.items.forEach(it => { (it.photos || []).forEach(x => ph.add(x)); it.picked.forEach(p => { (p.photos || []).forEach(x => ph.add(x)); (p.videos || []).forEach(x => vd.add(x)); }); }));
+  const cv = coverPhotoId(i); if (cv) ph.add(cv); return { ph: [...ph], vd: [...vd] };
+}
+async function reportInline(i, { shrink = 0 } = {}) {
+  const { ph } = reportMediaIds(i); const inline = {};
+  for (const x of ph) { let d = await photoURL(x); if (shrink && d) d = await shrinkDataURL(d, shrink); inline[x] = d || ''; }
+  return inline;
+}
+
+/* =====================================================================
+   1. PDF maker
+   Windows app: Chromium's own PDF printer (sharp text).
+   Android / browser: each page is drawn with html2canvas and placed in a PDF with jsPDF.
+   ===================================================================== */
+async function makePDF(css, body, meta = {}) {
+  if (window.inspectproDesktop?.printPDF) {
+    const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>${css}html,body{margin:0;background:#fff}.no-print{display:none!important}</style></head><body>${body}</body></html>`;
+    return await inspectproDesktop.printPDF({ html });
+  }
+  return await canvasPDF(css, body, meta);
+}
+async function canvasPDF(css, body, meta = {}) {
+  await needLib('h2c'); await needLib('jspdf');
+  const W = 794, MT = 34, MB = 34, PW = 595.28, PH = 841.89, k = PW / W; const H = Math.floor((PH - MT - MB) / k);
+  const fr = document.createElement('iframe'); fr.setAttribute('aria-hidden', 'true');
+  fr.style.cssText = `position:fixed;left:-20000px;top:0;width:${W}px;height:${H + 40}px;border:0;background:#fff`;
+  document.body.appendChild(fr);
+  try {
+    const d = fr.contentDocument; d.open();
+    d.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><style>${css}</style><style>html,body{margin:0;background:#fff;width:${W}px}.sr-wrap{padding:0}.sr-sheet{box-shadow:none!important;margin:0!important;max-width:none!important;min-height:0!important;width:${W}px!important;padding:6px 44px 0!important;box-sizing:border-box;display:block!important}.sr-cover{padding-top:20px!important}.sr-hd,.sr-ft,.no-print{display:none!important}.pdf-pg{overflow:hidden!important;background:#fff}</style></head><body><div id="src">${body}</div><div id="out"></div></body></html>`);
+    d.close();
+    await new Promise(r => setTimeout(r, 60));
+    await Promise.all([...d.images].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; setTimeout(r, 8000); })));
+    const src = d.getElementById('src');
+    let sheets = [...src.querySelectorAll('.sr-sheet')]; if (!sheets.length) sheets = [...src.children].filter(e => e.tagName !== 'STYLE' && e.tagName !== 'SCRIPT');
+    const groups = sheets.map(sh => ({ wrap: sh.parentElement === src ? null : sh.parentElement, pages: paginateSheet(sh, H) }));
+    const pdf = new jspdf.jsPDF({ unit: 'pt', format: 'a4', compress: true });
+    const out = d.getElementById('out'); src.style.display = 'none';
+    const total = groups.reduce((a, g) => a + g.pages.length, 0); let n = 0;
+    for (const g of groups) {
+      const host = g.wrap ? g.wrap.cloneNode(false) : d.createElement('div'); out.innerHTML = ''; out.appendChild(host);
+      if (g.wrap) [...g.wrap.children].filter(e => e.tagName === 'STYLE').forEach(s => host.appendChild(s.cloneNode(true)));
+      for (const pg of g.pages) {
+        host.appendChild(pg);
+        await Promise.all([...pg.querySelectorAll('img')].map(im => im.complete && im.naturalWidth ? 0 : (im.decode ? im.decode().catch(() => 0) : 0)));
+        const canvas = await html2canvas(pg, { scale: total > 30 ? 1.35 : 1.6, backgroundColor: '#ffffff', useCORS: true, logging: false, width: W, height: H, windowWidth: W });
+        if (n) pdf.addPage();
+        pdf.addImage(canvas.toDataURL('image/jpeg', 0.84), 'JPEG', 0, MT, PW, H * k, undefined, 'FAST');
+        const pr = pg.getBoundingClientRect();
+        pg.querySelectorAll('a[href]').forEach(a => { const href = a.getAttribute('href'); if (!/^(https?:|mailto:|tel:)/i.test(href)) return; const r = a.getBoundingClientRect(); if (r.bottom - pr.top > H || !r.width) return; try { pdf.link((r.left - pr.left) * k, MT + (r.top - pr.top) * k, r.width * k, r.height * k, { url: href }); } catch (e) { } });
+        pg.remove(); n++;
+        if (meta.progress) meta.progress(n, total);
+      }
+    }
+    const N = pdf.getNumberOfPages();
+    for (let p = 1; p <= N; p++) {
+      pdf.setPage(p); pdf.setFont('helvetica', 'normal'); pdf.setFontSize(7.5); pdf.setTextColor(80); pdf.setDrawColor(200);
+      if (!(meta.coverFirst && p === 1)) {
+        if (meta.hl || meta.hr) { pdf.text(asciiPDF(meta.hl), 30, 22); pdf.text(asciiPDF(meta.hr), PW - 30, 22, { align: 'right' }); pdf.line(30, 26, PW - 30, 26); }
+        pdf.line(30, PH - 24, PW - 30, PH - 24); pdf.text(asciiPDF(meta.fl), 30, PH - 14); pdf.text(`Page ${p} of ${N}`, PW - 30, PH - 14, { align: 'right' });
+      }
+    }
+    return u8b64(new Uint8Array(pdf.output('arraybuffer')));
+  } finally { fr.remove(); }
+}
+/* Split one report sheet into A4-sized pages, keeping photos and short blocks together. */
+function paginateSheet(sheet, H) {
+  const pages = []; const cs = sheet.ownerDocument.defaultView.getComputedStyle(sheet);
+  const padT = parseFloat(cs.paddingTop) || 0, padB = parseFloat(cs.paddingBottom) || 0; const avail = H - padT - padB - 6;
+  const y0 = sheet.getBoundingClientRect().top + padT; let start = 0, cur;
+  const newPage = y => { start = y; const pg = sheet.cloneNode(false); pg.removeAttribute('id'); pg.classList.add('pdf-pg'); pg.style.height = H + 'px'; pages.push(pg); cur = new Map([[sheet, pg]]); };
+  const holder = el => { if (cur.has(el)) return cur.get(el); const c = el.cloneNode(false); holder(el.parentElement).appendChild(c); cur.set(el, c); return c; };
+  const hasText = el => [...el.childNodes].some(x => x.nodeType === 3 && x.textContent.trim());
+  const ATOM = /^(IMG|SVG|TABLE|VIDEO|CANVAS|P|H1|H2|H3|H4|H5|A|LI|TR|SPAN|B|I|SMALL|BUTTON|INPUT|LABEL|TEXTAREA)$/i;
+  const place = el => {
+    if (el.tagName === 'STYLE' || el.tagName === 'SCRIPT') { holder(el.parentElement).appendChild(el.cloneNode(true)); return; }
+    const r = el.getBoundingClientRect(); const top = r.top - y0, bot = r.bottom - y0;
+    if (!r.height || bot - start <= avail) { holder(el.parentElement).appendChild(el.cloneNode(true)); return; }
+    const kids = [...el.children]; const split = kids.length && !hasText(el) && !ATOM.test(el.tagName) && !el.classList.contains('tmap');
+    if (split && (r.height > avail * 0.4 || top - start < 8)) { kids.forEach(place); return; }
+    if (top - start > 4) newPage(top);
+    holder(el.parentElement).appendChild(el.cloneNode(true));
+    if (r.height > avail) newPage(bot);
+  };
+  newPage(0); [...sheet.children].forEach(place);
+  return pages.filter(p => p.textContent.trim() || p.querySelector('img,svg,video'));
+}
+
+/* ---------- report → PDF ---------- */
+async function reportPDF(id, kind, opts = {}) {
+  const i = insp(id); const inline = opts.inline || await reportInline(i); const cv = coverPhotoId(i); i.__inline = cv ? inline[cv] : '';
+  const css = $('#report-css').textContent;
+  let body; try { body = reportHTML(i, { inline, kind, pdf: 1 }); } finally { delete i.__inline; }
+  const c = contact(i.clients?.[0]);
+  const b64 = await makePDF(css, `<div class="sr-wrap">${body}</div>`, { coverFirst: kind !== 'summary', hl: [i.address, i.unit].filter(Boolean).join(' '), hr: cname(c), fl: DB.company.name, progress: opts.progress });
+  const name = `${kind === 'summary' ? 'Summary Report' : 'Inspection Report'} - ${cleanFile(i.address || 'report')}.pdf`;
+  return { name, b64 };
+}
+function pdfProgress(label) { return (n, t) => { if (n === 1 || n % 3 === 0 || n === t) toast(`${label} — page ${n} of ${t}`, 'info'); }; }
+async function exportReport(id, kind) {
+  kind ||= UI.rkind || 'full';
+  try { toast('Making the PDF…', 'info'); const f = await reportPDF(id, kind, { progress: pdfProgress('Making the PDF') }); await saveBinary(f.name, f.b64, 'application/pdf'); toast(`${kind === 'summary' ? 'Summary' : 'Full'} report PDF ready`); }
+  catch (e) { toast('Could not make the PDF: ' + (e.message || e), 'err'); }
+}
+/* Save / share a binary file (base64) on every platform */
+async function saveBinary(name, b64, type) {
+  const C = window.Capacitor; name = cleanFile(name);
+  if (isNative() && C.Plugins.Filesystem) {
+    try { const r = await C.Plugins.Filesystem.writeFile({ path: 'files/' + name, data: b64, directory: 'CACHE', recursive: true }); if (C.Plugins.Share) await C.Plugins.Share.share({ title: name, files: [r.uri], dialogTitle: 'Save or share ' + name }); else toast('Saved: ' + name); }
+    catch (e) { if (!/cancel/i.test(e.message || '')) toast('Could not save file: ' + (e.message || e), 'err'); }
+    return;
+  }
+  if (window.inspectproDesktop?.saveFile) { const r = await inspectproDesktop.saveFile({ name, b64 }); if (r) toast('Saved: ' + r); return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(b64Blob(b64, type)); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+}
+
+/* ---------- send an e-mail with PDF attachments (report, invoice) ---------- */
+async function emailWithPDFs(to, subject, body, files) {
+  const emails = to.map(c => c.email).filter(Boolean);
+  if (window.inspectproDesktop?.mailFiles) {
+    const r = await inspectproDesktop.mailFiles({ to: emails, subject, body, files, from: DB.company.email || '' });
+    toast(r.opened ? 'E-mail with the PDF attached is open — press Send' : 'PDF saved — your e-mail program could not be opened, so the folder was shown', r.opened ? 'ok' : 'info'); return true;
+  }
+  if (isNative() && window.Capacitor?.Plugins?.Share) {
+    const FS = Store.native() || Capacitor.Plugins.Filesystem; const uris = [];
+    for (const f of files) { const w = await FS.writeFile({ path: `reports/${cleanFile(f.name)}`, data: f.b64, directory: 'CACHE', recursive: true }); uris.push(w.uri); }
+    try { await navigator.clipboard.writeText(emails.join(', ')); } catch (e) { }
+    toast('Choose Gmail or Outlook — the e-mail address is copied', 'info');
+    await Capacitor.Plugins.Share.share({ title: subject, text: body, files: uris, dialogTitle: `Send to ${emails.join(', ')}` }); return true;
+  }
+  const fl = files.map(f => new File([b64ToU8(f.b64)], cleanFile(f.name), { type: 'application/pdf' }));
+  if (navigator.canShare && navigator.canShare({ files: fl })) { await navigator.share({ files: fl, title: subject, text: body }); return true; }
+  for (const f of files) await saveBinary(f.name, f.b64, 'application/pdf');
+  setTimeout(() => { location.href = `mailto:${emails.map(encodeURIComponent).join(',')}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body + '\n\n(PDF attached)')}`; }, 700);
+  toast('PDF downloaded — attach it to the e-mail that opens', 'info'); return true;
+}
+
+/* ---------- Send the report (PDF + optional client-portal link) ---------- */
+function sendReportModal(id) {
+  const i = insp(id); const t = DB.emailTemplates.find(x => x.trigger === 'Report Ready') || DB.emailTemplates[0];
+  const ppl = [[contact(i.clients?.[0]), 'Client', true], ...(i.clients || []).slice(1).map(x => [contact(x), 'Client', true]), [contact(i.buyerAgent), "Client's agent", true], [contact(i.listingAgent), 'Listing agent', false]].filter(x => x[0]);
+  const seg = k => `UI.rk='${k}';$$('#rkind button').forEach(b=>b.classList.toggle('on',b.dataset.k==='${k}'))`;
+  modal('Send the report', `<p class="muted sm">${esc(reportMetricsText(i))}</p>
+    <label class="lbl">Send to</label>${ppl.map(([c, l, on]) => `<label class="chk"><input type="checkbox" class="rcp" value="${c.id}" ${on && c.email ? 'checked' : ''} ${c.email ? '' : 'disabled'}> ${l}: ${esc(cname(c))} <small class="muted">${esc(c.email || 'no email')}</small></label>`).join('') || '<p class="warn-note">Add a client to this inspection first.</p>'}
+    <label class="lbl">Attach (PDF)</label><div class="seg" id="rkind"><button class="on" data-k="both" onclick="${seg('both')}">Full + Summary</button><button data-k="full" onclick="${seg('full')}">Full report</button><button data-k="summary" onclick="${seg('summary')}">Summary</button></div>
+    ${portalOn() ? `<label class="chk" style="margin-top:10px"><input type="checkbox" id="rportal" checked> Publish to the <b>client portal</b> and add the link (client can view the report, build a repair request and see the invoice)</label>` : `<p class="muted sm" style="margin-top:8px">${ic('globe', 14)} Turn on the <a href="#/settings" onclick="UI.stab='portal';closeModal()">client portal</a> to also send a link where the client can view the report and build a repair request.</p>`}
+    <label class="lbl">Subject</label><input class="in" id="rsub" value="${esc(mergeFields(i, t.subject))}">
+    <label class="lbl">Message</label><textarea class="in" id="rbody" rows="11">${esc(mergeFields(i, t.body))}</textarea>
+    <p class="muted sm">${Store.kind === 'desktop' ? 'Makes PDF reports and opens a ready-to-send e-mail with the PDFs attached in your e-mail program.' : isNative() ? 'Makes PDF reports and opens the share sheet with the PDFs attached — choose Gmail or Outlook. The address is copied for you.' : 'Makes PDF reports, then shares them or downloads them and opens your e-mail.'}</p>`,
+    [{ label: 'Later' }, ...(twilioOn() && contact(i.clients?.[0])?.phone ? [{ label: 'Text client', fn: () => { const c = contact(i.clients[0]); twSend(c.phone, mergeFields(i, t.sms || 'Your inspection report for {{address}} is ready and has been emailed to you. {{portal_link}} – {{company}}'), id).then(() => toast('Text sent')).catch(e => toast(e.message, 'err')); return false; } }] : []),
+    { label: 'Send PDF report', cls: 'primary', fn: () => { const to = $$('.rcp:checked').map(x => contact(x.value)).filter(c => c?.email); if (!to.length) { toast('Pick at least one person with an email address', 'err'); return false; } sendReportEmail(id, to, $('#rsub').value, $('#rbody').value, UI.rk || 'both', !!$('#rportal')?.checked); } }], { wide: true, noFocus: true });
+  UI.rk = 'both';
+}
+async function sendReportEmail(id, to, subject, body, kind, withPortal) {
+  const i = insp(id); const kinds = kind === 'both' ? ['full', 'summary'] : [kind];
+  try {
+    toast('Preparing the PDF report…', 'info'); const inline = await reportInline(i);
+    if (withPortal) { try { await publishPortal(id, { quiet: true }); } catch (e) { toast('Portal not updated: ' + e.message, 'err'); } }
+    if (withPortal && i.portalUrl && !body.includes(i.portalUrl)) body = body.replace(/(\n\n)([^\n]*(call|questions)[^\n]*)/i, `$1${portalBlurb(i)}\n\n$2`); if (withPortal && i.portalUrl && !body.includes(i.portalUrl)) body += '\n\n' + portalBlurb(i);
+    const files = []; for (const k of kinds) files.push(await reportPDF(id, k, { inline, progress: pdfProgress(`Making the ${k} report`) }));
+    await emailWithPDFs(to, subject, body, files);
+    recordMsg(i, { to: to.map(cname).join(', '), channel: 'email', subject: subject + ' (PDF attached)' }); i.reportSent = new Date().toISOString(); save();
+  } catch (e) { if (!/cancel/i.test(e.message || '')) toast('Could not prepare the e-mail: ' + (e.message || e), 'err'); }
+}
+
+/* =====================================================================
+   2. Invoice / receipt (PDF) and sending it after a payment
+   ===================================================================== */
+function invoiceBody(i) {
+  const p = pricing(i); const c = contact(i.clients?.[0]); const C = DB.company; const paid = p.due <= 0 && p.total > 0; const L = p.due > 0 ? payLinks(i) : [];
+  return `<section class="sr-sheet inv"><div class="inv-hd"><div>${C.logo ? `<img class="inv-logo" src="${C.logo}" alt="">` : ''}<h1>${esc(C.name)}</h1><p>${[C.address, C.phone, C.email, C.website].filter(Boolean).map(esc).join('<br>')}</p>${C.gst || C.taxNumber ? `<p>${esc(C.taxName || 'GST')} # ${esc(C.gst || C.taxNumber)}</p>` : ''}</div>
+    <div class="inv-r"><h2>${paid ? 'RECEIPT' : 'INVOICE'}</h2><table><tr><td>Number</td><td><b>${esc(i.orderId || i.id)}</b></td></tr><tr><td>Date</td><td>${fmtDate(new Date().toISOString())}</td></tr><tr><td>Inspection</td><td>${fmtDate(i.datetime)}</td></tr></table>${paid ? '<div class="inv-paid">PAID</div>' : ''}</div></div>
+    <div class="inv-to"><div><small>Bill to</small><b>${esc(cname(c))}</b><br>${esc(c?.email || '')}${c?.phone ? '<br>' + esc(c.phone) : ''}</div><div><small>Property</small><b>${esc(i.address || '')}${i.unit ? ' ' + esc(i.unit) : ''}</b><br>${esc([i.city, i.province, i.postal].filter(Boolean).join(', '))}</div></div>
+    <table class="inv-t"><tr><th>Description</th><th class="r">Amount</th></tr>${p.lines.map(l => `<tr><td>${esc(l.label)}</td><td class="r">${money(l.amt)}</td></tr>`).join('')}${p.disc ? `<tr><td>Discount${i.discountCode ? ' (' + esc(i.discountCode) + ')' : ''}</td><td class="r">−${money(p.disc)}</td></tr>` : ''}
+    <tr class="sub"><td>Subtotal</td><td class="r">${money(p.sub - p.disc)}</td></tr><tr><td>${esc(C.taxName)} ${C.taxRate}%</td><td class="r">${money(p.tax)}</td></tr><tr class="tot"><td>Total</td><td class="r">${money(p.total)}</td></tr></table>
+    ${(i.payments || []).length ? `<h3>Payments received</h3><table class="inv-t">${i.payments.map(x => `<tr><td>${esc(x.date)} · ${esc(x.method)}${x.ref ? ' · ' + esc(String(x.ref).slice(0, 30)) : ''}</td><td class="r">${money(x.amt)}</td></tr>`).join('')}</table>` : ''}
+    <table class="inv-t"><tr class="tot ${p.due > 0 ? 'due' : 'ok'}"><td>Balance due</td><td class="r">${money(p.due)}</td></tr></table>
+    ${L.length ? `<div class="inv-pay"><b>How to pay</b>${L.map(l => l.url ? `<p><a href="${esc(l.url)}">${esc(l.label)}</a></p>` : `<p>${esc(l.text)}</p>`).join('')}</div>` : ''}
+    <p class="inv-thanks">${paid ? 'Thank you for your payment.' : 'Thank you for your business.'} ${esc(C.name)}${C.phone ? ' · ' + esc(C.phone) : ''}</p></section>`;
+}
+const INVOICE_CSS = `.inv{font:13px/1.5 "Open Sans","Segoe UI",Arial,sans-serif;color:#1d2330;padding:30px 44px}.inv h1{font-size:20px;margin:6px 0 4px}.inv h2{font-size:26px;letter-spacing:.08em;margin:0 0 8px;color:#2e6896}.inv h3{font-size:13px;margin:18px 0 4px;text-transform:uppercase;color:#5b6780}.inv p{margin:0}.inv-logo{max-height:56px;max-width:180px}.inv-hd{display:flex;justify-content:space-between;gap:20px;border-bottom:3px solid #2e6896;padding-bottom:14px}.inv-r{text-align:right}.inv-r table{margin-left:auto}.inv-r td{padding:1px 0 1px 12px}.inv-paid{display:inline-block;margin-top:10px;border:3px solid #1a7f4b;color:#1a7f4b;font-weight:800;font-size:20px;letter-spacing:.15em;padding:2px 14px;transform:rotate(-4deg)}.inv-to{display:flex;gap:40px;margin:18px 0}.inv-to small{display:block;text-transform:uppercase;color:#5b6780;font-size:11px;font-weight:700}.inv-t{width:100%;border-collapse:collapse;margin-top:8px}.inv-t th{text-align:left;background:#eef2f7;padding:8px}.inv-t td{padding:8px;border-bottom:1px solid #e3e7ee}.inv-t .r{text-align:right}.inv-t .sub td{border-top:1px solid #9aa4b5}.inv-t .tot td{font-weight:800;font-size:15px;border-top:2px solid #1d2330}.inv-t .tot.due td{color:#c62828}.inv-t .tot.ok td{color:#1a7f4b}.inv-pay{background:#fff6ec;padding:12px 14px;margin-top:16px}.inv-pay a{color:#2e6896;font-weight:700}.inv-thanks{margin-top:26px!important;color:#5b6780}@page{size:A4;margin:12mm}`;
+async function invoicePDF(id) { const i = insp(id); const p = pricing(i); const b64 = await makePDF(INVOICE_CSS, invoiceBody(i), {}); return { name: `${p.due <= 0 && p.total > 0 ? 'Receipt' : 'Invoice'} ${cleanFile(i.orderId || '')} - ${cleanFile(i.address || '')}.pdf`, b64 }; }
+async function invoice(id) { try { toast('Making the invoice PDF…', 'info'); const f = await invoicePDF(id); await saveBinary(f.name, f.b64, 'application/pdf'); } catch (e) { toast('Could not make the invoice: ' + (e.message || e), 'err'); } }
+function receiptModal(id, note) {
+  const i = insp(id); const p = pricing(i); const c = contact(i.clients?.[0]); const t = DB.emailTemplates.find(x => x.trigger === 'Payment Receipt') || { subject: 'Receipt – {{address}}', body: 'Thank you for your payment.' };
+  const people = [[c, 'Client', true], [contact(i.buyerAgent), "Client's agent", false]].filter(x => x[0]);
+  modal(p.due <= 0 ? 'Send the receipt' : 'Send the invoice', `${note ? `<p class="ok-note">${esc(note)}</p>` : ''}<p class="muted sm">${p.due <= 0 ? 'Paid in full' : 'Balance ' + money(p.due)} · the ${p.due <= 0 ? 'receipt' : 'invoice'} is attached as a PDF.</p>
+    <label class="lbl">Send to</label>${people.map(([x, l, on]) => `<label class="chk"><input type="checkbox" class="ircp" value="${x.id}" ${on && x.email ? 'checked' : ''} ${x.email ? '' : 'disabled'}> ${l}: ${esc(cname(x))} <small class="muted">${esc(x.email || 'no email')}</small></label>`).join('') || '<p class="warn-note">Add a client with an e-mail address first.</p>'}
+    <label class="lbl">Subject</label><input class="in" id="isub" value="${esc(mergeFields(i, t.subject))}"><label class="lbl">Message</label><textarea class="in" id="ibody" rows="8">${esc(mergeFields(i, t.body))}</textarea>
+    <label class="chk"><input type="checkbox" ${DB.payments.receiptMode === 'off' ? 'checked' : ''} onchange="DB.payments.receiptMode=this.checked?'off':'ask';save()"> Don't offer this after every payment</label>`,
+    [{ label: 'Not now' }, { label: 'Download PDF', fn: () => { invoice(id); return false; } }, { label: `Send ${p.due <= 0 ? 'receipt' : 'invoice'}`, cls: 'primary', fn: () => { const to = $$('.ircp:checked').map(x => contact(x.value)).filter(x => x?.email); if (!to.length) { toast('Pick someone with an email address', 'err'); return false; } const s = $('#isub').value, b = $('#ibody').value; (async () => { try { toast('Making the PDF…', 'info'); const f = await invoicePDF(id); await emailWithPDFs(to, s, b, [f]); i.receiptSent = new Date().toISOString(); const rule = (DB.automations || []).find(r => r.trigger === 'paid'); if (rule && p.due <= 0) (i.sent ||= {})[rule.id] = i.receiptSent; recordMsg(i, { to: to.map(cname).join(', '), channel: 'email', subject: s + ' (PDF attached)' }); } catch (e) { if (!/cancel/i.test(e.message || '')) toast('Could not send: ' + (e.message || e), 'err'); } })(); } }], { wide: true, noFocus: true });
+}
+function afterPayment(id, note) {
+  const i = insp(id); if (!i) return; i.lastPaymentAt = new Date().toISOString(); if (pricing(i).due <= 0) i.paidAt ||= i.lastPaymentAt; save();
+  if (DB.payments.receiptMode === 'off') return;
+  setTimeout(() => { if ($('#modal')) toast(`${note || 'Payment recorded'} — open Payment to send the receipt`, 'info'); else receiptModal(id, note); }, 350);
+}
+function payModal(id) {
+  const i = insp(id); const p = pricing(i); const L = payLinks(i);
+  modal('Payments', `<div class="paysum"><div><small>Total</small><b>${money(p.total)}</b></div><div><small>Paid</small><b class="paidt">${money(p.paid)}</b></div><div><small>Balance</small><b class="${p.due > 0 ? 'due' : 'paidt'}">${money(p.due)}</b></div></div>
+    ${(i.payments || []).length ? `<table class="tbl sm"><tr><th>Date</th><th>Method</th><th class="r">Amount</th><th></th></tr>${i.payments.map((x, k) => `<tr><td>${esc(x.date)}</td><td>${esc(x.method)}${x.ref ? ' · ' + esc(x.ref) : ''}</td><td class="r">${money(x.amt)}</td><td><button class="link danger" onclick="insp('${id}').payments.splice(${k},1);save();closeModal();payModal('${id}')">✕</button></td></tr>`).join('')}</table>` : ''}
+    ${stripeBlock(i)}
+    ${p.due > 0 ? `<h5>Other payment options</h5>${L.length ? `<div class="row gap wrap">${L.filter(l => l.url).map(l => `<button class="btn sm" onclick="openExternal('${esc(l.url)}')">${esc(l.label)} ↗</button>`).join('')}<button class="btn sm primary" onclick="closeModal();commsModal('${id}','Payment Request')">Send payment request</button><button class="btn sm" onclick="navigator.clipboard?.writeText(payText(insp('${id}')));toast('Payment links copied')">Copy links</button></div>` : `<p class="muted sm">Add your Stripe / PayPal / e-Transfer details in Settings → Payments to send pay links.</p>`}` : ''}
+    <h5>Record a payment</h5><form id="pf"><div class="row3"><div><label class="lbl">Amount</label><input class="in" type="number" step="0.01" name="amt" value="${p.due.toFixed(2)}"></div><div><label class="lbl">Method</label><select class="in" name="method">${['Credit Card (Stripe)', 'e-Transfer', 'PayPal', 'Square', 'Cash', 'Cheque', 'Debit', 'Other'].map(m => `<option>${m}</option>`).join('')}</select></div><div><label class="lbl">Date</label><input class="in" type="date" name="date" value="${todayStr()}"></div></div><label class="lbl">Reference</label><input class="in" name="ref"></form>
+    <div class="row gap wrap"><button class="btn sm" onclick="invoice('${id}')">Download ${p.due > 0 ? 'invoice' : 'receipt'} (PDF)</button><button class="btn sm" onclick="closeModal();receiptModal('${id}')">E-mail ${p.due > 0 ? 'invoice' : 'receipt'} to client</button></div>`,
+    [{ label: 'Close' }, { label: 'Record payment', cls: 'primary', fn: () => { const d = formData($('#pf')); if (!(+d.amt)) return false; (i.payments ||= []).push({ ...d, amt: +d.amt }); logEv(i, `Payment ${money(d.amt)} (${d.method})`); save(); toast('Payment recorded'); render(); afterPayment(id, `Payment of ${money(d.amt)} recorded.`); } }]);
+}
+const _stripeCheck0 = stripeCheck;
+stripeCheck = async function (id, quiet) { const n = await _stripeCheck0(id, quiet); if (n) afterPayment(id, `Card payment received through Stripe for ${insp(id)?.address || 'the inspection'}.`); return n; };
+const _stripeAPI0 = stripeAPI;
+/* Stripe payment links also create a Stripe invoice that Stripe e-mails to the client after payment */
+stripeAPI = function (method, path, body) {
+  if (method === 'POST' && path === 'payment_links' && body && !body['invoice_creation[enabled]'] && DB.payments.stripeInvoices !== false) {
+    body = { ...body, 'invoice_creation[enabled]': 'true', 'invoice_creation[invoice_data][description]': String(body['payment_intent_data[description]'] || 'Home inspection').slice(0, 1400), 'invoice_creation[invoice_data][footer]': `Thank you for choosing ${DB.company.name}.`.slice(0, 500) };
+    if (body['metadata[order_id]']) body['invoice_creation[invoice_data][metadata][order_id]'] = body['metadata[order_id]'];
+  }
+  return _stripeAPI0(method, path, body);
+};
+TRIGGERS.paid = 'When paid in full';
+const _ruleDue0 = ruleDue;
+ruleDue = function (r, i) { if (r.trigger === 'paid') { const p = pricing(i); return p.total > 0 && p.due <= 0 && !i.receiptSent ? new Date(i.paidAt || i.lastPaymentAt || i.updated || Date.now()).getTime() : null; } return _ruleDue0(r, i); };
+
+/* =====================================================================
+   3 + 4. Photos: take with the camera OR upload from the phone / computer; cover photo
+   ===================================================================== */
+function photoInputs(onchange, { multiple = true, label = 'Photos' } = {}) {
+  return `${M ? `<label class="ph add">${ic('cam', 22)}<span>Camera</span><input type="file" accept="image/*" capture="environment" hidden onchange="${onchange}"></label>` : ''}<label class="ph add">${ic('upload', 22)}<span>${M ? 'Upload' : 'Add ' + label.toLowerCase()}</span><input type="file" accept="image/*" ${multiple ? 'multiple' : ''} hidden onchange="${onchange}"></label>`;
+}
+function photoStrip(arr, target) {
+  return `<div class="photos" ondragover="event.preventDefault();this.classList.add('drop')" ondragleave="this.classList.remove('drop')" ondrop="event.preventDefault();this.classList.remove('drop');addPhotos(event.dataTransfer.files,${target})">${(arr || []).map((ph, k) => `<div class="ph"><img data-photo="${ph}" alt="" onclick="viewPhoto('${ph}')"><button onclick="delPhoto(${target},${k})" aria-label="Remove photo">✕</button><button class="ph-ed" onclick="annotatePhoto('${ph}')" aria-label="Mark up photo">✎</button></div>`).join('')}
+    ${photoInputs(`addPhotos(this.files,${target})`)}</div>${M ? '' : '<p class="muted xs drop-hint">Tip: drag photos from a folder onto the boxes above.</p>'}`;
+}
+const _addPhotos0 = addPhotos;
+addPhotos = async function (files, id, s, k, p) {
+  const all = [...(files || [])]; const imgs = all.filter(f => /^image\//.test(f.type) || /\.(jpe?g|png|heic|webp|gif|bmp)$/i.test(f.name)); const vids = all.filter(f => /^video\//.test(f.type));
+  if (vids.length && p !== undefined) for (const v of vids) await addVideo(id, s, k, p, v); else if (vids.length) toast('Videos go on a comment — use "+ Video" under the comment', 'info');
+  if (imgs.length) { if (imgs.length > 1) toast(`Adding ${imgs.length} photos…`, 'info'); return _addPhotos0(imgs, id, s, k, p); }
+  if (vids.length) render();
+};
+function propPhotoBlock(i) {
+  const cv = coverPhotoId(i); const fn = `setPropPhoto('${i.id}',this.files[0])`;
+  return `<div class="prop-ph">${cv ? `<img data-photo="${cv}" alt="Property photo" onclick="viewPhoto('${cv}')">` : `<div class="prop-ph-empty">${ic('cam', 28)}<span>No property photo</span></div>`}
+    <div class="row gap wrap">${M ? `<label class="btn sm">${ic('cam', 15)} Take photo<input type="file" accept="image/*" capture="environment" hidden onchange="${fn}"></label>` : ''}<label class="btn sm">${ic('upload', 15)} ${cv ? 'Change' : 'Upload'} cover photo<input type="file" accept="image/*" hidden onchange="${fn}"></label>${i.report ? `<button class="btn sm" onclick="coverModal('${i.id}')">Choose from report</button>` : ''}</div>
+    ${i.geo || fullAddr(i) ? `<div id="pmap-${i.id}" class="pmap"></div>` : ''}</div>`;
+}
+function coverModal(id) {
+  const i = insp(id); const cv = coverPhotoId(i); const { ph } = reportMediaIds(i); const fn = `setPropPhoto('${id}',this.files[0]).then(()=>{closeModal();coverModal('${id}')})`;
+  modal('Cover photo (front page of the report)', `<div class="cov-cur">${cv ? `<img data-photo="${cv}" alt="">` : `<div class="prop-ph-empty">${ic('img', 30)}<span>No cover photo yet</span></div>`}</div>
+    <div class="row gap wrap" style="margin:10px 0">${M ? `<label class="btn">${ic('cam', 16)} Take photo<input type="file" accept="image/*" capture="environment" hidden onchange="${fn}"></label>` : ''}<label class="btn primary">${ic('upload', 16)} Upload from ${M ? 'phone' : 'computer'}<input type="file" accept="image/*" hidden onchange="${fn}"></label>${i.coverPhoto ? `<button class="btn" onclick="insp('${id}').coverPhoto='';save();closeModal();coverModal('${id}');render()">Use first report photo</button>` : ''}</div>
+    ${ph.filter(x => x !== cv).length ? `<label class="lbl">…or tap a photo from this report</label><div class="cov-pick">${ph.filter(x => x !== cv).slice(0, 60).map(x => `<img data-photo="${x}" alt="" onclick="setCover('${x}','${id}').then(()=>{closeModal();render()})">`).join('')}</div>` : ''}`, [{ label: 'Done', fn: () => render() }], { wide: true, noFocus: true });
+  hydratePhotos($('#modal'));
+}
+async function setCover(pid, id) { insp(id).coverPhoto = pid; logEv(insp(id), 'Cover photo changed'); save(); toast('Cover photo set'); }
+const _hydrate0 = hydratePhotos;
+hydratePhotos = async function (root = document) {
+  await _hydrate0(root);
+  for (const el of $$('video[data-video]', root)) { if (!el.src) { const u = await PhotoDB.get(el.dataset.video); if (u) el.src = u; else el.replaceWith(Object.assign(document.createElement('span'), { className: 'muted sm', textContent: '(video is on the other device)' })); } }
+};
+
+/* =====================================================================
+   5. Website booking page: requests are sent automatically, sq ft and year built required
+   ===================================================================== */
+const BOOK_SUBMIT = function () {
+  /* runs inside booking.html — replaced submit handler */
+  document.querySelectorAll('[name=sqft],[name=yearBuilt]').forEach(function (el) { el.required = true; var l = el.previousElementSibling; if (l && l.tagName === 'LABEL' && l.textContent.indexOf('*') < 0) l.textContent += ' *'; });
+  var yb = document.querySelector('[name=yearBuilt]'); if (yb) { yb.min = 1800; yb.max = new Date().getFullYear() + 1; }
+  var sq = document.querySelector('[name=sqft]'); if (sq) { sq.min = 100; sq.max = 100000; }
+  function packZ(obj) {
+    if (!window.CompressionStream) return Promise.resolve(null);
+    var s = new Blob([JSON.stringify(obj)]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+    return new Response(s).arrayBuffer().then(function (b) { var u = new Uint8Array(b), t = ''; for (var k = 0; k < u.length; k++) t += String.fromCharCode(u[k]); return btoa(t).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); });
+  }
+  document.getElementById('f').onsubmit = async function (e) {
+    e.preventDefault(); var fd = Object.fromEntries(new FormData(e.target)); if (fd.website) return;
+    var svc = Object.entries(sel).filter(function (x) { return x[1]; }).map(function (x) { return { serviceId: x[0], addons: x[1] }; });
+    if (!svc.length) { alert('Please choose a service'); return; }
+    if (!(+fd.sqft > 0) || !(+fd.yearBuilt > 1700)) { alert('Please enter the square footage and the year the home was built.'); return; }
+    var p = calc(); var names = svc.map(function (s) { return CFG.services.find(function (x) { return x.id === s.serviceId; }).name; }).join(', ');
+    var data = Object.assign({ type: 'inspectpro-booking', v: 1, at: new Date().toISOString() }, fd, { services: svc, serviceNames: names, discount: p.code, quote: p.total }); delete data.website;
+    var code = btoa(unescape(encodeURIComponent(JSON.stringify(data)))); var z = await packZ(data).catch(function () { return null; });
+    var lines = ['NEW INSPECTION REQUEST', '', 'Client: ' + fd.first + ' ' + fd.last, 'Email: ' + fd.email, 'Phone: ' + fd.phone, 'Property: ' + fd.address + ', ' + fd.city + ' ' + (fd.postal || ''), 'Sq ft: ' + fd.sqft + '   Year built: ' + fd.yearBuilt + (fd.foundation ? '   Foundation: ' + fd.foundation : ''), 'Services: ' + names, 'Preferred: ' + fd.date + ' ' + fd.time, 'Quote: ' + fmt(p.total), 'Agent: ' + (fd.agentName || '-') + ' ' + (fd.agentContact || ''), 'Referral: ' + (fd.referral || '-'), 'Notes: ' + (fd.notes || '-')];
+    var text = lines.join('\n') + '\n\n--- Paste everything below into InspectPro → Import booking ---\nIPBOOK:' + code + ':END';
+    var shortText = lines.join('\n') + '\n\n--- InspectPro booking code ---\n' + (z ? 'IPBOOKZ:' + z + ':END' : 'IPBOOK:' + code + ':END');
+    var sb = document.getElementById('sb'); sb.disabled = true; sb.textContent = 'Sending…'; var sent = false, why = '';
+    var flat = { _subject: 'Inspection request – ' + fd.address, _template: 'box', _captcha: 'false', _replyto: fd.email, Name: fd.first + ' ' + fd.last, Email: fd.email, Phone: fd.phone, Property: fd.address + ', ' + fd.city + ' ' + (fd.province || '') + ' ' + (fd.postal || ''), 'Square feet': fd.sqft, 'Year built': fd.yearBuilt, Foundation: fd.foundation || '', Services: names, 'Preferred date': fd.date + ' ' + fd.time, Quote: fmt(p.total), Agent: (fd.agentName || '') + ' ' + (fd.agentContact || ''), Referral: fd.referral || '', Notes: fd.notes || '', 'Texts OK': fd.smsOk ? 'yes' : 'no', 'Agreed to contract': fd.agree ? 'yes' : 'no', 'InspectPro code': 'IPBOOK:' + code + ':END' };
+    try {
+      if (CFG.mode === 'endpoint' && CFG.endpoint) { var r = await fetch(CFG.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(Object.assign({}, data, { _subject: flat._subject, message: text, code: 'IPBOOK:' + code + ':END' })) }); sent = r.ok; }
+      else if (CFG.mode !== 'mailto' && CFG.email) { var r2 = await fetch('https://formsubmit.co/ajax/' + encodeURIComponent(CFG.email), { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(flat) }); var j = await r2.json().catch(function () { return {}; }); sent = r2.ok && String(j.success) === 'true'; why = j.message || ''; }
+    } catch (err) { why = String(err && err.message || err); }
+    sb.disabled = false; sb.textContent = 'Request booking';
+    var pay = []; var P = CFG.pay || {}; if (P.stripe) pay.push('<a class="btn" target="_blank" rel="noopener" href="' + P.stripe + '">Pay deposit by card</a>'); if (P.paypal) pay.push('<a class="btn o" target="_blank" rel="noopener" href="https://paypal.me/' + P.paypal + '/' + p.total + CFG.currency + '">PayPal</a>');
+    var subj = encodeURIComponent('Inspection request – ' + fd.address);
+    var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+    var fallback = sent ? '' : '<p>Your request is ready. Please send it with <b>one</b> of these buttons:</p>' +
+      '<a class="btn" target="_top" href="mailto:' + CFG.email + '?subject=' + subj + '&body=' + encodeURIComponent(shortText) + '">Send with my e-mail app</a>' +
+      '<a class="btn o" target="_blank" rel="noopener" href="https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(CFG.email) + '&su=' + subj + '&body=' + encodeURIComponent(shortText) + '">Send with Gmail</a>' +
+      '<button class="btn o" type="button" id="cpy">Copy request</button>' +
+      '<p style="font-size:14px;color:#5b6780">Or e-mail it to <a href="mailto:' + CFG.email + '" target="_top">' + CFG.email + '</a>' + (CFG.phone ? ' or call <a href="tel:' + CFG.phone + '">' + CFG.phone + '</a>' : '') + '.</p>' +
+      '<textarea readonly rows="8" style="font-size:13px">' + esc(shortText) + '</textarea>';
+    document.getElementById('m').innerHTML = '<div class="c ok"><h2>' + (sent ? '✓ Request sent' : 'Almost done') + '</h2><p>' + (sent ? 'Thanks ' + esc(fd.first) + '! We received your request and will confirm your time shortly. A copy of your details was sent to ' + esc(CFG.company) + '.' : '') + '</p>' + fallback + (CFG.showPrices ? '<p>Estimated total: <b>' + fmt(p.total) + '</b></p>' : '') + (pay.length ? '<p>You can pay now or on inspection day:</p>' + pay.join('') : '') + (P.etransfer ? '<p style="font-size:14px">Interac e-Transfer: ' + esc(P.etransfer) + '</p>' : '') + '</div>';
+    var cp = document.getElementById('cpy'); if (cp) cp.onclick = function () { (navigator.clipboard ? navigator.clipboard.writeText(shortText) : Promise.reject()).then(function () { cp.textContent = 'Copied ✓'; }, function () { var t = document.querySelector('#m textarea'); t.select(); document.execCommand('copy'); cp.textContent = 'Copied ✓'; }); };
+    try { window.top.scrollTo(0, 0); } catch (x) { } scrollTo(0, 0);
+  };
+};
+const _bookingPage0 = bookingPage;
+bookingPage = function () {
+  let h = _bookingPage0();
+  h = h.replace('<label>Square feet</label><input name="sqft" type="number" inputmode="numeric">', '<label>Square feet *</label><input name="sqft" type="number" inputmode="numeric" required min="100" max="100000" placeholder="e.g. 1800">')
+    .replace('<label>Year built</label><input name="yearBuilt" type="number" inputmode="numeric">', '<label>Year built *</label><input name="yearBuilt" type="number" inputmode="numeric" required min="1800" max="' + (new Date().getFullYear() + 1) + '" placeholder="e.g. 1995">');
+  return h.replace(/<\/script><\/body><\/html>\s*$/, `\n(${BOOK_SUBMIT.toString()})();\n<\/script></body></html>`);
+};
+function importBooking() {
+  modal('Import booking request', `<p class="muted sm">Paste the booking email (or the whole form-service message). Anything containing <code>IPBOOK:…:END</code> or <code>IPBOOKZ:…:END</code> works.</p><textarea class="in" id="bk" rows="10" placeholder="Paste here…"></textarea>`, [{ label: 'Cancel' }, { label: 'Create inspection', cls: 'primary', fn: async () => {
+    const t = $('#bk').value; const flat = t.replace(/\s+/g, ''); let d;
+    try { const z = flat.match(/IPBOOKZ:([A-Za-z0-9_-]+):END/); const m = flat.match(/IPBOOK:([A-Za-z0-9+/=]+):END/); d = z ? await unpackData(z[1]) : m ? JSON.parse(decodeURIComponent(escape(atob(m[1])))) : JSON.parse(t); } catch (e) { toast('Could not find a booking code in that text', 'err'); return false; }
+    if (d.type !== 'inspectpro-booking') { toast('Not a booking request', 'err'); return false; }
+    let c = DB.contacts.find(x => x.email && d.email && x.email.toLowerCase() === d.email.toLowerCase());
+    if (!c) { c = { id: uid(), kind: 'client', first: d.first, last: d.last, email: d.email, phone: d.phone, smsOk: !!d.smsOk, tags: ['online booking'], notes: '', created: new Date().toISOString() }; DB.contacts.push(c); }
+    let agent = ''; if (d.agentName) { const ex = DB.contacts.find(x => x.kind === 'agent' && cname(x).toLowerCase() === d.agentName.toLowerCase().trim()); if (ex) agent = ex.id; else { const [f, ...l] = d.agentName.trim().split(/\s+/); const a = { id: uid(), kind: 'agent', first: f, last: l.join(' '), email: /@/.test(d.agentContact) ? d.agentContact : '', phone: /@/.test(d.agentContact) ? '' : (d.agentContact || ''), tags: [], notes: '', created: new Date().toISOString() }; DB.contacts.push(a); agent = a.id; } }
+    const hh = /Midday/.test(d.time) ? '12:00' : /Afternoon/.test(d.time) ? '14:00' : (DB.company.availability?.start || '09:00');
+    const i = { id: uid(), inspector: DB.company.inspector, datetime: `${d.date}T${hh}`, address: d.address, city: d.city, province: d.province, postal: d.postal, sqft: d.sqft, yearBuilt: d.yearBuilt, foundation: d.foundation, unit: '', clients: [c.id], buyerAgent: agent, listingAgent: '', others: [], services: (d.services || []).filter(s => service(s.serviceId)), discountCode: d.discount || '', payments: [], requirePayment: true, confirmed: false, referral: d.referral || 'Website', orderId: nextOrderId(), notes: d.notes || '', internalNotes: `Online request ${fmtDT(d.at)} · preferred ${d.time}${d.agree ? ' · agreed to contract online' : ''}`, created: new Date().toISOString(), log: [{ t: 'Booked online', at: new Date().toISOString() }] };
+    DB.inspections.push(i); save(); closeModal(); toast('Booking imported — confirm the time'); go('inspection/' + i.id);
+  } }], { wide: true });
+}
+
+/* =====================================================================
+   6. AI comment suggestions in the style of your own template
+   ===================================================================== */
+function aiOn() { return !!DB.ai?.key?.trim(); }
+function styleExamples(i, it, sec, want) {
+  const t = DB.templates.find(x => x.sections.some(s => s.items.some(y => y.id === it.id))) || template(service(i.services?.[0]?.serviceId)?.templateId) || DB.templates[0];
+  const tItem = findTplItem(i, sec, it); const tSec = t?.sections.find(s => s.items.includes(tItem)) || t?.sections.find(s => s.name === sec?.name);
+  const pool = [...(tItem?.comments || []), ...((tSec?.items || []).flatMap(x => x.comments)), ...((t?.sections || []).flatMap(s => s.items.flatMap(x => x.comments)))];
+  const seen = new Set(); const out = [];
+  const add = c => { if (!c || seen.has(c.id) || !c.text || c.text.length < 25) return; seen.add(c.id); out.push(c); };
+  pool.filter(c => !want || want === 'auto' || c.type === want).forEach(add); pool.forEach(add);
+  const near = out.slice(0, 10); const rest = out.slice(10); for (let k = 0; k < 6 && rest.length; k++) near.push(rest.splice(Math.floor(Math.random() * rest.length), 1)[0]);
+  return near.slice(0, 16);
+}
+const STOPW = new Set('the and was were are for with from that this have has not but our its into onto over under near at in on of to a an is be been by as or it'.split(' '));
+const toks = s => new Set((String(s).toLowerCase().match(/[a-z]{3,}/g) || []).filter(w => !STOPW.has(w)));
+const KW_CONTRACTOR = [[/electr|wir|outlet|receptacle|breaker|panel|gfci|afci|switch|light/i, 'Electrician'], [/plumb|pipe|drain|leak|faucet|toilet|water heater|sump|trap|valve/i, 'Plumber'], [/furnace|hvac|duct|heat|boiler|a\/c|air condition|condenser|vent(?!ilat)/i, 'HVAC Contractor'], [/roof|shingle|flashing|soffit|fascia/i, 'Roofing Contractor'], [/gutter|downspout|eaves/i, 'Gutter Contractor'], [/foundation|crack|struct|beam|joist|settle/i, 'Structural Engineer'], [/garage door|opener/i, 'Garage Door Contractor'], [/chimney|fireplace|flue/i, 'Chimney Sweep'], [/window|door|glass/i, 'Window Contractor'], [/grade|grading|slope|landscap/i, 'Landscaper'], [/mould|mold|fungal/i, 'Mould Remediation'], [/insulat|attic/i, 'Insulation Contractor']];
+function offlineDraft(obs, ex, want, sec, it) {
+  const o = obs.trim().replace(/\s+/g, ' ').replace(/[.!?]+$/, ''); const T = toks(o);
+  const scored = ex.map(c => { const C = toks(c.title + ' ' + c.text); let n = 0; T.forEach(w => { if (C.has(w)) n++; }); return [n / Math.max(1, T.size), c]; }).sort((a, b) => b[0] - a[0]);
+  const near = scored[0] && scored[0][0] >= 0.34 ? scored[0][1] : null;
+  const sev = /safety|hazard|shock|fire|fall|danger|carbon|gas|exposed|scald|trip|missing (guard|hand)|no (gfci|smoke|co)|junction box|open splice|double.?tap/i.test(o) ? 3 : /minor|monitor|maintenance|cosmetic|clean|caulk|seal|worn|dirty/i.test(o) ? 1 : 2;
+  const type = want && want !== 'auto' ? want : /limited|not accessible|could not|unable|not visible|blocked|covered|snow/i.test(o) ? 'limit' : /^(the )?(type|material|brand|location|age|capacity)\b/i.test(o) ? 'info' : 'defect';
+  const kw = (KW_CONTRACTOR.find(([re]) => re.test(o + ' ' + (it?.name || '') + ' ' + (sec?.name || ''))) || [])[1];
+  const contractor = type !== 'defect' ? '' : near?.contractor || (kw && DB.contractorTypes.find(c => c.toLowerCase() === kw.toLowerCase())) || 'Qualified Professional';
+  const rec = near ? ((near.text.match(/[^.!?]*\b(recommend|consult|contact|have a|should be|evaluat)[^.!?]*[.!?]/i) || [])[0] || '').replace(/^["'\s]+|["']+$/g, '') : '';
+  const observedStyle = ex.filter(c => /\bobserved\b/i.test(c.text)).length >= ex.length / 3;
+  const first = observedStyle && !/observ/i.test(o) ? `${o.charAt(0).toUpperCase() + o.slice(1)} was observed at the time of the inspection.` : o.charAt(0).toUpperCase() + o.slice(1) + '.';
+  const why = sev === 3 ? ' This is a safety concern.' : '';
+  const recLine2 = type !== 'defect' ? '' : rec || `Recommend a qualified ${contractor.toLowerCase().replace(/^qualified /, '')} evaluate and ${sev === 1 ? 'repair or maintain' : 'correct'} as needed.`;
+  const title = o.split(/[,;.]| at | in | on | near | behind | under /i)[0].split(' ').slice(0, 6).map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+  return [{ title, text: [first + why, recLine2].filter(Boolean).join(' '), type, severity: type === 'defect' ? sev : 0, contractor: type === 'defect' ? contractor : '', offline: true }];
+}
+async function claudeText(system, user, maxTokens = 1400) {
+  const A = DB.ai || {}; const r = await httpReq('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'x-api-key': A.key.trim(), 'anthropic-version': '2023-06-01', 'content-type': 'application/json', 'anthropic-dangerous-direct-browser-access': 'true' }, body: JSON.stringify({ model: (A.model || 'claude-sonnet-5-5').trim(), max_tokens: maxTokens, system, messages: [{ role: 'user', content: user }] }) });
+  if (r.status >= 300 || !r.json?.content) throw new Error(r.json?.error?.message || ('AI service error ' + r.status));
+  return r.json.content.map(c => c.text || '').join('');
+}
+async function aiSuggest(i, sec, it, obs, want) {
+  const ex = styleExamples(i, it, sec, want);
+  if (!aiOn()) return offlineDraft(obs, ex, want, sec, it);
+  const sys = `You write home inspection report comments for ${DB.company.name}, a home inspection company in ${DB.company.address || 'Alberta, Canada'}. You copy the company's existing writing style exactly: the same tone, sentence length, vocabulary, spelling (Canadian), point of view, how observations are described and how recommendations are phrased. Never invent measurements or facts that the inspector did not give. Reply with JSON only.`;
+  const user = `Section: ${sec.name}\nItem: ${it.name}\n\nThe inspector's observation (may be rough or dictated): """${obs}"""\nWanted comment type: ${want === 'auto' || !want ? 'choose the best of defect / info / limit' : want}\n\nExamples of this company's comments (match this style):\n${ex.map(c => `- [${c.type}${c.type === 'defect' ? ', severity ' + c.severity : ''}${c.contractor ? ', ' + c.contractor : ''}] ${c.title}: ${c.text.replace(/\s+/g, ' ').slice(0, 600)}`).join('\n')}\n\nSeverity: 1 = maintenance/minor, 2 = recommendation, 3 = safety hazard.\nContractor must be one of: ${DB.contractorTypes.join(', ')} (or "" for info/limit).\n\nWrite 3 different suggested comments. Return a JSON array: [{"title":"short title like the examples","text":"comment text","type":"defect|info|limit","severity":1|2|3|0,"contractor":"..."}]`;
+  const txt = await claudeText(sys, user); const m = txt.match(/\[[\s\S]*\]/); if (!m) throw new Error('The AI reply could not be read');
+  return JSON.parse(m[0]).filter(x => x && x.title && x.text).slice(0, 4).map(x => ({ title: String(x.title), text: String(x.text), type: ['info', 'limit', 'defect'].includes(x.type) ? x.type : 'defect', severity: x.type === 'defect' ? Math.min(3, Math.max(1, +x.severity || 2)) : 0, contractor: DB.contractorTypes.includes(x.contractor) ? x.contractor : '' }));
+}
+function aiPanel(id, s, k, preset) {
+  const i = insp(id); const sec = i.report.sections[s]; const it = sec.items[k];
+  modal(`${aiOn() ? '✨ AI' : '✨ Smart'} comment — ${sec.name} › ${it.name}`, `<p class="muted sm">Describe what you saw in a few words (or dictate). ${aiOn() ? 'AI writes new comments in the same style as your template.' : 'An offline draft is written from your template’s style. For real AI suggestions add a key in <a href="#/settings" onclick="UI.stab=\'ai\';closeModal()">Settings → AI assistant</a>.'}</p>
+    <div class="dict"><textarea class="in" id="aiobs" rows="3" placeholder="e.g. water heater vent pipe has no clearance from combustibles in the basement">${esc(preset || '')}</textarea><button class="mic-mini" onclick="dictate(this)" title="Dictate">${ic('mic', 16)}</button></div>
+    <div class="row gap wrap" style="margin-top:8px"><select class="in sm" id="aitype" style="max-width:200px"><option value="auto">Any type</option><option value="defect">Defect / recommendation</option><option value="info">Informational</option><option value="limit">Limitation</option></select><button class="btn primary" id="aigo" onclick="aiRun('${id}',${s},${k})">${ic('spark', 16)} Suggest</button></div><div id="aiout"></div>`, [{ label: 'Close' }], { wide: true });
+  if (preset) setTimeout(() => aiRun(id, s, k), 50);
+}
+async function aiRun(id, s, k) {
+  const obs = $('#aiobs').value.trim(); if (!obs) { toast('Describe what you saw first', 'err'); return; }
+  const i = insp(id); const sec = i.report.sections[s]; const it = sec.items[k]; const out = $('#aiout'); const btn = $('#aigo'); btn.disabled = true; out.innerHTML = `<p class="muted">${aiOn() ? 'Asking the AI…' : 'Writing a draft…'}</p>`;
+  try {
+    const sug = await aiSuggest(i, sec, it, obs, $('#aitype').value); UI.aiSug = sug;
+    out.innerHTML = sug.map((c, n) => `<div class="ai-sug ${c.type}"><div class="row between gap"><b>${c.type === 'defect' ? `<i class="sevdot ${SEV[c.severity]?.cls}"></i>` : ''}${esc(c.title)}</b><small class="muted">${c.type === 'defect' ? SEV[c.severity]?.short + (c.contractor ? ' · ' + esc(c.contractor) : '') : c.type === 'limit' ? 'Limitation' : 'Informational'}</small></div><p>${esc(c.text)}</p>
+      <div class="row gap wrap"><button class="btn sm primary" onclick="aiUse('${id}',${s},${k},${n},false)">Add to report</button><button class="btn sm" onclick="aiUse('${id}',${s},${k},${n},true)">Add + save to template</button></div></div>`).join('') + (sug[0]?.offline ? '<p class="muted xs">Offline draft. Add an AI key in Settings → AI assistant for three written suggestions.</p>' : '');
+  } catch (e) { out.innerHTML = `<p class="warn-note">${esc(e.message || e)}</p>`; }
+  btn.disabled = false;
+}
+function aiUse(id, s, k, n, toTpl) {
+  const c = UI.aiSug[n]; const it = R_(id, s, k); const pk = { id: uid(), cid: null, title: c.title, text: c.text, type: c.type, severity: c.severity || 0, contractor: c.contractor || '', location: '', cost: '', photos: [], ai: true };
+  it.picked.push(pk); if (!it.status) it.status = 'IN';
+  if (toTpl) { const ti = findTplItem(insp(id), null, it); if (ti) { const tc = { id: uid(), title: c.title, text: c.text, type: c.type, severity: c.severity, contractor: c.contractor }; ti.comments.push(tc); pk.cid = tc.id; toast('Added and saved to the template'); } else toast('Added (template item not found, so not saved there)', 'info'); }
+  else toast('Comment added');
+  save(); closeModal(); render();
+}
+function libFilter(inp, id, s, k) {
+  const q = inp.value.toLowerCase().trim(); let shown = 0;
+  $$('.lib-c').forEach(l => { const on = l.textContent.toLowerCase().includes(q); l.style.display = on ? '' : 'none'; if (on) shown++; });
+  const box = $('#libnone'); if (!box) return;
+  box.innerHTML = q.length > 2 && !shown ? `<div class="ai-hint">No comment matches “${esc(inp.value)}”. <button class="btn sm primary" onclick="aiPanel('${id}',${s},${k},$('.lib input.in').value)">${ic('spark', 14)} Write one ${aiOn() ? 'with AI' : 'in my style'}</button></div>` : '';
+}
+function aiSettings() {
+  const A = DB.ai ||= { key: '', model: 'claude-sonnet-5-5' };
+  return card('AI assistant for comments', `<p>When the template has no comment for what you found, InspectPro writes new comments <b>in the same writing style as your template</b>. Use <b>✨ Suggest comment</b> in the report writer, or type in the comment-library filter and press <b>Write one with AI</b>.</p>
+    <form class="form" oninput="Object.assign(DB.ai,formData(this));saveSoon()"><label class="lbl">Claude API key</label><input class="in" type="password" name="key" value="${esc(A.key || '')}" placeholder="sk-ant-…" autocomplete="off">
+    <label class="lbl">Model</label><input class="in" name="model" value="${esc(A.model || 'claude-sonnet-5-5')}"></form>
+    <div class="row gap" style="margin-top:10px"><button class="btn" onclick="claudeText('Reply with the single word OK.','Test',10).then(()=>toast('AI connected ✓')).catch(e=>toast(e.message,'err'))">Test</button></div>
+    <p class="muted sm">Get a key at console.anthropic.com → API keys (pay-as-you-go; a comment costs well under one cent). The key stays on this device and is never synced or put in backups. Without a key you still get an offline draft built from your template.</p>`);
+}
+
+/* =====================================================================
+   7. Client portal — a private web page per report, published to your own GitHub Pages site.
+      The page is encrypted; it opens with the access code that is included in the client's link.
+   ===================================================================== */
+function portalOn() { const P = DB.portal; return !!(P && P.repo && P.token); }
+function portalBase() { const P = DB.portal || {}; if (P.baseUrl) return P.baseUrl.replace(/\/?$/, '/'); const [o, r] = (P.repo || '').trim().split('/'); if (!o || !r) return ''; return r.toLowerCase() === (o + '.github.io').toLowerCase() ? `https://${o}.github.io/` : `https://${o}.github.io/${r}/`; }
+function portalBlurb(i) { return `View your report online, see every photo and build your own repair request:\n${i.portalUrl}${i.portalCode ? `\n(Access code if asked: ${i.portalCode})` : ''}`; }
+async function portalGH(method, p, body) {
+  const P = DB.portal; const r = await httpReq(`https://api.github.com/repos/${P.repo.trim()}/${p}`, { method, headers: { Authorization: 'Bearer ' + P.token.trim(), Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined });
+  if (r.status === 404) return null; if (r.status >= 300) throw new Error((r.json && r.json.message) || 'GitHub error ' + r.status); return r.json;
+}
+const randCode = (n, abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789') => { const u = crypto.getRandomValues(new Uint8Array(n)); return [...u].map(x => abc[x % abc.length]).join(''); };
+async function deflateU8(text) { const s = new Blob([text]).stream().pipeThrough(new CompressionStream('deflate-raw')); return new Uint8Array(await new Response(s).arrayBuffer()); }
+async function encryptU8(u8, code, iter) {
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const km = await crypto.subtle.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: iter, hash: 'SHA-256' }, km, { name: 'AES-GCM', length: 256 }, false, ['encrypt']);
+  return { data: new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, u8)), salt: u8b64(salt), iv: u8b64(iv) };
+}
+async function portalPayload(i) {
+  const inline = await reportInline(i, { shrink: 1400 }); const { vd } = reportMediaIds(i); let vb = 0;
+  for (const v of vd) { const d = await PhotoDB.get(v); if (d && vb + d.length < 45e6) { inline[v] = d; vb += d.length; } }
+  const cv = coverPhotoId(i); i.__inline = cv ? inline[cv] : '';
+  let full, summary; try { full = reportHTML(i, { inline, kind: 'full', portal: 1 }); summary = reportHTML(i, { inline, kind: 'summary', portal: 1 }); } finally { delete i.__inline; }
+  const C = DB.company; const p = pricing(i); const ag = contact(i.buyerAgent); const c = contact(i.clients?.[0]);
+  const defects = numbered(i).map(d => ({ num: d.num, sec: d.sec.name, item: d.item.name, title: d.p.title, text: d.p.text, sev: d.p.severity || 2, loc: d.p.location || '', contractor: d.p.contractor || '', cost: +d.p.cost || 0, photo: (d.p.photos || [])[0] ? inline[d.p.photos[0]] || '' : '' }));
+  return { v: 1, id: i.id, address: [i.address, i.unit].filter(Boolean).join(' '), city: [i.city, i.province, i.postal].filter(Boolean).join(', '), date: fmtDate(i.datetime), client: cname(c), company: { name: C.name, phone: C.phone, email: C.email, website: C.website, logo: C.logo || '', inspector: C.inspector, accent: '#2e6896' },
+    agent: ag ? { name: cname(ag), email: ag.email || '' } : null, css: $('#report-css').textContent + INVOICE_CSS, full, summary, invoice: invoiceBody(i), due: p.due, total: p.total, pay: p.due > 0 ? payLinks(i) : [], sev: { 1: RSEV[1], 2: RSEV[2], 3: RSEV[3] }, defects, published: new Date().toISOString() };
+}
+async function portalHTML(i) {
+  const payload = JSON.stringify(await portalPayload(i)); const z = await deflateU8(payload); const iter = 210000;
+  const enc = await encryptU8(z, i.portalCode, iter);
+  const meta = { enc: 1, salt: enc.salt, iv: enc.iv, iter, co: DB.company.name };
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Inspection report – ${esc(DB.company.name)}</title><style>${PORTAL_CSS}</style></head><body><div id="app"><div class="pp-lock"><div class="pp-card"><h1>${esc(DB.company.name)}</h1><p>Your inspection report</p><form id="pp-f"><label>Access code</label><input id="pp-code" autocomplete="off" autocapitalize="characters" placeholder="8-character code from your e-mail"><button>Open report</button><p class="pp-err" id="pp-err"></p></form></div></div></div>
+<script type="application/json" id="meta">${JSON.stringify(meta)}<\/script><script type="text/plain" id="data">${u8b64(enc.data)}<\/script><script>(${portalRuntime.toString()})();<\/script></body></html>`;
+}
+async function publishPortal(id, { quiet } = {}) {
+  if (!portalOn()) throw new Error('Set up the client portal in Settings → Client portal first');
+  const i = insp(id); if (!i.report) throw new Error('Start the report first');
+  i.portalId ||= randCode(18, 'abcdefghijkmnpqrstuvwxyz23456789'); i.portalCode ||= randCode(8);
+  if (!quiet) toast('Publishing to the client portal…', 'info');
+  const html = await portalHTML(i); const P = DB.portal; const folder = (P.folder || 'r').replace(/^\/|\/$/g, ''); const path = `${folder}/${i.portalId}.html`; const br = P.branch || 'main';
+  const ex = await portalGH('GET', `contents/${path}?ref=${br}`).catch(() => null);
+  await portalGH('PUT', `contents/${path}`, { message: 'Report update', content: u8b64(new TextEncoder().encode(html)), branch: br, ...(ex?.sha ? { sha: ex.sha } : {}) });
+  i.portalUrl = `${portalBase()}${folder}/${i.portalId}.html#k=${i.portalCode}`; i.portalAt = new Date().toISOString(); logEv(i, 'Client portal published'); save();
+  if (!quiet) toast('Client portal published — the link works in about a minute'); return i.portalUrl;
+}
+async function unpublishPortal(id) {
+  const i = insp(id); const P = DB.portal; const folder = (P.folder || 'r').replace(/^\/|\/$/g, ''); const path = `${folder}/${i.portalId}.html`;
+  try { const ex = await portalGH('GET', `contents/${path}?ref=${P.branch || 'main'}`); if (ex?.sha) await portalGH('DELETE', `contents/${path}`, { message: 'Remove report', sha: ex.sha, branch: P.branch || 'main' }); i.portalUrl = ''; i.portalAt = ''; logEv(i, 'Client portal removed'); save(); toast('Removed from the portal'); render(); } catch (e) { toast(e.message, 'err'); }
+}
+function portalModal(id) {
+  const i = insp(id);
+  if (!portalOn()) { modal('Client portal', `<p>The client portal gives your client a private web page for this report: the full report with photos and videos, the summary, a <b>repair-request builder</b> and the invoice with pay buttons.</p><p>It takes about 5 minutes to set up once.</p>`, [{ label: 'Close' }, { label: 'Set it up', cls: 'primary', fn: () => { UI.stab = 'portal'; go('settings'); } }]); return; }
+  modal('Client portal', `${i.portalUrl ? `<p>Published ${fmtDT(i.portalAt)}.</p><label class="lbl">Client's link (opens directly)</label><input class="in" readonly value="${esc(i.portalUrl)}" onclick="this.select()"><p class="muted sm">Access code: <b>${esc(i.portalCode || '')}</b> — included in the link; the client only types it if the link gets shortened.</p>
+    <div class="row gap wrap"><button class="btn sm" onclick="navigator.clipboard?.writeText(insp('${id}').portalUrl);toast('Link copied')">Copy link</button><button class="btn sm" onclick="openExternal(insp('${id}').portalUrl)">Open ↗</button><button class="btn sm danger" onclick="closeModal();confirmBox('Remove this report from the client portal?',()=>unpublishPortal('${id}'),'Remove')">Remove</button></div>`
+    : '<p>Not published yet. Publishing uploads an encrypted page that only opens with the client’s access code.</p>'}
+    <p class="muted sm">Re-publish after you change the report or record a payment so the client sees the latest version.</p>`,
+    [{ label: 'Close' }, { label: 'Preview file', fn: () => { portalHTML(i.portalCode ? i : Object.assign(i, { portalCode: randCode(8) })).then(h => { save(); download(`Client portal - ${cleanFile(i.address)}.html`, h, 'text/html'); }); return false; } }, { label: i.portalUrl ? 'Re-publish' : 'Publish', cls: 'primary', fn: () => { publishPortal(id).then(() => { closeModal(); portalModal(id); render(); }).catch(e => toast(e.message, 'err')); return false; } }], { wide: true });
+}
+function portalSettings() {
+  const P = DB.portal ||= { repo: '', token: '', branch: 'main', folder: 'r', baseUrl: '' };
+  return card('Client portal', `<p>Each published report gets its own private web page where your client can <b>view the full report</b> (photos, videos, links), the <b>summary</b>, <b>build their own repair request</b> (pick items, ask for repair / replacement / credit, add notes, then print, save as PDF or e-mail it to their agent) and see the <b>invoice</b> with pay buttons.</p>
+    <p class="muted sm">Pages are hosted free on your own GitHub Pages site. Every page is encrypted (AES-256) — it can only be opened with the 8-character access code in the client's link, so nobody can read it from GitHub.</p>
+    <form class="form" oninput="Object.assign(DB.portal,formData(this));saveSoon()"><div class="row2"><div><label class="lbl">Public repository for the portal (owner/name)</label><input class="in" name="repo" value="${esc(P.repo)}" placeholder="dvpropertyinspections-blip/reports"></div><div><label class="lbl">Branch</label><input class="in" name="branch" value="${esc(P.branch || 'main')}"></div></div>
+    <label class="lbl">Access token (fine-grained, this repository only, Contents: read and write)</label><input class="in" type="password" name="token" value="${esc(P.token)}" placeholder="github_pat_…" autocomplete="off">
+    <div class="row2"><div><label class="lbl">Folder</label><input class="in" name="folder" value="${esc(P.folder || 'r')}"></div><div><label class="lbl">Web address (leave empty for automatic)</label><input class="in" name="baseUrl" value="${esc(P.baseUrl || '')}" placeholder="${esc(portalBase() || 'https://owner.github.io/reports/')}"></div></div></form>
+    <div class="row gap" style="margin-top:10px"><button class="btn" onclick="portalTest()">Test connection</button></div>`) +
+  card('One-time setup (about 5 minutes)', `<ol class="sm"><li>On github.com create a <b>new public repository</b> called <code>reports</code> — tick “Add a README”. <button class="link" onclick="openExternal('https://github.com/new')">Open github.com/new</button></li>
+    <li>In that repository: <b>Settings → Pages</b> → Source: <i>Deploy from a branch</i> → Branch: <b>main</b>, folder <b>/ (root)</b> → Save.</li>
+    <li>Create a <b>fine-grained token</b>: Repository access → <i>Only select repositories</i> → <code>reports</code>; Permissions → <b>Contents: Read and write</b>. <button class="link" onclick="openExternal('https://github.com/settings/personal-access-tokens/new')">Open token page</button></li>
+    <li>Paste the repository name and token above and press <b>Test connection</b>.</li></ol>
+    <p class="muted sm">Then use <b>Publish → Send the report</b> (tick “client portal”), or <b>Client portal</b> on the report page. Merge fields for your e-mails: <code>{{portal_link}}</code> and <code>{{portal_code}}</code>.</p>`);
+}
+async function portalTest() {
+  if (!portalOn()) { toast('Enter the repository and token first', 'err'); return; }
+  try { const r = await portalGH('GET', ''); if (!r) throw new Error('Repository not found — check the name and the token access'); if (r.private) toast('Connected, but the repository is private — GitHub Pages needs a public repository on the free plan', 'info'); else toast(`Connected to ${r.full_name} ✓ — portal address ${portalBase()}`); }
+  catch (e) { toast(e.message, 'err'); }
+}
+const PORTAL_CSS = `*{box-sizing:border-box}body{margin:0;font:15px/1.5 "Open Sans","Segoe UI",system-ui,sans-serif;background:#eef1f5;color:#1d2330}
+.pp-lock{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}.pp-card{background:#fff;border-radius:8px;box-shadow:0 6px 30px rgba(0,0,0,.1);padding:30px;max-width:380px;width:100%;text-align:center}.pp-card h1{font-size:21px;margin:0}.pp-card p{color:#5b6780}.pp-card label{display:block;text-align:left;font-size:12px;font-weight:700;color:#5b6780;text-transform:uppercase;margin:16px 0 4px}.pp-card input{width:100%;padding:12px;font-size:18px;letter-spacing:.15em;text-transform:uppercase;border:1px solid #cfd6e2;border-radius:6px;text-align:center}.pp-card button{width:100%;margin-top:12px;padding:13px;border:0;border-radius:6px;background:#2e6896;color:#fff;font:700 16px inherit;cursor:pointer}.pp-err{color:#c62828;min-height:1.2em}
+.pp-top{background:#2e6896;color:#fff}.pp-top .w,.pp-tabs .w,.pp-main{max-width:980px;margin:0 auto;padding:0 16px}.pp-top .w{display:flex;align-items:center;gap:14px;padding-top:14px;padding-bottom:14px}.pp-top img{height:46px;background:#fff;border-radius:4px;padding:3px}.pp-top h1{font-size:19px;margin:0}.pp-top p{margin:0;opacity:.85;font-size:13px}
+.pp-tabs{background:#fff;border-bottom:1px solid #dde2ea;position:sticky;top:0;z-index:5}.pp-tabs .w{display:flex;overflow-x:auto}.pp-tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:14px 14px;font:600 14px inherit;color:#5b6780;cursor:pointer;white-space:nowrap}.pp-tabs button.on{color:#2e6896;border-bottom-color:#f7941d}
+.pp-main{padding-top:18px;padding-bottom:50px}.pp-box{background:#fff;border:1px solid #dde2ea;border-radius:6px;padding:18px 20px;margin-bottom:14px}.pp-box h2{margin:0 0 8px;font-size:18px}
+.pp-btn{display:inline-block;background:#2e6896;color:#fff;border:0;border-radius:4px;padding:10px 16px;font:700 14px inherit;cursor:pointer;text-decoration:none;margin:4px 6px 4px 0}.pp-btn.o{background:#fff;color:#2e6896;border:2px solid #2e6896}.pp-btn.or{background:#f7941d}
+.pp-stats{display:flex;gap:10px;flex-wrap:wrap}.pp-stats div{flex:1;min-width:120px;background:#f6f8fb;border-radius:6px;padding:10px;text-align:center}.pp-stats b{display:block;font-size:24px}
+.rr-i{display:grid;grid-template-columns:28px 1fr;gap:10px;border-top:1px solid #eef1f5;padding:12px 0}.rr-i input[type=checkbox]{width:22px;height:22px;margin-top:3px}.rr-i h4{margin:0;font-size:15px}.rr-i small{color:#5b6780}.rr-i p{margin:4px 0;font-size:13px;color:#384152}.rr-sev{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}.rr-opts{display:none;gap:8px;flex-wrap:wrap;margin-top:8px}.rr-i.on .rr-opts{display:flex}.rr-opts select,.rr-opts input{padding:8px;border:1px solid #cfd6e2;border-radius:4px;font:14px inherit}.rr-opts input.n{flex:1;min-width:180px}.rr-i img{max-width:130px;border-radius:4px;float:right;margin-left:10px}
+.rr-bar{position:sticky;bottom:0;background:#fff;border-top:2px solid #2e6896;padding:10px 16px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;box-shadow:0 -4px 16px rgba(0,0,0,.08)}.rr-bar b{margin-right:auto}
+.rr-doc{background:#fff;padding:30px;max-width:794px;margin:0 auto}.rr-doc h1{font-size:22px;margin:0 0 4px}.rr-doc table{width:100%;border-collapse:collapse;font-size:13px}.rr-doc td,.rr-doc th{border:1px solid #ccd;padding:7px;text-align:left;vertical-align:top}.rr-doc th{background:#eef2f7}.rr-sig{display:flex;gap:30px;margin-top:40px}.rr-sig div{flex:1;border-top:1px solid #333;padding-top:4px;font-size:12px}
+.sr-wrap{padding:0}.sr-vid video{width:100%;max-height:420px;background:#000;border-radius:4px}
+@media print{.pp-top,.pp-tabs,.rr-bar,.no-print,.pp-noprint{display:none!important}body{background:#fff}.pp-main{padding:0;max-width:none}.pp-box{border:0;padding:0}}`;
+/* This function is copied into every client-portal page and runs there (not in the app). */
+function portalRuntime() {
+  var META = JSON.parse(document.getElementById('meta').textContent), D = null, TAB = 'report';
+  var u8 = function (b) { return Uint8Array.from(atob(b), function (c) { return c.charCodeAt(0); }); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var money = function (n) { return new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD' }).format(+n || 0); };
+  async function openData(code) {
+    var raw = u8(document.getElementById('data').textContent.trim());
+    var km = await crypto.subtle.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveKey']);
+    var key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: u8(META.salt), iterations: META.iter, hash: 'SHA-256' }, km, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    var z = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: u8(META.iv) }, key, raw);
+    var s = new Blob([z]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+    return JSON.parse(await new Response(s).text());
+  }
+  var RRKEY = 'ipp-rr-' + location.pathname;
+  function rrState() { try { return JSON.parse(localStorage.getItem(RRKEY) || '{}'); } catch (e) { return {}; } }
+  function rrSave(s) { try { localStorage.setItem(RRKEY, JSON.stringify(s)); } catch (e) { } }
+  var ACTIONS = ['Repair by a licensed contractor', 'Replace', 'Credit at closing', 'Further evaluation by a specialist', 'Seller to provide receipts / proof of repair'];
+  function head() {
+    var C = D.company;
+    return '<div class="pp-top"><div class="w">' + (C.logo ? '<img src="' + C.logo + '" alt="">' : '') + '<div><h1>' + esc(D.address) + '</h1><p>' + esc(D.city) + ' · Inspected ' + esc(D.date) + ' · ' + esc(C.name) + '</p></div></div></div>' +
+      '<div class="pp-tabs"><div class="w">' + [['report', 'Full report'], ['summary', 'Summary'], ['repair', 'Repair request'], ['invoice', 'Invoice' + (D.due > 0 ? ' · ' + money(D.due) + ' due' : '')], ['help', 'Contact']].map(function (t) { return '<button class="' + (TAB === t[0] ? 'on' : '') + '" data-tab="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div></div>';
+  }
+  function view() {
+    if (TAB === 'report' || TAB === 'summary') return '<div class="pp-box pp-noprint" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span style="flex:1">' + (TAB === 'report' ? 'The complete report with every photo.' : 'All deficiencies on one page.') + '</span><button class="pp-btn o" onclick="print()">Print / save as PDF</button><button class="pp-btn or" data-tab="repair">Build repair request</button></div><div class="sr-wrap">' + (TAB === 'report' ? D.full : D.summary) + '</div>';
+    if (TAB === 'invoice') return '<div class="pp-box">' + (D.pay && D.pay.length ? '<h2>Pay ' + money(D.due) + '</h2>' + D.pay.map(function (l) { return l.url ? '<a class="pp-btn" target="_blank" rel="noopener" href="' + esc(l.url) + '">' + esc(l.label) + '</a>' : '<p>' + esc(l.text) + '</p>'; }).join('') : '<h2>' + (D.due > 0 ? 'Balance ' + money(D.due) : 'Paid in full — thank you!') + '</h2>') + '<p><button class="pp-btn o" onclick="print()">Print / save invoice as PDF</button></p></div>' + D.invoice;
+    if (TAB === 'help') { var C = D.company; return '<div class="pp-box"><h2>Questions about your report?</h2><p>' + esc(C.inspector) + ' · ' + esc(C.name) + '</p><p>' + (C.phone ? '<a class="pp-btn" href="tel:' + esc(C.phone) + '">Call ' + esc(C.phone) + '</a>' : '') + (C.email ? '<a class="pp-btn o" href="mailto:' + esc(C.email) + '?subject=' + encodeURIComponent('Question about my report – ' + D.address) + '">E-mail</a>' : '') + (C.website ? '<a class="pp-btn o" target="_blank" rel="noopener" href="' + esc(/^http/.test(C.website) ? C.website : 'https://' + C.website) + '">Website</a>' : '') + '</p></div>'; }
+    if (TAB === 'repair') return repairView();
+    if (TAB === 'rrdoc') return rrDoc();
+    return '';
+  }
+  function repairView() {
+    var S = rrState(); var n = Object.keys(S).filter(function (k) { return S[k] && S[k].on; }).length;
+    if (!D.defects.length) return '<div class="pp-box"><h2>No deficiencies</h2><p>The report has no items that need repair.</p></div>';
+    var cnt = { 1: 0, 2: 0, 3: 0 }; D.defects.forEach(function (d) { cnt[d.sev]++; });
+    return '<div class="pp-box"><h2>Build your repair request</h2><p>Tick the items you want the seller to address, choose what you are asking for and add a note or credit amount. Your choices are saved on this device. Then print it, save it as a PDF or e-mail it to your agent.</p><div class="pp-stats">' + [3, 2, 1].map(function (s) { return '<div><b style="color:' + D.sev[s].color + '">' + cnt[s] + '</b>' + esc(D.sev[s].label) + '</div>'; }).join('') + '</div><p style="margin-top:10px"><button class="pp-btn o" data-sel="3">Select all safety</button><button class="pp-btn o" data-sel="all">Select all</button><button class="pp-btn o" data-sel="none">Clear</button></p>' +
+      D.defects.map(function (d, k) { var s = S[k] || {}; return '<div class="rr-i ' + (s.on ? 'on' : '') + '" data-k="' + k + '"><input type="checkbox" ' + (s.on ? 'checked' : '') + ' data-rr="on"><div>' + (d.photo ? '<img src="' + d.photo + '" alt="">' : '') + '<small>' + esc(d.num + ' ' + d.sec + ' › ' + d.item) + (d.loc ? ' · ' + esc(d.loc) : '') + '</small><h4><span class="rr-sev" style="background:' + D.sev[d.sev].color + '"></span>' + esc(d.title) + '</h4><p>' + esc(d.text).slice(0, 320) + (d.text.length > 320 ? '…' : '') + '</p><div class="rr-opts"><select data-rr="act">' + ACTIONS.map(function (a) { return '<option ' + (s.act === a ? 'selected' : '') + '>' + a + '</option>'; }).join('') + '</select><input type="number" min="0" step="50" placeholder="Credit $" data-rr="credit" value="' + esc(s.credit || '') + '" style="width:110px"><input class="n" placeholder="Note (optional)" data-rr="note" value="' + esc(s.note || '') + '"></div></div></div>'; }).join('') +
+      '</div><div class="rr-bar"><b id="rr-n">' + n + ' item' + (n === 1 ? '' : 's') + ' selected</b><button class="pp-btn" data-act="doc">View &amp; print / PDF</button><button class="pp-btn o" data-act="copy">Copy text</button>' + (D.agent && D.agent.email ? '<button class="pp-btn or" data-act="mail">E-mail to ' + esc(D.agent.name) + '</button>' : '<button class="pp-btn or" data-act="mail">E-mail it</button>') + '</div>';
+  }
+  function chosen() { var S = rrState(); return D.defects.map(function (d, k) { return { d: d, s: S[k] || {} }; }).filter(function (x) { return x.s.on; }); }
+  function rrText() { var L = chosen(); var cr = L.reduce(function (a, x) { return a + (+x.s.credit || 0); }, 0); return 'REPAIR REQUEST\n' + D.address + ', ' + D.city + '\nBased on the home inspection by ' + D.company.name + ' on ' + D.date + '\n\n' + L.map(function (x, k) { return (k + 1) + '. ' + x.d.sec + ' › ' + x.d.title + (x.d.loc ? ' (' + x.d.loc + ')' : '') + '\n   Request: ' + (x.s.act || ACTIONS[0]) + (x.s.credit ? ' – credit ' + money(x.s.credit) : '') + (x.s.note ? '\n   Note: ' + x.s.note : ''); }).join('\n\n') + (cr ? '\n\nTotal credits requested: ' + money(cr) : '') + '\n\nBuyer: ' + (D.client || '') + '\nDate: ' + new Date().toLocaleDateString(); }
+  function rrDoc() { var L = chosen(); var cr = L.reduce(function (a, x) { return a + (+x.s.credit || 0); }, 0); return '<div class="pp-box pp-noprint"><button class="pp-btn o" data-tab="repair">‹ Back</button><button class="pp-btn" onclick="print()">Print / save as PDF</button></div><div class="rr-doc"><h1>Repair Request</h1><p><b>' + esc(D.address) + '</b>, ' + esc(D.city) + '<br>Based on the home inspection by ' + esc(D.company.name) + ' on ' + esc(D.date) + '</p><table><tr><th>#</th><th>Item</th><th>Request</th><th>Credit</th></tr>' + L.map(function (x, k) { return '<tr><td>' + (k + 1) + '</td><td><b>' + esc(x.d.title) + '</b><br><small>' + esc(x.d.num + ' ' + x.d.sec + ' › ' + x.d.item) + (x.d.loc ? ' · ' + esc(x.d.loc) : '') + '</small>' + (x.s.note ? '<br><i>' + esc(x.s.note) + '</i>' : '') + '</td><td>' + esc(x.s.act || ACTIONS[0]) + '</td><td>' + (x.s.credit ? money(x.s.credit) : '') + '</td></tr>'; }).join('') + (cr ? '<tr><th colspan="3" style="text-align:right">Total credits requested</th><th>' + money(cr) + '</th></tr>' : '') + '</table><div class="rr-sig"><div>Buyer: ' + esc(D.client) + '</div><div>Date</div></div><div class="rr-sig"><div>Seller response</div><div>Date</div></div></div>'; }
+  function draw() { document.getElementById('app').innerHTML = head() + '<div class="pp-main">' + view() + '</div>'; scrollTo(0, 0); }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-tab]'); if (t) { TAB = t.dataset.tab; draw(); return; }
+    var sl = e.target.closest('[data-sel]'); if (sl) { var S = {}; var v = sl.dataset.sel; D.defects.forEach(function (d, k) { var o = rrState()[k] || {}; o.on = v === 'all' || (v === '3' && d.sev === 3) || (v === '3' && o.on); if (v === 'none') o.on = false; S[k] = o; }); rrSave(S); draw(); return; }
+    var a = e.target.closest('[data-act]'); if (a) { if (!chosen().length) { alert('Tick at least one item first.'); return; } if (a.dataset.act === 'doc') { TAB = 'rrdoc'; draw(); } if (a.dataset.act === 'copy') { navigator.clipboard.writeText(rrText()).then(function () { a.textContent = 'Copied ✓'; }); } if (a.dataset.act === 'mail') location.href = 'mailto:' + (D.agent && D.agent.email || '') + '?subject=' + encodeURIComponent('Repair request – ' + D.address) + '&body=' + encodeURIComponent(rrText()); return; }
+    var l = e.target.closest('a[href^="#"]'); if (l && TAB !== 'report' && TAB !== 'summary') return;
+  });
+  document.addEventListener('change', function (e) { var el = e.target.closest('[data-rr]'); if (!el) return; var row = el.closest('.rr-i'); var k = row.dataset.k; var S = rrState(); var o = S[k] || {}; var f = el.dataset.rr; o[f] = f === 'on' ? el.checked : el.value; if (f === 'on' && !o.act) o.act = ACTIONS[0]; S[k] = o; rrSave(S); if (f === 'on') { row.classList.toggle('on', el.checked); var n = chosen().length; document.getElementById('rr-n').textContent = n + ' item' + (n === 1 ? '' : 's') + ' selected'; } });
+  document.addEventListener('input', function (e) { var el = e.target.closest('[data-rr]'); if (el && el.tagName === 'INPUT' && el.type !== 'checkbox') el.dispatchEvent(new Event('change', { bubbles: true })); });
+  async function go(code) {
+    code = String(code || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, ''); if (!code) return false;
+    try { D = await openData(code); } catch (e) { return false; }
+    try { sessionStorage.setItem('ipp-k', code); } catch (e) { }
+    var st = document.createElement('style'); st.textContent = D.css; document.head.appendChild(st); document.title = 'Inspection report – ' + D.address; draw(); return true;
+  }
+  var hk = (location.hash.match(/k=([A-Za-z0-9]+)/) || [])[1]; var sk = ''; try { sk = sessionStorage.getItem('ipp-k') || ''; } catch (e) { }
+  (async function () { if (hk && await go(hk)) return; if (sk && await go(sk)) return;
+    document.getElementById('pp-f').onsubmit = async function (e) { e.preventDefault(); document.getElementById('pp-err').textContent = 'Opening…'; if (!(await go(document.getElementById('pp-code').value))) document.getElementById('pp-err').textContent = 'That code did not work — check your e-mail and try again.'; }; })();
+}
+const _mergeFields0 = mergeFields;
+mergeFields = function (i, text, html) { const t = String(text || '').replace(/\{\{portal_link\}\}/g, i?.portalUrl || '').replace(/\{\{portal_code\}\}/g, i?.portalCode || ''); return _mergeFields0(i, t, html); };
+
+/* =====================================================================
+   8. Photos, video and web links on comments (template and report)
+   ===================================================================== */
+async function readDataURL(f) { return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(f); }); }
+async function storeVideo(f) {
+  if (f.size > 40e6) throw new Error(`That video is ${Math.round(f.size / 1e6)} MB. Please keep videos under 40 MB (about 1 minute), or upload it to YouTube / Google Drive and add it as a link.`);
+  const d = await readDataURL(f); const vid = 'vd_' + uid(); await PhotoDB.put(vid, d); return vid;
+}
+async function addVideo(id, s, k, p, f) { try { toast('Adding video…', 'info'); const v = await storeVideo(f); (R_(id, s, k).picked[p].videos ||= []).push(v); save(); toast('Video added'); render(); } catch (e) { toast(e.message || 'Could not add the video', 'err'); } }
+function delVideo(id, s, k, p, n) { const arr = R_(id, s, k).picked[p].videos; const [v] = arr.splice(n, 1); PhotoDB.del(v); save(); render(); }
+function addLink(id, s, k, p) {
+  modal('Add a web link', `<label class="lbl">Web address</label><input class="in" id="lku" placeholder="https://…"><label class="lbl">Text shown in the report</label><input class="in" id="lkl" placeholder="e.g. Manufacturer recall notice">`, [{ label: 'Cancel' }, { label: 'Add link', cls: 'primary', fn: () => { let u = $('#lku').value.trim(); if (!u) return false; if (!/^https?:\/\//i.test(u)) u = 'https://' + u; (R_(id, s, k).picked[p].links ||= []).push({ url: u, label: $('#lkl').value.trim() || u.replace(/^https?:\/\//, '').slice(0, 60) }); save(); render(); } }]);
+}
+function delLink(id, s, k, p, n) { R_(id, s, k).picked[p].links.splice(n, 1); save(); render(); }
+function mediaEditor(path, k, p) {
+  const vids = p.videos || [], links = p.links || [];
+  return `<div class="media-ed">${vids.map((v, n) => `<div class="vid-chip"><video data-video="${v}" controls preload="metadata"></video><button class="link danger sm" onclick="delVideo(${path},${k},${n})">Remove video</button></div>`).join('')}
+    ${links.map((l, n) => `<div class="link-chip">${ic('link', 14)}<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a><button class="link danger sm" onclick="delLink(${path},${k},${n})">✕</button></div>`).join('')}
+    <div class="row gap wrap">${M ? `<label class="btn sm">${ic('video', 15)} Record video<input type="file" accept="video/*" capture="environment" hidden onchange="addVideo(${path},${k},this.files[0])"></label>` : ''}<label class="btn sm">${ic('video', 15)} ${M ? 'Upload' : 'Add'} video<input type="file" accept="video/*" hidden onchange="addVideo(${path},${k},this.files[0])"></label><button class="btn sm" onclick="addLink(${path},${k})">${ic('link', 15)} Add link</button></div></div>`;
+}
+function mediaOut(p, opts = {}) {
+  const v = p.videos || [], L = p.links || []; if (!v.length && !L.length) return '';
+  const vid = x => opts.portal && opts.inline?.[x] ? `<div class="sr-vid"><video controls preload="metadata" playsinline src="${opts.inline[x]}"></video></div>` : opts.inline ? `<p class="sr-vidnote">▶ Video recorded — watch it in the online report${opts.portalUrl ? `: <a href="${esc(opts.portalUrl)}">open</a>` : ''}.</p>` : `<div class="sr-vid"><video controls preload="metadata" data-video="${x}"></video></div>`;
+  return `${v.map(vid).join('')}${L.length ? `<p class="sr-links">${L.map(l => `🔗 <a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label || l.url)}</a>`).join('<br>')}</p>` : ''}`;
+}
+const _defectBlock0 = defectBlock;
+defectBlock = function (d, opts) { const h = _defectBlock0(d, opts); const extra = mediaOut(d.p, opts); if (!extra) return h; return h.replace(/(<\/div>)(\s*(?:<div class="sr-def-ph">[\s\S]*)?<\/div>)$/, `${extra}$1$2`); };
+const _togglePick0 = togglePick;
+togglePick = function (id, s, k, cid, on) {
+  _togglePick0(id, s, k, cid, on); if (!on) return;
+  const it = R_(id, s, k); const pk = it.picked.find(p => p.cid === cid); const c = (findTplItem(insp(id), null, it)?.comments || it.comments || []).find(x => x.id === cid); if (!pk || !c) return;
+  if ((c.links || []).length) pk.links = c.links.map(l => ({ ...l }));
+  const copy = async (arr, pre) => { const out = []; for (const x of arr || []) { const d = await PhotoDB.get(x); if (d) { const n = pre + uid(); await PhotoDB.put(n, d); if (pre === 'ph_') photoCache[n] = d; out.push(n); } } return out; };
+  if ((c.photos || []).length || (c.videos || []).length) (async () => { pk.photos = [...(pk.photos || []), ...await copy(c.photos, 'ph_')]; pk.videos = [...(pk.videos || []), ...await copy(c.videos, 'vd_')]; save(); render(); })(); else if (pk.links) { save(); render(); }
+};
+/* Template comment editor with photos, video and links */
+function editComment(k, type) {
+  const arr = tplArr('comments'); const c = k === null ? { id: uid(), title: '', text: '', type, severity: type === 'defect' ? 2 : 0, contractor: '' } : arr[k];
+  const W = UI.cedit = { photos: [...(c.photos || [])], videos: [...(c.videos || [])], links: (c.links || []).map(l => ({ ...l })) };
+  modal(k === null ? 'New comment' : 'Edit comment', `<form id="ccf"><label class="lbl">Title</label><input class="in" name="title" value="${esc(c.title)}" required><label class="lbl">Type</label><select class="in" name="type">${[['info', 'Informational'], ['limit', 'Limitation'], ['defect', 'Defect / Recommendation']].map(([v, l]) => `<option value="${v}" ${c.type === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
+    <div class="row2"><div><label class="lbl">Default severity</label><select class="in" name="severity">${[1, 2, 3].map(s => `<option value="${s}" ${c.severity === s ? 'selected' : ''}>${SEV[s].name}</option>`).join('')}</select></div><div><label class="lbl">Contractor</label><select class="in" name="contractor"><option value="">—</option>${DB.contractorTypes.map(x => `<option ${x === c.contractor ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></div></div>
+    <label class="lbl">Comment text</label><div class="dict"><textarea class="in" name="text" rows="6">${esc(c.text)}</textarea><button type="button" class="mic-mini" onclick="dictate(this)" title="Dictate">${ic('mic', 16)}</button></div></form>
+    <label class="lbl">Photos, video and links added with this comment</label><p class="muted xs">They are copied into the report every time you pick this comment (e.g. a diagram, a reference photo or a manufacturer link).</p><div id="cmedia"></div>`,
+    [{ label: 'Cancel' }, { label: 'Save', cls: 'primary', fn: () => { const d = formData($('#ccf')); if (!d.title) return false; Object.assign(c, d, { severity: d.type === 'defect' ? +d.severity : 0, photos: W.photos, videos: W.videos, links: W.links }); if (!W.photos.length) delete c.photos; if (!W.videos.length) delete c.videos; if (!W.links.length) delete c.links; if (k === null) arr.push(c); save(); render(); } }], { wide: true });
+  drawCMedia();
+}
+function drawCMedia() {
+  const W = UI.cedit; const box = $('#cmedia'); if (!box) return;
+  box.innerHTML = `<div class="photos">${W.photos.map((x, n) => `<div class="ph"><img data-photo="${x}" alt=""><button type="button" onclick="UI.cedit.photos.splice(${n},1);drawCMedia()">✕</button></div>`).join('')}${photoInputs('cAddPhotos(this.files)')}</div>
+    ${W.videos.map((v, n) => `<div class="vid-chip"><video data-video="${v}" controls preload="metadata"></video><button type="button" class="link danger sm" onclick="UI.cedit.videos.splice(${n},1);drawCMedia()">Remove video</button></div>`).join('')}
+    ${W.links.map((l, n) => `<div class="link-chip">${ic('link', 14)}<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a><button type="button" class="link danger sm" onclick="UI.cedit.links.splice(${n},1);drawCMedia()">✕</button></div>`).join('')}
+    <div class="row gap wrap"><label class="btn sm">${ic('video', 15)} Add video<input type="file" accept="video/*" hidden onchange="cAddVideo(this.files[0])"></label><input class="in sm" id="clku" placeholder="https://… link" style="flex:1;min-width:160px"><input class="in sm" id="clkl" placeholder="Link text" style="flex:1;min-width:120px"><button type="button" class="btn sm" onclick="cAddLink()">${ic('link', 15)} Add link</button></div>`;
+  hydratePhotos(box);
+}
+async function cAddPhotos(files) { for (const f of files) { try { const d = await compressImage(f); const pid = 'ph_' + uid(); await PhotoDB.put(pid, d); photoCache[pid] = d; UI.cedit.photos.push(pid); } catch (e) { toast('Could not read image', 'err'); } } drawCMedia(); }
+async function cAddVideo(f) { if (!f) return; try { UI.cedit.videos.push(await storeVideo(f)); drawCMedia(); } catch (e) { toast(e.message, 'err'); } }
+function cAddLink() { let u = $('#clku').value.trim(); if (!u) return; if (!/^https?:\/\//i.test(u)) u = 'https://' + u; UI.cedit.links.push({ url: u, label: $('#clkl').value.trim() || u.replace(/^https?:\/\//, '').slice(0, 60) }); drawCMedia(); }
+
+/* =====================================================================
+   9. Templates: edit a whole section; import Spectora templates (.xlsx / .csv)
+   ===================================================================== */
+const _renameIn0 = renameIn;
+renameIn = function (a, k) { if (a === 'sections') return editSection(k); return _renameIn0(a, k); };
+function editSection(k) {
+  const t = template(UI.tplId); const s = t.sections[k]; UI.secEd = { name: s.name, items: s.items.map(x => ({ id: x.id, name: x.name, n: x.comments.length })) };
+  const draw = () => { const E = UI.secEd; $('#secitems').innerHTML = E.items.map((x, n) => `<div class="sec-it"><input class="in sm" value="${esc(x.name)}" oninput="UI.secEd.items[${n}].name=this.value"><small class="muted">${x.n} comments</small><button type="button" class="icon-btn" title="Up" onclick="secMove(${n},-1)">↑</button><button type="button" class="icon-btn" title="Down" onclick="secMove(${n},1)">↓</button><button type="button" class="icon-btn danger" title="Delete item" onclick="secDel(${n})">✕</button></div>`).join('') || '<p class="muted">No items.</p>'; };
+  window._secDraw = draw;
+  modal('Edit section', `<label class="lbl">Section name</label><input class="in" id="secname" value="${esc(s.name)}" oninput="UI.secEd.name=this.value">
+    <label class="lbl">Items in this section</label><div id="secitems"></div><div class="row gap" style="margin-top:8px"><input class="in sm" id="secnew" placeholder="New item name" style="flex:1" onkeydown="if(event.key==='Enter'){event.preventDefault();secAdd()}"><button type="button" class="btn sm" onclick="secAdd()">+ Add item</button></div>
+    <div class="row gap wrap" style="margin-top:14px"><button type="button" class="btn sm" onclick="secDup(${k})">Duplicate section</button><button type="button" class="btn sm" onclick="moveIn('sections',${k},-1);closeModal()">Move section up</button><button type="button" class="btn sm" onclick="moveIn('sections',${k},1);closeModal()">Move section down</button><button type="button" class="btn sm danger" onclick="closeModal();delIn('sections',${k})">Delete section</button></div>`,
+    [{ label: 'Cancel' }, { label: 'Save section', cls: 'primary', fn: () => { const E = UI.secEd; if (!E.name.trim()) { toast('The section needs a name', 'err'); return false; } s.name = E.name.trim(); const old = Object.fromEntries(s.items.map(x => [x.id, x])); s.items = E.items.filter(x => x.name.trim()).map(x => old[x.id] ? Object.assign(old[x.id], { name: x.name.trim() }) : { id: x.id, name: x.name.trim(), comments: [] }); UI.titem = 0; save(); toast('Section saved'); render(); } }], { wide: true });
+  draw();
+}
+function secMove(n, d) { const a = UI.secEd.items; const j = n + d; if (j < 0 || j >= a.length) return; [a[n], a[j]] = [a[j], a[n]]; window._secDraw(); }
+function secDel(n) { const x = UI.secEd.items[n]; if (x.n && !confirm(`Delete "${x.name}" and its ${x.n} comments?`)) return; UI.secEd.items.splice(n, 1); window._secDraw(); }
+function secAdd() { const v = $('#secnew').value.trim(); if (!v) return; UI.secEd.items.push({ id: uid(), name: v, n: 0 }); $('#secnew').value = ''; window._secDraw(); }
+function secDup(k) { const t = template(UI.tplId); const s = JSON.parse(JSON.stringify(t.sections[k])); s.id = uid(); s.name += ' (copy)'; s.items.forEach(i => { i.id = uid(); i.comments.forEach(c => c.id = uid()); }); t.sections.splice(k + 1, 0, s); UI.tsec = k + 1; save(); closeModal(); render(); toast('Section duplicated'); }
+async function importAnyTemplate(f) {
+  if (!f) return; if (/\.json$/i.test(f.name)) { try { const t = JSON.parse(await f.text()); if (t.sections) return importTpl(f); } catch (e) { } toast('That JSON file is not an InspectPro template. In Spectora use Templates → ⋯ → Export (Excel).', 'err'); return; }
+  return importSpectora(f);
+}
+rowsToTemplate = function (name, rows) {
+  let h = 0; while (h < Math.min(rows.length, 10) && !rows[h].some(x => /section/i.test(String(x || '')))) h++; if (h >= rows.length) h = 0;
+  const hdr = rows[h].map(x => String(x || '').toLowerCase().replace(/[_\s]+/g, ' ').trim()); const used = new Set();
+  const col = (...names) => { for (const n of names) { const k = hdr.findIndex((x, j) => !used.has(j) && x === n); if (k >= 0) { used.add(k); return k; } } for (const n of names) { const k = hdr.findIndex((x, j) => !used.has(j) && x.startsWith(n)); if (k >= 0) { used.add(k); return k; } } return -1; };
+  const C = { sec: col('section name', 'section'), item: col('item name', 'item'), name: col('comment name', 'comment title', 'title', 'name'), text: col('comment text', 'comment body', 'text', 'body', 'description', 'comment'), type: col('comment type', 'type'), cat: col('category', 'severity', 'level'), opts: col('multiple choice', 'options', 'choices'), units: col('unit type', 'units', 'unit'), rec: col('recommendation', 'contractor'), ans: col('answer type', 'answer'), def: col('default value', 'default') };
+  if (C.sec < 0 || C.item < 0 || C.name < 0) throw new Error('This file is not a Spectora template export (it needs Section, Item and Comment columns). In Spectora: Templates → open the template → ⋯ → Export.');
+  const cat = v => { v = String(v || '').trim().toLowerCase(); if (/^-?1$|^0$/.test(v)) return v; if (/safety|hazard|major|significant|high/.test(v)) return '1'; if (/maint|minor|low|monitor/.test(v)) return '-1'; if (/recom|moderate|medium|defic/.test(v)) return '0'; return v; };
+  const typ = v => { v = String(v || '').trim().toLowerCase(); if (/^info/.test(v)) return 'info'; if (/^limit/.test(v)) return 'limit'; if (/defect|defic|recom|concern|issue/.test(v)) return 'defect'; return v; };
+  return compactToTemplate(name, rows.slice(h + 1).map(r => [r[C.sec], r[C.item], r[C.name], C.text >= 0 ? r[C.text] : '', C.type >= 0 ? typ(r[C.type]) : 'info', C.cat >= 0 ? cat(r[C.cat]) : '', C.opts >= 0 ? r[C.opts] : '', C.units >= 0 ? r[C.units] : '', C.rec >= 0 ? r[C.rec] : '', C.ans >= 0 ? r[C.ans] : '', C.def >= 0 ? r[C.def] : '']));
+};
+
+/* =====================================================================
+   Outbox: the "paid" rule opens the receipt (with PDF) instead of a plain e-mail
+   ===================================================================== */
+const _sendQueued0 = sendQueued;
+sendQueued = function (k, ch) { const q = UI.ob[k]; if (q?.r?.trigger === 'paid' && ch !== 'sms') { receiptModal(q.i.id); return; } return _sendQueued0(k, ch); };
+
+/* ---------- one-time data upgrades for this update ---------- */
+function migrateV3() {
+  const M3 = DB.migr ||= {};
+  if (!M3.receipt) {
+    if (!DB.emailTemplates.some(t => t.trigger === 'Payment Receipt')) DB.emailTemplates.push({ id: uid(), trigger: 'Payment Receipt', to: 'client', subject: 'Receipt for your inspection at {{address}}', body: 'Hi {{client_first}},\n\nThank you — we received your payment for the home inspection at {{address}}.\n\nYour receipt (order #{{order_id}}) is attached as a PDF.\nTotal: {{total}}\nBalance remaining: {{due}}\n\nThank you for choosing {{company}}.\n\n{{inspector}}\n{{company}} · {{company_phone}}', sms: 'Thank you! Your payment for the inspection at {{address}} was received. A receipt was e-mailed to you. – {{company}}' });
+    const tp = DB.emailTemplates.find(t => t.trigger === 'Payment Receipt');
+    if (!(DB.automations || []).some(r => r.trigger === 'paid')) (DB.automations ||= []).push({ id: uid(), name: 'Payment receipt', trigger: 'paid', hours: 0, to: 'client', channel: 'email', tpl: 'Payment Receipt', templateId: tp.id, enabled: true });
+    M3.receipt = 1;
+  }
+  if (!M3.portalField) { const t = DB.emailTemplates.find(x => x.trigger === 'Report Ready'); if (t && !/portal_link/.test(t.body)) t.body = t.body.replace(/The full and summary reports are attached\./, 'The full and summary reports are attached as PDF files.'); M3.portalField = 1; }
+  DB.ai ||= { key: '', model: 'claude-sonnet-5-5' }; DB.portal ||= { repo: '', token: '', branch: 'main', folder: 'r', baseUrl: '' }; DB.payments.receiptMode ||= 'ask';
+}
+const _load0 = load;
+load = function () { _load0(); try { migrateV3(); } catch (e) { console.error(e); } };
+
 </script></body></html>
