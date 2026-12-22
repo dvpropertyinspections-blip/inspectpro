@@ -134,6 +134,250 @@ $('#m').innerHTML='<div class="c ok"><h2>✓ Request '+(sent?'sent':'ready')+'</
   };
 })();
 
+
+/*BOOKPLUS-f2b12a2194*/(function (NJ) {
+  /* InspectPro booking page add-on (Dec 2026):
+     live availability calendar (max N inspections a day), required signature and property details,
+     fast submit with instant confirmation, no double bookings. */
+  var BASE = NJ.replace(/notify\.json.*$/, '');
+  var f = document.getElementById('f'); if (!f || f.dataset.plus) return; f.dataset.plus = '1';
+  var q = function (s, r) { return (r || document).querySelector(s); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+  var ds = function (d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+  var t12 = function (t) { var h = +t.slice(0, 2), m = t.slice(3, 5); return ((h + 11) % 12 + 1) + ':' + m + ' ' + (h < 12 ? 'AM' : 'PM'); };
+  var mins = function (t) { return +t.slice(0, 2) * 60 + +t.slice(3, 5); };
+  var longDate = function (s) { var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }); };
+  var rid = function (n) { var a = 'abcdefghijkmnpqrstuvwxyz23456789', u = crypto.getRandomValues(new Uint8Array(n)), s = ''; for (var k = 0; k < n; k++) s += a[u[k] % a.length]; return s; };
+  var b64u = function (u8) { var s = ''; for (var k = 0; k < u8.length; k++) s += String.fromCharCode(u8[k]); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+  var timeout = function (p, ms, v) { return Promise.race([p, new Promise(function (r) { setTimeout(function () { r(v); }, ms); })]); };
+
+  var st = document.createElement('style');
+  st.textContent = '.bp-cal{user-select:none}.bp-cal .hd{display:flex;align-items:center;justify-content:space-between;margin:4px 0 8px}.bp-cal .hd b{font-size:17px}.bp-cal .hd button{background:#fff;border:1px solid #cfd6e2;border-radius:6px;width:40px;height:36px;font-size:18px;cursor:pointer}.bp-cal .hd button:disabled{opacity:.3;cursor:default}' +
+    '.bp-g{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.bp-g .dw{font-size:12px;text-align:center;color:#5b6780;font-weight:700;padding:2px 0}.bp-g .d{border:1px solid #e1e6ee;border-radius:6px;min-height:46px;padding:4px;font-size:14px;text-align:center;background:#f3f4f6;color:#9aa3b2}' +
+    '.bp-g .d small{display:block;font-size:10px;font-weight:700;letter-spacing:.02em}.bp-g .d.av{background:#e9f8ef;border-color:#8fd3a8;color:#0f5132;cursor:pointer}.bp-g .d.av:hover{border-color:#0f7b55}.bp-g .d.on{background:#0f7b55;color:#fff;border-color:#0f7b55}.bp-g .d.x small{color:#b42318}.bp-g .d.e{background:transparent;border:0}' +
+    '.bp-leg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:#5b6780;margin-top:8px}.bp-leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}' +
+    '.bp-sl{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.bp-sl button{border:2px solid var(--a);background:#fff;color:var(--a);border-radius:6px;padding:10px 16px;font:700 15px system-ui;cursor:pointer}.bp-sl button.on{background:var(--a);color:#fff}' +
+    '.bp-pick{margin-top:12px;padding:10px 12px;border-radius:6px;background:#eef2ff;font-weight:600}.bp-note{font-size:13px;color:#5b6780}.bp-err{color:#b42318;font-weight:600;margin-top:8px}' +
+    '.bp-sig canvas{width:100%;height:170px;border:2px dashed #cfd6e2;border-radius:6px;background:#fff;touch-action:none;display:block}.bp-sig .row{display:flex;justify-content:space-between;align-items:center;margin-top:6px}.bp-sig .clr{background:#fff;border:1px solid #cfd6e2;border-radius:6px;padding:6px 12px;cursor:pointer}' +
+    '.bp-ov{position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;z-index:99}.bp-ov div{background:#fff;border-radius:10px;padding:26px 30px;text-align:center;font-weight:700;font-size:17px;box-shadow:0 10px 40px rgba(0,0,0,.3)}' +
+    '.bp-ov span{display:block;width:42px;height:42px;margin:0 auto 12px;border:4px solid #dfe4ec;border-top-color:var(--a);border-radius:50%;animation:bpspin .8s linear infinite}@keyframes bpspin{to{transform:rotate(360deg)}}' +
+    '.bp-sum{text-align:left;max-width:460px;margin:14px auto;border-collapse:collapse;width:100%}.bp-sum td{padding:6px 4px;border-bottom:1px solid #eef1f5;font-size:15px}.bp-sum td:first-child{color:#5b6780;width:38%}';
+  document.head.appendChild(st);
+
+  /* ---------- 3. property details: all required ---------- */
+  function req(name, label) { var el = q('[name=' + name + ']'); if (!el) return; el.required = true; var l = el.previousElementSibling; if (l && l.tagName === 'LABEL' && l.textContent.indexOf('*') < 0) l.textContent += ' *'; }
+  ['address', 'city', 'province', 'postal', 'sqft', 'yearBuilt'].forEach(function (n) { req(n); });
+  var pc = q('[name=postal]'); if (pc) { pc.setAttribute('pattern', '\\s*[A-Za-z]\\d[A-Za-z][ -]?\\d[A-Za-z]\\d\\s*'); pc.title = 'Postal code, e.g. T9H 1A1'; pc.placeholder = 'e.g. T9H 1A1'; pc.style.textTransform = 'uppercase'; }
+  var yb = q('[name=yearBuilt]'); if (yb) { yb.min = 1800; yb.max = new Date().getFullYear() + 1; }
+  var sqi = q('[name=sqft]'); if (sqi) { sqi.min = 100; sqi.max = 100000; }
+
+  /* ---------- 1. signature (required) ---------- */
+  var agree = q('[name=agree]'), strokes = [], cv, cx;
+  if (agree) {
+    var agCard = agree.closest('.c');
+    var sc = document.createElement('div'); sc.className = 'c bp-sig';
+    sc.innerHTML = '<h2>Sign the agreement *</h2><label>Your full name *</label><input id="bp-nm" autocomplete="name" placeholder="Type your full name">' +
+      '<label>Your signature * <span style="font-weight:400">(draw with your finger or mouse)</span></label><canvas id="bp-cv" aria-label="Signature box"></canvas>' +
+      '<div class="row"><span class="bp-note" id="bp-sgst">Please sign in the box.</span><button type="button" class="clr" id="bp-clr">Clear</button></div>';
+    agCard.parentNode.insertBefore(sc, agCard.nextSibling);
+    cv = q('#bp-cv'); var fit = function () { var b = cv.getBoundingClientRect(); if (!b.width) return; cv.width = b.width; cv.height = b.height; cx = cv.getContext('2d'); cx.lineWidth = 2.5; cx.lineCap = 'round'; cx.lineJoin = 'round'; cx.strokeStyle = '#111'; strokes.forEach(function (s) { cx.beginPath(); cx.moveTo(s[0][0], s[0][1]); s.forEach(function (p) { cx.lineTo(p[0], p[1]); }); cx.stroke(); }); };
+    fit(); window.addEventListener('resize', fit);
+    var cur = null, pos = function (e) { var b = cv.getBoundingClientRect(); return [Math.round(e.clientX - b.left), Math.round(e.clientY - b.top)]; };
+    cv.addEventListener('pointerdown', function (e) { if (!cx) fit(); cv.setPointerCapture(e.pointerId); cur = [pos(e)]; strokes.push(cur); e.preventDefault(); });
+    cv.addEventListener('pointermove', function (e) { if (!cur) return; var p = pos(e), l = cur[cur.length - 1]; if (Math.hypot(p[0] - l[0], p[1] - l[1]) < 3) return; cx.beginPath(); cx.moveTo(l[0], l[1]); cx.lineTo(p[0], p[1]); cx.stroke(); cur.push(p); });
+    var up = function () { if (cur) { cur = null; q('#bp-sgst').textContent = '✓ Signed'; q('#bp-sgst').style.color = '#0f7b55'; } };
+    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+    q('#bp-clr').onclick = function () { strokes = []; if (cx) cx.clearRect(0, 0, cv.width, cv.height); q('#bp-sgst').textContent = 'Please sign in the box.'; q('#bp-sgst').style.color = ''; };
+    var nmAuto = true, nm = q('#bp-nm'); nm.addEventListener('input', function () { nmAuto = false; });
+    document.addEventListener('input', function (e) { if (nmAuto && (e.target.name === 'first' || e.target.name === 'last')) nm.value = [q('[name=first]').value, q('[name=last]').value].join(' ').trim(); });
+  }
+  function sigPath(step) { return strokes.map(function (s) { var pts = s.filter(function (p, k) { return k % step === 0 || k === s.length - 1; }); return 'M' + pts.map(function (p) { return p.join(' '); }).join('L'); }).join(''); }
+
+  /* ---------- 6-8. live availability calendar ---------- */
+  var C = null, A = null, H = [], calOn = false, view = null, pick = { d: '', t: '' };
+  var dateIn = q('[name=date]'), timeIn = q('[name=time]'), dateCard = dateIn && dateIn.closest('.c');
+  var calBox = null;
+  if (dateCard) {
+    calBox = document.createElement('div'); calBox.innerHTML = '<p class="bp-note">Loading available dates…</p>';
+    dateCard.appendChild(calBox);
+  }
+  function holdsFor(d) {
+    var rel = {}; H.forEach(function (h) { if (h.r) rel[h.bid] = 1; });
+    var got = {}; (A && A.got || []).forEach(function (b) { got[b] = 1; });
+    return H.filter(function (h) { return !h.r && h.d === d && !rel[h.bid] && !got[h.bid]; });
+  }
+  function dayInfo(d, exceptBid) {
+    var x = A && A.days && A.days[d]; if (!x) return null;
+    var hs = holdsFor(d).filter(function (h) { return h.bid !== exceptBid; }), gap = (A.gap || 3) * 60;
+    var open = x.open.filter(function (t) { return !hs.some(function (h) { return Math.abs(mins(h.t) - mins(t)) < gap; }); });
+    var left = x.left - hs.length;
+    return left > 0 && open.length ? { open: open, left: left } : null;
+  }
+  function loadHolds() {
+    if (!C || !C.topic) return Promise.resolve([]);
+    return timeout(fetch('https://ntfy.sh/' + encodeURIComponent(C.topic + 's') + '/json?poll=1&since=12h', { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
+      var out = []; t.split('\n').forEach(function (l) { try { var m = JSON.parse(l); if (m.event !== 'message') return; var p = String(m.message || '').split('|'); if (p[0] === 'H' && p.length >= 4) out.push({ d: p[1], t: p[2], bid: p[3], id: m.id, at: m.time }); else if (p[0] === 'R') out.push({ r: 1, bid: p[1] }); } catch (e) { } });
+      return out;
+    }).catch(function () { return null; }), 6000, null).then(function (x) { if (x) H = x; return H; });
+  }
+  function loadAvail() {
+    var tries = [];
+    var repo = C && C.repo; if (!repo) { var m = /^https:\/\/([a-z0-9-]+)\.github\.io\/([^/]+)\//i.exec(BASE); if (m) repo = m[1] + '/' + m[2]; }
+    if (repo) tries.push(function () { return fetch('https://api.github.com/repos/' + repo + '/contents/avail.json?t=' + Date.now(), { headers: { Accept: 'application/vnd.github.raw+json' }, cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }); });
+    tries.push(function () { return fetch(BASE + 'avail.json?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }); });
+    var go = function (k) { if (k >= tries.length) return Promise.resolve(null); return timeout(tries[k]().catch(function () { return null; }), 7000, null).then(function (j) { return j && j.days ? j : go(k + 1); }); };
+    return go(0);
+  }
+  function refresh() { return Promise.all([loadAvail(), loadHolds()]).then(function (r) { if (r[0]) A = r[0]; return A; }); }
+  function drawCal() {
+    if (!calBox || !A) return;
+    var now = new Date(), first = new Date(now.getFullYear(), now.getMonth(), 1);
+    var keys = Object.keys(A.days).sort(); var lastKey = keys[keys.length - 1] || ds(now);
+    var lp = lastKey.split('-'), last = new Date(+lp[0], +lp[1] - 1, 1);
+    if (!view) { var f0 = keys.filter(function (k) { return dayInfo(k); })[0]; view = f0 ? new Date(+f0.slice(0, 4), +f0.slice(5, 7) - 1, 1) : first; }
+    var y = view.getFullYear(), mo = view.getMonth(), start = new Date(y, mo, 1), nd = new Date(y, mo + 1, 0).getDate(), today = ds(now);
+    var h = '<div class="bp-cal"><div class="hd"><button type="button" id="bp-pv" ' + (start <= first ? 'disabled' : '') + ' aria-label="Previous month">‹</button><b>' + start.toLocaleDateString(undefined, { month: 'long', year: 'numeric' }) + '</b><button type="button" id="bp-nx" ' + (start >= last ? 'disabled' : '') + ' aria-label="Next month">›</button></div><div class="bp-g">';
+    ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].forEach(function (w) { h += '<div class="dw">' + w + '</div>'; });
+    for (var e = 0; e < start.getDay(); e++) h += '<div class="d e"></div>';
+    for (var dd = 1; dd <= nd; dd++) {
+      var k = y + '-' + pad(mo + 1) + '-' + pad(dd), inf = dayInfo(k), past = k < today;
+      h += inf ? '<div class="d av' + (pick.d === k ? ' on' : '') + '" data-d="' + k + '">' + dd + '<small>' + (inf.left === 1 ? '1 spot' : 'AVAILABLE') + '</small></div>'
+        : '<div class="d' + (past ? '' : ' x') + '">' + dd + (past ? '' : '<small>UNAVAILABLE</small>') + '</div>';
+    }
+    h += '</div><div class="bp-leg"><span><i style="background:#e9f8ef;border:1px solid #8fd3a8"></i>Available</span><span><i style="background:#f3f4f6;border:1px solid #e1e6ee"></i>Unavailable</span></div>';
+    var inf2 = pick.d && dayInfo(pick.d);
+    if (pick.d && !inf2) { pick = { d: '', t: '' }; }
+    if (pick.d) h += '<label style="margin-top:14px">Choose a start time for ' + esc(longDate(pick.d)) + ' *</label><div class="bp-sl">' + inf2.open.map(function (t) { return '<button type="button" data-t="' + t + '" class="' + (pick.t === t ? 'on' : '') + '">' + t12(t) + '</button>'; }).join('') + '</div>';
+    else h += '<p class="bp-note" style="margin-top:10px">Tap a green date to see the open times.</p>';
+    if (pick.d && pick.t) h += '<div class="bp-pick">✓ ' + esc(longDate(pick.d)) + ' at ' + t12(pick.t) + '</div>';
+    h += '<div class="bp-err" id="bp-calerr"></div></div>';
+    calBox.innerHTML = h;
+    var pv = q('#bp-pv'), nx = q('#bp-nx');
+    if (pv) pv.onclick = function () { view = new Date(y, mo - 1, 1); drawCal(); };
+    if (nx) nx.onclick = function () { view = new Date(y, mo + 1, 1); drawCal(); };
+    [].forEach.call(calBox.querySelectorAll('.d.av'), function (el) { el.onclick = function () { pick = { d: el.dataset.d, t: '' }; var i2 = dayInfo(pick.d); if (i2 && i2.open.length === 1) pick.t = i2.open[0]; setPick(); drawCal(); }; });
+    [].forEach.call(calBox.querySelectorAll('.bp-sl button'), function (el) { el.onclick = function () { pick.t = el.dataset.t; setPick(); drawCal(); }; });
+  }
+  function setPick() {
+    if (!calOn) return;
+    dateIn.value = pick.d;
+    if (timeIn) { var o = timeIn.querySelector('option[data-bp]'); if (!o) { o = document.createElement('option'); o.dataset.bp = '1'; timeIn.appendChild(o); } o.value = pick.t; o.textContent = pick.t ? t12(pick.t) : ''; timeIn.value = pick.t; }
+  }
+  var ready = timeout(fetch(NJ + '?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }), 6000, null)
+    .then(function (j) { C = j && j.topic ? j : null; return refresh(); })
+    .then(function () {
+      if (!calBox) return;
+      if (!A) { calBox.innerHTML = ''; return; } // no live availability published yet: keep the normal date and time boxes
+      calOn = true;
+      [].forEach.call(dateCard.querySelectorAll('.g2'), function (g) { g.style.display = 'none'; });
+      dateIn.required = false; dateIn.removeAttribute('min');
+      var h2 = dateCard.querySelector('h2'); if (h2) h2.textContent = 'Choose your date and time';
+      var want = new URLSearchParams(location.search).get('date'); if (want && dayInfo(want)) { pick = { d: want, t: '' }; view = new Date(+want.slice(0, 4), +want.slice(5, 7) - 1, 1); var i3 = dayInfo(want); if (i3.open.length === 1) pick.t = i3.open[0]; setPick(); }
+      drawCal();
+      setInterval(function () { if (busy || document.hidden) return; refresh().then(drawCal); }, 120000);
+    });
+
+  /* ---------- encryption for the inspector's app ---------- */
+  function seal(obj) {
+    return crypto.subtle.importKey('jwk', { kty: 'EC', crv: 'P-256', x: C.pub.x, y: C.pub.y, ext: true }, { name: 'ECDH', namedCurve: 'P-256' }, false, []).then(function (pub) {
+      return crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveKey']).then(function (eph) {
+        return crypto.subtle.deriveKey({ name: 'ECDH', public: pub }, eph.privateKey, { name: 'AES-GCM', length: 256 }, false, ['encrypt']).then(function (key) {
+          var iv = crypto.getRandomValues(new Uint8Array(12));
+          return crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, new TextEncoder().encode(JSON.stringify(obj))).then(function (ct) {
+            return crypto.subtle.exportKey('jwk', eph.publicKey).then(function (e) { return b64u(new TextEncoder().encode(JSON.stringify({ x: e.x, y: e.y, i: b64u(iv), c: b64u(new Uint8Array(ct)) }))); });
+          });
+        });
+      });
+    });
+  }
+  function ntfy(topic, body) { return fetch('https://ntfy.sh/' + encodeURIComponent(topic), { method: 'POST', body: body, keepalive: body.length < 60000, cache: 'no-store' }); }
+
+  /* ---------- 2. fast submit, one at a time ---------- */
+  var busy = false;
+  function overlay(on, msg) { var o = q('#bp-ov'); if (on) { if (!o) { o = document.createElement('div'); o.id = 'bp-ov'; o.className = 'bp-ov'; document.body.appendChild(o); } o.innerHTML = '<div><span></span>' + esc(msg || 'Booking your inspection…') + '</div>'; } else if (o) o.remove(); }
+  function fail(msg, el) { alert(msg); if (el) { try { el.scrollIntoView({ block: 'center' }); el.focus && el.focus(); } catch (e) { } } }
+  f.onsubmit = async function (e) {
+    e.preventDefault(); if (busy) return;
+    var fd = Object.fromEntries(new FormData(f)); if (fd.website) return;
+    var svc = Object.entries(sel).filter(function (x) { return x[1]; }).map(function (x) { return { serviceId: x[0], addons: x[1] }; });
+    if (!svc.length) return fail('Please choose a service.', q('#svcs'));
+    if (!(fd.address || '').trim() || !(fd.city || '').trim() || !(fd.province || '').trim() || !(fd.postal || '').trim()) return fail('Please enter the complete property address (street, city, province and postal code).', q('[name=address]'));
+    if (!(+fd.sqft >= 100)) return fail('Please enter the square footage of the property.', q('[name=sqft]'));
+    if (!(+fd.yearBuilt >= 1800 && +fd.yearBuilt <= new Date().getFullYear() + 1)) return fail('Please enter the year the home was built.', q('[name=yearBuilt]'));
+    await ready;
+    if (calOn && (!pick.d || !pick.t)) { var ce = q('#bp-calerr'); if (ce) ce.textContent = 'Please choose an available date and time.'; return fail('Please choose an available date and time.', calBox); }
+    if (!calOn && !fd.date) return fail('Please choose a date.', dateIn);
+    if (agree && !agree.checked) return fail('Please tick that you have read and agree to the inspection agreement.', agree);
+    var signer = cv ? q('#bp-nm').value.trim() : ''; if (cv && signer.length < 3) return fail('Please type your full name to sign the agreement.', q('#bp-nm'));
+    if (cv && !strokes.length) return fail('Please sign the agreement in the signature box.', cv);
+    busy = true; var sb = q('#sb'); if (sb) { sb.disabled = true; sb.textContent = 'Booking…'; } overlay(true);
+    try {
+      var bid = rid(14), p = calc();
+      var names = svc.map(function (s) { return CFG.services.find(function (x) { return x.id === s.serviceId; }).name; }).join(', ');
+      if (calOn) { fd.date = pick.d; fd.time = pick.t; }
+      fd.postal = String(fd.postal || '').toUpperCase().trim();
+      var signedAt = new Date().toISOString();
+      var sig = cv ? { n: signer, t: signedAt, w: cv.width, h: cv.height, s: sigPath(1) } : null;
+      var data = Object.assign({ type: 'inspectpro-booking', v: 2, at: signedAt, bid: bid }, fd, { services: svc, serviceNames: names, discount: p.code, quote: p.total, sig: sig }); delete data.website;
+      /* hold the time first so two people can't take it at the same moment */
+      if (calOn && C && C.topic) {
+        await timeout(ntfy(C.topic + 's', 'H|' + pick.d + '|' + pick.t + '|' + bid).catch(function () { }), 5000);
+        await loadHolds();
+        var mine = H.filter(function (h) { return !h.r && h.bid === bid; })[0];
+        if (mine) {
+          var x = A.days[pick.d], gap = (A.gap || 3) * 60, rel = {}, got = {}; H.forEach(function (h) { if (h.r) rel[h.bid] = 1; }); (A.got || []).forEach(function (b) { got[b] = 1; });
+          var before = H.slice(0, H.indexOf(mine)).filter(function (h) { return !h.r && h.d === pick.d && !rel[h.bid] && !got[h.bid]; });
+          var taken = !x || x.open.indexOf(pick.t) < 0 || before.length >= x.left || before.some(function (h) { return Math.abs(mins(h.t) - mins(pick.t)) < gap; });
+          if (taken) {
+            ntfy(C.topic + 's', 'R|' + bid).catch(function () { });
+            overlay(false); busy = false; if (sb) { sb.disabled = false; sb.textContent = 'Request booking'; }
+            pick = { d: pick.d, t: '' }; await refresh(); drawCal();
+            var ce2 = q('#bp-calerr'); if (ce2) ce2.textContent = 'Sorry — that time was just booked by someone else. Please choose another time.';
+            try { calBox.scrollIntoView({ block: 'center' }); } catch (e2) { }
+            return;
+          }
+        }
+      }
+      var lines = ['NEW INSPECTION BOOKING', '', 'Client: ' + fd.first + ' ' + fd.last, 'Email: ' + fd.email, 'Phone: ' + fd.phone,
+        'Property: ' + fd.address + ', ' + fd.city + ', ' + fd.province + ' ' + fd.postal, 'Sq ft: ' + fd.sqft + '   Year built: ' + fd.yearBuilt + (fd.foundation ? '   Foundation: ' + fd.foundation : ''),
+        'Services: ' + names, 'Date: ' + (fd.date ? longDate(fd.date) : '') + (fd.time ? ' at ' + (/^\d\d:\d\d$/.test(fd.time) ? t12(fd.time) : fd.time) : ''), 'Quote: ' + fmt(p.total),
+        'Agent: ' + (fd.agentName || '-') + ' ' + (fd.agentContact || ''), 'Notes: ' + (fd.notes || '-'), 'Agreement: signed online by ' + (sig ? sig.n : fd.first + ' ' + fd.last) + ' on ' + new Date(signedAt).toLocaleString()];
+      var code = null; try { var zs = new Blob([JSON.stringify(data)]).stream().pipeThrough(new CompressionStream('deflate-raw')); code = 'IPBOOKZ:' + b64u(new Uint8Array(await new Response(zs).arrayBuffer())) + ':END'; } catch (e3) { code = 'IPBOOK:' + btoa(unescape(encodeURIComponent(JSON.stringify(data)))) + ':END'; }
+      var text = lines.join('\n') + '\n\n--- InspectPro booking code ---\n' + code;
+      var sent = false;
+      /* straight into the inspector's apps (encrypted) */
+      if (C && C.topic && C.pub) {
+        var step = 1, blob = '';
+        for (var k = 0; k < 6; k++) { if (sig) sig.s = sigPath(step); blob = await seal({ kind: 'booked', bid: bid, at: signedAt, data: data }); if (blob.length < 3900) break; step *= 2; if (k === 4 && sig) { data.sig = { n: sig.n, t: sig.t, w: sig.w, h: sig.h, s: '' }; } }
+        var r = await timeout(ntfy(C.topic + 'd', 'IPN1:' + blob).then(function (x) { return x.ok; }).catch(function () { return false; }), 8000, false);
+        sent = !!r;
+      }
+      /* e-mail copy + phone alert (sent in the background; it keeps going even if the page is closed) */
+      var flat = { _subject: 'New inspection booking – ' + fd.address, _template: 'box', _captcha: 'false', _replyto: fd.email, Name: fd.first + ' ' + fd.last, Email: fd.email, Phone: fd.phone, Property: fd.address + ', ' + fd.city + ', ' + fd.province + ' ' + fd.postal, 'Square feet': fd.sqft, 'Year built': fd.yearBuilt, Services: names, Date: lines[8].slice(6), Quote: fmt(p.total), Agent: (fd.agentName || '') + ' ' + (fd.agentContact || ''), Notes: fd.notes || '', Agreement: lines[12].slice(11), 'InspectPro code': code };
+      try { var wh = window.ipWebhook ? window.ipWebhook(data) : ''; if (wh) flat._webhook = wh; } catch (e4) { }
+      var mailTo = CFG.email || (C && C.email);
+      if (CFG.mode === 'endpoint' && CFG.endpoint) { try { var r3 = await timeout(fetch(CFG.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(Object.assign({}, data, { _subject: flat._subject, message: text, code: code })) }), 12000, null); sent = sent || !!(r3 && r3.ok); } catch (e5) { } }
+      else if (mailTo && CFG.mode !== 'mailto') {
+        var u = 'https://formsubmit.co/ajax/' + encodeURIComponent(mailTo), qs = new URLSearchParams(); Object.keys(flat).forEach(function (k2) { qs.append(k2, flat[k2]); });
+        var fp = fetch(u, { method: 'POST', mode: 'no-cors', keepalive: qs.toString().length < 60000, body: qs }).then(function () { return true; }).catch(function () { return false; });
+        if (!sent) sent = await timeout(fp, 15000, true);
+      }
+      overlay(false);
+      var P = CFG.pay || {}, pay = [];
+      if (P.stripe) pay.push('<a class="btn" target="_blank" rel="noopener" href="' + P.stripe + '">Pay deposit by card</a>');
+      if (P.paypal) pay.push('<a class="btn o" target="_blank" rel="noopener" href="https://paypal.me/' + P.paypal + '/' + p.total + CFG.currency + '">PayPal</a>');
+      var when = fd.date ? longDate(fd.date) + (fd.time ? ' at ' + (/^\d\d:\d\d$/.test(fd.time) ? t12(fd.time) : fd.time) : '') : '';
+      var sum = '<table class="bp-sum"><tr><td>Date</td><td><b>' + esc(when) + '</b></td></tr><tr><td>Property</td><td>' + esc(fd.address + ', ' + fd.city) + '</td></tr><tr><td>Service</td><td>' + esc(names) + '</td></tr>' + (CFG.showPrices ? '<tr><td>Estimated total</td><td>' + fmt(p.total) + '</td></tr>' : '') + '<tr><td>Agreement</td><td>✓ Signed by ' + esc(sig ? sig.n : fd.first + ' ' + fd.last) + '</td></tr></table>';
+      var fb = sent ? '' : '<p>We could not reach our booking system. Please send your booking with this button so we get it:</p><a class="btn" target="_top" href="mailto:' + esc(mailTo) + '?subject=' + encodeURIComponent(flat._subject) + '&body=' + encodeURIComponent(text) + '">Send my booking by e-mail</a>' + (CFG.phone ? '<p>Or call <a href="tel:' + esc(CFG.phone) + '">' + esc(CFG.phone) + '</a>.</p>' : '');
+      document.getElementById('m').innerHTML = '<div class="c ok"><h2>' + (sent ? '✓ Your inspection is booked' : 'Almost done') + '</h2><p>' + (sent ? 'Thank you, ' + esc(fd.first) + '! We have your booking and signed agreement. ' + esc(CFG.company) + ' will e-mail you to confirm the details.' : '') + '</p>' + sum + fb + (pay.length ? '<p>' + pay.join('') + '</p>' : '') + '</div>';
+      try { window.scrollTo(0, 0); } catch (e6) { }
+    } catch (err) {
+      overlay(false); busy = false; if (sb) { sb.disabled = false; sb.textContent = 'Request booking'; }
+      alert('Something went wrong while sending your booking. Please try again, or call us.');
+    }
+  };
+})("https://dvpropertyinspections-blip.github.io/reports/notify.json");
 </script></body></html>
 <script>
 const BOOK_NOTIFY = function (NJ) {var C=null,started=false,booked=false,leftSent=false,tmr=null,idle=null;

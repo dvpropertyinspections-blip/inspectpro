@@ -1920,12 +1920,12 @@ function importBooking() {
   modal('Import booking request', `<p class="muted sm">Paste the booking email (or the whole form-service message). Anything containing <code>IPBOOK:…:END</code> works.</p><textarea class="in" id="bk" rows="10" placeholder="Paste here…"></textarea>`, [{ label: 'Cancel' }, { label: 'Create inspection', cls: 'primary', fn: () => {
     const t = $('#bk').value; const m = t.replace(/\s+/g, '').match(/IPBOOK:([A-Za-z0-9+/=]+):END/); let d;
     try { d = m ? JSON.parse(decodeURIComponent(escape(atob(m[1])))) : JSON.parse(t); } catch (e) { toast('Could not find a booking code in that text', 'err'); return false; }
-    if (d.type !== 'inspectpro-booking') { toast('Not a booking request', 'err'); return false; }
+    if (d.type !== 'inspectpro-booking') { toast('Not a booking request', 'err'); return false; } if (d.bid && insp('bk' + d.bid)) { closeModal(); toast('This booking is already in InspectPro'); go('inspection/bk' + d.bid); return; }
     let c = DB.contacts.find(x => x.email && d.email && x.email.toLowerCase() === d.email.toLowerCase());
     if (!c) { c = { id: uid(), kind: 'client', first: d.first, last: d.last, email: d.email, phone: d.phone, smsOk: !!d.smsOk, tags: ['online booking'], notes: '', created: new Date().toISOString() }; DB.contacts.push(c); }
     let agent = ''; if (d.agentName) { const ex = DB.contacts.find(x => x.kind === 'agent' && cname(x).toLowerCase() === d.agentName.toLowerCase().trim()); if (ex) agent = ex.id; else { const [f, ...l] = d.agentName.trim().split(/\s+/); const a = { id: uid(), kind: 'agent', first: f, last: l.join(' '), email: /@/.test(d.agentContact) ? d.agentContact : '', phone: /@/.test(d.agentContact) ? '' : (d.agentContact || ''), tags: [], notes: '', created: new Date().toISOString() }; DB.contacts.push(a); agent = a.id; } }
-    const hh = /Midday/.test(d.time) ? '12:00' : /Afternoon/.test(d.time) ? '14:00' : (DB.company.availability?.start || '09:00');
-    const i = { id: uid(), inspector: DB.company.inspector, datetime: `${d.date}T${hh}`, address: d.address, city: d.city, province: d.province, postal: d.postal, sqft: d.sqft, yearBuilt: d.yearBuilt, foundation: d.foundation, unit: '', clients: [c.id], buyerAgent: agent, listingAgent: '', others: [], services: (d.services || []).filter(s => service(s.serviceId)), discountCode: d.discount || '', payments: [], requirePayment: true, confirmed: false, referral: d.referral || 'Website', orderId: nextOrderId(), notes: d.notes || '', internalNotes: `Online request ${fmtDT(d.at)} · preferred ${d.time}${d.agree ? ' · agreed to contract online' : ''}`, created: new Date().toISOString(), log: [{ t: 'Booked online', at: new Date().toISOString() }] };
+    const hh = bkTime(d);
+    const i = { id: d.bid ? 'bk' + d.bid : uid(), inspector: DB.company.inspector, datetime: `${d.date}T${hh}`, address: d.address, city: d.city, province: d.province, postal: d.postal, sqft: d.sqft, yearBuilt: d.yearBuilt, foundation: d.foundation, unit: '', clients: [c.id], buyerAgent: agent, listingAgent: '', others: [], services: (d.services || []).filter(s => service(s.serviceId)), discountCode: d.discount || '', payments: [], requirePayment: true, confirmed: false, referral: d.referral || 'Website', orderId: nextOrderId(), notes: d.notes || '', internalNotes: `Online request ${fmtDT(d.at)} · preferred ${d.time}${d.agree ? ' · agreed to contract online' : ''}`, created: new Date().toISOString(), log: [{ t: 'Booked online', at: new Date().toISOString() }] };
     DB.inspections.push(i); save(); toast('Booking imported — confirm the time'); go('inspection/' + i.id);
   } }], { wide: true });
 }
@@ -3099,13 +3099,13 @@ function importBooking() {
   modal('Import booking request', `<p class="muted sm">Paste the booking email (or the whole form-service message). Anything containing <code>IPBOOK:…:END</code> or <code>IPBOOKZ:…:END</code> works.</p><textarea class="in" id="bk" rows="10" placeholder="Paste here…"></textarea>`, [{ label: 'Cancel' }, { label: 'Create inspection', cls: 'primary', fn: async () => {
     const t = $('#bk').value; const flat = t.replace(/\s+/g, ''); let d;
     try { const z = flat.match(/IPBOOKZ:([A-Za-z0-9_-]+):END/); const m = flat.match(/IPBOOK:([A-Za-z0-9+/=]+):END/); d = z ? await unpackData(z[1]) : m ? JSON.parse(decodeURIComponent(escape(atob(m[1])))) : JSON.parse(t); } catch (e) { toast('Could not find a booking code in that text', 'err'); return false; }
-    if (d.type !== 'inspectpro-booking') { toast('Not a booking request', 'err'); return false; }
+    if (d.type !== 'inspectpro-booking') { toast('Not a booking request', 'err'); return false; } if (d.bid && insp('bk' + d.bid)) { closeModal(); toast('This booking is already in InspectPro'); go('inspection/bk' + d.bid); return; }
     let c = DB.contacts.find(x => x.email && d.email && x.email.toLowerCase() === d.email.toLowerCase());
     if (!c) { c = { id: uid(), kind: 'client', first: d.first, last: d.last, email: d.email, phone: d.phone, smsOk: !!d.smsOk, tags: ['online booking'], notes: '', created: new Date().toISOString() }; DB.contacts.push(c); }
     let agent = ''; if (d.agentName) { const ex = DB.contacts.find(x => x.kind === 'agent' && cname(x).toLowerCase() === d.agentName.toLowerCase().trim()); if (ex) agent = ex.id; else { const [f, ...l] = d.agentName.trim().split(/\s+/); const a = { id: uid(), kind: 'agent', first: f, last: l.join(' '), email: /@/.test(d.agentContact) ? d.agentContact : '', phone: /@/.test(d.agentContact) ? '' : (d.agentContact || ''), tags: [], notes: '', created: new Date().toISOString() }; DB.contacts.push(a); agent = a.id; } }
-    const hh = /Midday/.test(d.time) ? '12:00' : /Afternoon/.test(d.time) ? '14:00' : (DB.company.availability?.start || '09:00');
-    const i = { id: uid(), inspector: DB.company.inspector, datetime: `${d.date}T${hh}`, address: d.address, city: d.city, province: d.province, postal: d.postal, sqft: d.sqft, yearBuilt: d.yearBuilt, foundation: d.foundation, unit: '', clients: [c.id], buyerAgent: agent, listingAgent: '', others: [], services: (d.services || []).filter(s => service(s.serviceId)), discountCode: d.discount || '', payments: [], requirePayment: true, confirmed: false, referral: d.referral || 'Website', orderId: nextOrderId(), notes: d.notes || '', internalNotes: `Online request ${fmtDT(d.at)} · preferred ${d.time}${d.agree ? ' · agreed to contract online' : ''}`, created: new Date().toISOString(), log: [{ t: 'Booked online', at: new Date().toISOString() }] };
-    DB.inspections.push(i); save(); closeModal(); toast('Booking imported — confirm the time'); go('inspection/' + i.id);
+    const hh = bkTime(d);
+    const i = { id: d.bid ? 'bk' + d.bid : uid(), inspector: DB.company.inspector, datetime: `${d.date}T${hh}`, address: d.address, city: d.city, province: d.province, postal: d.postal, sqft: d.sqft, yearBuilt: d.yearBuilt, foundation: d.foundation, unit: '', clients: [c.id], buyerAgent: agent, listingAgent: '', others: [], services: (d.services || []).filter(s => service(s.serviceId)), discountCode: d.discount || '', payments: [], requirePayment: true, confirmed: false, referral: d.referral || 'Website', orderId: nextOrderId(), notes: d.notes || '', internalNotes: `Online request ${fmtDT(d.at)} · preferred ${d.time}${d.agree ? ' · agreed to contract online' : ''}`, created: new Date().toISOString(), log: [{ t: 'Booked online', at: new Date().toISOString() }] };
+    bkFix(i, d); DB.inspections.push(i); save(); availSoon(); closeModal(); toast('Booking imported — confirm the time'); go('inspection/' + i.id);
   } }], { wide: true });
 }
 
@@ -3947,7 +3947,7 @@ function bnImport(p) {
   if (!c) { c = DB.contacts.find(x => x.id === 'bkc' + p.bid) || { id: 'bkc' + p.bid, kind: 'client', first: d.first || '', last: d.last || '', email: d.email || '', phone: d.phone || '', smsOk: !!d.smsOk, tags: ['online booking'], notes: '', created: new Date().toISOString() }; if (!DB.contacts.includes(c)) DB.contacts.push(c); }
   let agent = '';
   if (d.agentName) { const ex = DB.contacts.find(x => x.kind === 'agent' && cname(x).toLowerCase() === d.agentName.toLowerCase().trim()); if (ex) agent = ex.id; else { const [f, ...l] = d.agentName.trim().split(/\s+/); const a = { id: 'bka' + p.bid, kind: 'agent', first: f, last: l.join(' '), email: /@/.test(d.agentContact || '') ? d.agentContact : '', phone: /@/.test(d.agentContact || '') ? '' : (d.agentContact || ''), tags: [], notes: '', created: new Date().toISOString() }; if (!DB.contacts.find(x => x.id === a.id)) DB.contacts.push(a); agent = a.id; } }
-  const hh = /Midday/.test(d.time || '') ? '12:00' : /Afternoon/.test(d.time || '') ? '14:00' : (DB.company.availability?.start || '09:00');
+  const hh = bkTime(d);
   const svcs = (d.services || []).filter(s => service(s.serviceId));
   const i = { id, inspector: DB.company.inspector, datetime: `${d.date || todayStr()}T${hh}`, address: d.address || '', city: d.city || '', province: d.province || '', postal: d.postal || '', sqft: d.sqft || '', yearBuilt: d.yearBuilt || '', foundation: d.foundation || '', unit: '', clients: [c.id], buyerAgent: agent, listingAgent: '', others: [], services: svcs, discountCode: d.discount || '', payments: [], requirePayment: true, confirmed: false, referral: d.referral || 'Website', orderId: nextOrderId(), notes: d.notes || '', internalNotes: `Online request ${fmtDT(p.at || d.at || new Date().toISOString())} · preferred ${d.time || ''}${d.agree ? ' · agreed to contract online' : ''}`, created: new Date().toISOString(), log: [{ t: 'Booked online', at: new Date().toISOString() }] };
   DB.inspections.push(i); return i;
@@ -4883,5 +4883,541 @@ vTemplates = function () {
 };
 (() => { const st = document.createElement('style'); st.textContent = `.dvstar{float:right;margin-left:6px;border:1px solid var(--line,#ccd);background:transparent;border-radius:12px;padding:1px 8px;font-size:12px;cursor:pointer;color:#999;line-height:18px}
 .dvstar.on{background:#fff4d6;border-color:#f0b400;color:#8a6200;font-weight:600}.dvdef-row{display:flex;gap:6px;align-items:center;margin-top:12px;font-size:14px}.dvdef-note{margin:4px 0 8px}`; document.head.appendChild(st); })();
+
+
+/* =====================================================================
+   Online booking upgrade (December 2026)
+   - Availability calendar: your start times, working days, blocked days, extra times
+   - Maximum inspections per day (default 2); full days close automatically
+   - Live availability published to your portal site (avail.json) + public calendar page
+   - Booking page: calendar of open dates/times, required signature, required property
+     details, fast submit, no double bookings (a time is held the moment a client books)
+   - Short private contract links (encrypted, ~60 characters); signed contracts come back
+     into InspectPro automatically
+   - Template search (in the Template Editor and in the main search)
+   ===================================================================== */
+const BOOK_PLUS = function (NJ) {
+  /* InspectPro booking page add-on (Dec 2026):
+     live availability calendar (max N inspections a day), required signature and property details,
+     fast submit with instant confirmation, no double bookings. */
+  var BASE = NJ.replace(/notify\.json.*$/, '');
+  var f = document.getElementById('f'); if (!f || f.dataset.plus) return; f.dataset.plus = '1';
+  var q = function (s, r) { return (r || document).querySelector(s); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+  var ds = function (d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+  var t12 = function (t) { var h = +t.slice(0, 2), m = t.slice(3, 5); return ((h + 11) % 12 + 1) + ':' + m + ' ' + (h < 12 ? 'AM' : 'PM'); };
+  var mins = function (t) { return +t.slice(0, 2) * 60 + +t.slice(3, 5); };
+  var longDate = function (s) { var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }); };
+  var rid = function (n) { var a = 'abcdefghijkmnpqrstuvwxyz23456789', u = crypto.getRandomValues(new Uint8Array(n)), s = ''; for (var k = 0; k < n; k++) s += a[u[k] % a.length]; return s; };
+  var b64u = function (u8) { var s = ''; for (var k = 0; k < u8.length; k++) s += String.fromCharCode(u8[k]); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+  var timeout = function (p, ms, v) { return Promise.race([p, new Promise(function (r) { setTimeout(function () { r(v); }, ms); })]); };
+
+  var st = document.createElement('style');
+  st.textContent = '.bp-cal{user-select:none}.bp-cal .hd{display:flex;align-items:center;justify-content:space-between;margin:4px 0 8px}.bp-cal .hd b{font-size:17px}.bp-cal .hd button{background:#fff;border:1px solid #cfd6e2;border-radius:6px;width:40px;height:36px;font-size:18px;cursor:pointer}.bp-cal .hd button:disabled{opacity:.3;cursor:default}' +
+    '.bp-g{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.bp-g .dw{font-size:12px;text-align:center;color:#5b6780;font-weight:700;padding:2px 0}.bp-g .d{border:1px solid #e1e6ee;border-radius:6px;min-height:46px;padding:4px;font-size:14px;text-align:center;background:#f3f4f6;color:#9aa3b2}' +
+    '.bp-g .d small{display:block;font-size:10px;font-weight:700;letter-spacing:.02em}.bp-g .d.av{background:#e9f8ef;border-color:#8fd3a8;color:#0f5132;cursor:pointer}.bp-g .d.av:hover{border-color:#0f7b55}.bp-g .d.on{background:#0f7b55;color:#fff;border-color:#0f7b55}.bp-g .d.x small{color:#b42318}.bp-g .d.e{background:transparent;border:0}' +
+    '.bp-leg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:#5b6780;margin-top:8px}.bp-leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}' +
+    '.bp-sl{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.bp-sl button{border:2px solid var(--a);background:#fff;color:var(--a);border-radius:6px;padding:10px 16px;font:700 15px system-ui;cursor:pointer}.bp-sl button.on{background:var(--a);color:#fff}' +
+    '.bp-pick{margin-top:12px;padding:10px 12px;border-radius:6px;background:#eef2ff;font-weight:600}.bp-note{font-size:13px;color:#5b6780}.bp-err{color:#b42318;font-weight:600;margin-top:8px}' +
+    '.bp-sig canvas{width:100%;height:170px;border:2px dashed #cfd6e2;border-radius:6px;background:#fff;touch-action:none;display:block}.bp-sig .row{display:flex;justify-content:space-between;align-items:center;margin-top:6px}.bp-sig .clr{background:#fff;border:1px solid #cfd6e2;border-radius:6px;padding:6px 12px;cursor:pointer}' +
+    '.bp-ov{position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;z-index:99}.bp-ov div{background:#fff;border-radius:10px;padding:26px 30px;text-align:center;font-weight:700;font-size:17px;box-shadow:0 10px 40px rgba(0,0,0,.3)}' +
+    '.bp-ov span{display:block;width:42px;height:42px;margin:0 auto 12px;border:4px solid #dfe4ec;border-top-color:var(--a);border-radius:50%;animation:bpspin .8s linear infinite}@keyframes bpspin{to{transform:rotate(360deg)}}' +
+    '.bp-sum{text-align:left;max-width:460px;margin:14px auto;border-collapse:collapse;width:100%}.bp-sum td{padding:6px 4px;border-bottom:1px solid #eef1f5;font-size:15px}.bp-sum td:first-child{color:#5b6780;width:38%}';
+  document.head.appendChild(st);
+
+  /* ---------- 3. property details: all required ---------- */
+  function req(name, label) { var el = q('[name=' + name + ']'); if (!el) return; el.required = true; var l = el.previousElementSibling; if (l && l.tagName === 'LABEL' && l.textContent.indexOf('*') < 0) l.textContent += ' *'; }
+  ['address', 'city', 'province', 'postal', 'sqft', 'yearBuilt'].forEach(function (n) { req(n); });
+  var pc = q('[name=postal]'); if (pc) { pc.setAttribute('pattern', '\\s*[A-Za-z]\\d[A-Za-z][ -]?\\d[A-Za-z]\\d\\s*'); pc.title = 'Postal code, e.g. T9H 1A1'; pc.placeholder = 'e.g. T9H 1A1'; pc.style.textTransform = 'uppercase'; }
+  var yb = q('[name=yearBuilt]'); if (yb) { yb.min = 1800; yb.max = new Date().getFullYear() + 1; }
+  var sqi = q('[name=sqft]'); if (sqi) { sqi.min = 100; sqi.max = 100000; }
+
+  /* ---------- 1. signature (required) ---------- */
+  var agree = q('[name=agree]'), strokes = [], cv, cx;
+  if (agree) {
+    var agCard = agree.closest('.c');
+    var sc = document.createElement('div'); sc.className = 'c bp-sig';
+    sc.innerHTML = '<h2>Sign the agreement *</h2><label>Your full name *</label><input id="bp-nm" autocomplete="name" placeholder="Type your full name">' +
+      '<label>Your signature * <span style="font-weight:400">(draw with your finger or mouse)</span></label><canvas id="bp-cv" aria-label="Signature box"></canvas>' +
+      '<div class="row"><span class="bp-note" id="bp-sgst">Please sign in the box.</span><button type="button" class="clr" id="bp-clr">Clear</button></div>';
+    agCard.parentNode.insertBefore(sc, agCard.nextSibling);
+    cv = q('#bp-cv'); var fit = function () { var b = cv.getBoundingClientRect(); if (!b.width) return; cv.width = b.width; cv.height = b.height; cx = cv.getContext('2d'); cx.lineWidth = 2.5; cx.lineCap = 'round'; cx.lineJoin = 'round'; cx.strokeStyle = '#111'; strokes.forEach(function (s) { cx.beginPath(); cx.moveTo(s[0][0], s[0][1]); s.forEach(function (p) { cx.lineTo(p[0], p[1]); }); cx.stroke(); }); };
+    fit(); window.addEventListener('resize', fit);
+    var cur = null, pos = function (e) { var b = cv.getBoundingClientRect(); return [Math.round(e.clientX - b.left), Math.round(e.clientY - b.top)]; };
+    cv.addEventListener('pointerdown', function (e) { if (!cx) fit(); cv.setPointerCapture(e.pointerId); cur = [pos(e)]; strokes.push(cur); e.preventDefault(); });
+    cv.addEventListener('pointermove', function (e) { if (!cur) return; var p = pos(e), l = cur[cur.length - 1]; if (Math.hypot(p[0] - l[0], p[1] - l[1]) < 3) return; cx.beginPath(); cx.moveTo(l[0], l[1]); cx.lineTo(p[0], p[1]); cx.stroke(); cur.push(p); });
+    var up = function () { if (cur) { cur = null; q('#bp-sgst').textContent = '✓ Signed'; q('#bp-sgst').style.color = '#0f7b55'; } };
+    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+    q('#bp-clr').onclick = function () { strokes = []; if (cx) cx.clearRect(0, 0, cv.width, cv.height); q('#bp-sgst').textContent = 'Please sign in the box.'; q('#bp-sgst').style.color = ''; };
+    var nmAuto = true, nm = q('#bp-nm'); nm.addEventListener('input', function () { nmAuto = false; });
+    document.addEventListener('input', function (e) { if (nmAuto && (e.target.name === 'first' || e.target.name === 'last')) nm.value = [q('[name=first]').value, q('[name=last]').value].join(' ').trim(); });
+  }
+  function sigPath(step) { return strokes.map(function (s) { var pts = s.filter(function (p, k) { return k % step === 0 || k === s.length - 1; }); return 'M' + pts.map(function (p) { return p.join(' '); }).join('L'); }).join(''); }
+
+  /* ---------- 6-8. live availability calendar ---------- */
+  var C = null, A = null, H = [], calOn = false, view = null, pick = { d: '', t: '' };
+  var dateIn = q('[name=date]'), timeIn = q('[name=time]'), dateCard = dateIn && dateIn.closest('.c');
+  var calBox = null;
+  if (dateCard) {
+    calBox = document.createElement('div'); calBox.innerHTML = '<p class="bp-note">Loading available dates…</p>';
+    dateCard.appendChild(calBox);
+  }
+  function holdsFor(d) {
+    var rel = {}; H.forEach(function (h) { if (h.r) rel[h.bid] = 1; });
+    var got = {}; (A && A.got || []).forEach(function (b) { got[b] = 1; });
+    return H.filter(function (h) { return !h.r && h.d === d && !rel[h.bid] && !got[h.bid]; });
+  }
+  function dayInfo(d, exceptBid) {
+    var x = A && A.days && A.days[d]; if (!x) return null;
+    var hs = holdsFor(d).filter(function (h) { return h.bid !== exceptBid; }), gap = (A.gap || 3) * 60;
+    var open = x.open.filter(function (t) { return !hs.some(function (h) { return Math.abs(mins(h.t) - mins(t)) < gap; }); });
+    var left = x.left - hs.length;
+    return left > 0 && open.length ? { open: open, left: left } : null;
+  }
+  function loadHolds() {
+    if (!C || !C.topic) return Promise.resolve([]);
+    return timeout(fetch('https://ntfy.sh/' + encodeURIComponent(C.topic + 's') + '/json?poll=1&since=12h', { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
+      var out = []; t.split('\n').forEach(function (l) { try { var m = JSON.parse(l); if (m.event !== 'message') return; var p = String(m.message || '').split('|'); if (p[0] === 'H' && p.length >= 4) out.push({ d: p[1], t: p[2], bid: p[3], id: m.id, at: m.time }); else if (p[0] === 'R') out.push({ r: 1, bid: p[1] }); } catch (e) { } });
+      return out;
+    }).catch(function () { return null; }), 6000, null).then(function (x) { if (x) H = x; return H; });
+  }
+  function loadAvail() {
+    var tries = [];
+    var repo = C && C.repo; if (!repo) { var m = /^https:\/\/([a-z0-9-]+)\.github\.io\/([^/]+)\//i.exec(BASE); if (m) repo = m[1] + '/' + m[2]; }
+    if (repo) tries.push(function () { return fetch('https://api.github.com/repos/' + repo + '/contents/avail.json?t=' + Date.now(), { headers: { Accept: 'application/vnd.github.raw+json' }, cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }); });
+    tries.push(function () { return fetch(BASE + 'avail.json?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }); });
+    var go = function (k) { if (k >= tries.length) return Promise.resolve(null); return timeout(tries[k]().catch(function () { return null; }), 7000, null).then(function (j) { return j && j.days ? j : go(k + 1); }); };
+    return go(0);
+  }
+  function refresh() { return Promise.all([loadAvail(), loadHolds()]).then(function (r) { if (r[0]) A = r[0]; return A; }); }
+  function drawCal() {
+    if (!calBox || !A) return;
+    var now = new Date(), first = new Date(now.getFullYear(), now.getMonth(), 1);
+    var keys = Object.keys(A.days).sort(); var lastKey = keys[keys.length - 1] || ds(now);
+    var lp = lastKey.split('-'), last = new Date(+lp[0], +lp[1] - 1, 1);
+    if (!view) { var f0 = keys.filter(function (k) { return dayInfo(k); })[0]; view = f0 ? new Date(+f0.slice(0, 4), +f0.slice(5, 7) - 1, 1) : first; }
+    var y = view.getFullYear(), mo = view.getMonth(), start = new Date(y, mo, 1), nd = new Date(y, mo + 1, 0).getDate(), today = ds(now);
+    var h = '<div class="bp-cal"><div class="hd"><button type="button" id="bp-pv" ' + (start <= first ? 'disabled' : '') + ' aria-label="Previous month">‹</button><b>' + start.toLocaleDateString(undefined, { month: 'long', year: 'numeric' }) + '</b><button type="button" id="bp-nx" ' + (start >= last ? 'disabled' : '') + ' aria-label="Next month">›</button></div><div class="bp-g">';
+    ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].forEach(function (w) { h += '<div class="dw">' + w + '</div>'; });
+    for (var e = 0; e < start.getDay(); e++) h += '<div class="d e"></div>';
+    for (var dd = 1; dd <= nd; dd++) {
+      var k = y + '-' + pad(mo + 1) + '-' + pad(dd), inf = dayInfo(k), past = k < today;
+      h += inf ? '<div class="d av' + (pick.d === k ? ' on' : '') + '" data-d="' + k + '">' + dd + '<small>' + (inf.left === 1 ? '1 spot' : 'AVAILABLE') + '</small></div>'
+        : '<div class="d' + (past ? '' : ' x') + '">' + dd + (past ? '' : '<small>UNAVAILABLE</small>') + '</div>';
+    }
+    h += '</div><div class="bp-leg"><span><i style="background:#e9f8ef;border:1px solid #8fd3a8"></i>Available</span><span><i style="background:#f3f4f6;border:1px solid #e1e6ee"></i>Unavailable</span></div>';
+    var inf2 = pick.d && dayInfo(pick.d);
+    if (pick.d && !inf2) { pick = { d: '', t: '' }; }
+    if (pick.d) h += '<label style="margin-top:14px">Choose a start time for ' + esc(longDate(pick.d)) + ' *</label><div class="bp-sl">' + inf2.open.map(function (t) { return '<button type="button" data-t="' + t + '" class="' + (pick.t === t ? 'on' : '') + '">' + t12(t) + '</button>'; }).join('') + '</div>';
+    else h += '<p class="bp-note" style="margin-top:10px">Tap a green date to see the open times.</p>';
+    if (pick.d && pick.t) h += '<div class="bp-pick">✓ ' + esc(longDate(pick.d)) + ' at ' + t12(pick.t) + '</div>';
+    h += '<div class="bp-err" id="bp-calerr"></div></div>';
+    calBox.innerHTML = h;
+    var pv = q('#bp-pv'), nx = q('#bp-nx');
+    if (pv) pv.onclick = function () { view = new Date(y, mo - 1, 1); drawCal(); };
+    if (nx) nx.onclick = function () { view = new Date(y, mo + 1, 1); drawCal(); };
+    [].forEach.call(calBox.querySelectorAll('.d.av'), function (el) { el.onclick = function () { pick = { d: el.dataset.d, t: '' }; var i2 = dayInfo(pick.d); if (i2 && i2.open.length === 1) pick.t = i2.open[0]; setPick(); drawCal(); }; });
+    [].forEach.call(calBox.querySelectorAll('.bp-sl button'), function (el) { el.onclick = function () { pick.t = el.dataset.t; setPick(); drawCal(); }; });
+  }
+  function setPick() {
+    if (!calOn) return;
+    dateIn.value = pick.d;
+    if (timeIn) { var o = timeIn.querySelector('option[data-bp]'); if (!o) { o = document.createElement('option'); o.dataset.bp = '1'; timeIn.appendChild(o); } o.value = pick.t; o.textContent = pick.t ? t12(pick.t) : ''; timeIn.value = pick.t; }
+  }
+  var ready = timeout(fetch(NJ + '?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }), 6000, null)
+    .then(function (j) { C = j && j.topic ? j : null; return refresh(); })
+    .then(function () {
+      if (!calBox) return;
+      if (!A) { calBox.innerHTML = ''; return; } // no live availability published yet: keep the normal date and time boxes
+      calOn = true;
+      [].forEach.call(dateCard.querySelectorAll('.g2'), function (g) { g.style.display = 'none'; });
+      dateIn.required = false; dateIn.removeAttribute('min');
+      var h2 = dateCard.querySelector('h2'); if (h2) h2.textContent = 'Choose your date and time';
+      var want = new URLSearchParams(location.search).get('date'); if (want && dayInfo(want)) { pick = { d: want, t: '' }; view = new Date(+want.slice(0, 4), +want.slice(5, 7) - 1, 1); var i3 = dayInfo(want); if (i3.open.length === 1) pick.t = i3.open[0]; setPick(); }
+      drawCal();
+      setInterval(function () { if (busy || document.hidden) return; refresh().then(drawCal); }, 120000);
+    });
+
+  /* ---------- encryption for the inspector's app ---------- */
+  function seal(obj) {
+    return crypto.subtle.importKey('jwk', { kty: 'EC', crv: 'P-256', x: C.pub.x, y: C.pub.y, ext: true }, { name: 'ECDH', namedCurve: 'P-256' }, false, []).then(function (pub) {
+      return crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveKey']).then(function (eph) {
+        return crypto.subtle.deriveKey({ name: 'ECDH', public: pub }, eph.privateKey, { name: 'AES-GCM', length: 256 }, false, ['encrypt']).then(function (key) {
+          var iv = crypto.getRandomValues(new Uint8Array(12));
+          return crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, new TextEncoder().encode(JSON.stringify(obj))).then(function (ct) {
+            return crypto.subtle.exportKey('jwk', eph.publicKey).then(function (e) { return b64u(new TextEncoder().encode(JSON.stringify({ x: e.x, y: e.y, i: b64u(iv), c: b64u(new Uint8Array(ct)) }))); });
+          });
+        });
+      });
+    });
+  }
+  function ntfy(topic, body) { return fetch('https://ntfy.sh/' + encodeURIComponent(topic), { method: 'POST', body: body, keepalive: body.length < 60000, cache: 'no-store' }); }
+
+  /* ---------- 2. fast submit, one at a time ---------- */
+  var busy = false;
+  function overlay(on, msg) { var o = q('#bp-ov'); if (on) { if (!o) { o = document.createElement('div'); o.id = 'bp-ov'; o.className = 'bp-ov'; document.body.appendChild(o); } o.innerHTML = '<div><span></span>' + esc(msg || 'Booking your inspection…') + '</div>'; } else if (o) o.remove(); }
+  function fail(msg, el) { alert(msg); if (el) { try { el.scrollIntoView({ block: 'center' }); el.focus && el.focus(); } catch (e) { } } }
+  f.onsubmit = async function (e) {
+    e.preventDefault(); if (busy) return;
+    var fd = Object.fromEntries(new FormData(f)); if (fd.website) return;
+    var svc = Object.entries(sel).filter(function (x) { return x[1]; }).map(function (x) { return { serviceId: x[0], addons: x[1] }; });
+    if (!svc.length) return fail('Please choose a service.', q('#svcs'));
+    if (!(fd.address || '').trim() || !(fd.city || '').trim() || !(fd.province || '').trim() || !(fd.postal || '').trim()) return fail('Please enter the complete property address (street, city, province and postal code).', q('[name=address]'));
+    if (!(+fd.sqft >= 100)) return fail('Please enter the square footage of the property.', q('[name=sqft]'));
+    if (!(+fd.yearBuilt >= 1800 && +fd.yearBuilt <= new Date().getFullYear() + 1)) return fail('Please enter the year the home was built.', q('[name=yearBuilt]'));
+    await ready;
+    if (calOn && (!pick.d || !pick.t)) { var ce = q('#bp-calerr'); if (ce) ce.textContent = 'Please choose an available date and time.'; return fail('Please choose an available date and time.', calBox); }
+    if (!calOn && !fd.date) return fail('Please choose a date.', dateIn);
+    if (agree && !agree.checked) return fail('Please tick that you have read and agree to the inspection agreement.', agree);
+    var signer = cv ? q('#bp-nm').value.trim() : ''; if (cv && signer.length < 3) return fail('Please type your full name to sign the agreement.', q('#bp-nm'));
+    if (cv && !strokes.length) return fail('Please sign the agreement in the signature box.', cv);
+    busy = true; var sb = q('#sb'); if (sb) { sb.disabled = true; sb.textContent = 'Booking…'; } overlay(true);
+    try {
+      var bid = rid(14), p = calc();
+      var names = svc.map(function (s) { return CFG.services.find(function (x) { return x.id === s.serviceId; }).name; }).join(', ');
+      if (calOn) { fd.date = pick.d; fd.time = pick.t; }
+      fd.postal = String(fd.postal || '').toUpperCase().trim();
+      var signedAt = new Date().toISOString();
+      var sig = cv ? { n: signer, t: signedAt, w: cv.width, h: cv.height, s: sigPath(1) } : null;
+      var data = Object.assign({ type: 'inspectpro-booking', v: 2, at: signedAt, bid: bid }, fd, { services: svc, serviceNames: names, discount: p.code, quote: p.total, sig: sig }); delete data.website;
+      /* hold the time first so two people can't take it at the same moment */
+      if (calOn && C && C.topic) {
+        await timeout(ntfy(C.topic + 's', 'H|' + pick.d + '|' + pick.t + '|' + bid).catch(function () { }), 5000);
+        await loadHolds();
+        var mine = H.filter(function (h) { return !h.r && h.bid === bid; })[0];
+        if (mine) {
+          var x = A.days[pick.d], gap = (A.gap || 3) * 60, rel = {}, got = {}; H.forEach(function (h) { if (h.r) rel[h.bid] = 1; }); (A.got || []).forEach(function (b) { got[b] = 1; });
+          var before = H.slice(0, H.indexOf(mine)).filter(function (h) { return !h.r && h.d === pick.d && !rel[h.bid] && !got[h.bid]; });
+          var taken = !x || x.open.indexOf(pick.t) < 0 || before.length >= x.left || before.some(function (h) { return Math.abs(mins(h.t) - mins(pick.t)) < gap; });
+          if (taken) {
+            ntfy(C.topic + 's', 'R|' + bid).catch(function () { });
+            overlay(false); busy = false; if (sb) { sb.disabled = false; sb.textContent = 'Request booking'; }
+            pick = { d: pick.d, t: '' }; await refresh(); drawCal();
+            var ce2 = q('#bp-calerr'); if (ce2) ce2.textContent = 'Sorry — that time was just booked by someone else. Please choose another time.';
+            try { calBox.scrollIntoView({ block: 'center' }); } catch (e2) { }
+            return;
+          }
+        }
+      }
+      var lines = ['NEW INSPECTION BOOKING', '', 'Client: ' + fd.first + ' ' + fd.last, 'Email: ' + fd.email, 'Phone: ' + fd.phone,
+        'Property: ' + fd.address + ', ' + fd.city + ', ' + fd.province + ' ' + fd.postal, 'Sq ft: ' + fd.sqft + '   Year built: ' + fd.yearBuilt + (fd.foundation ? '   Foundation: ' + fd.foundation : ''),
+        'Services: ' + names, 'Date: ' + (fd.date ? longDate(fd.date) : '') + (fd.time ? ' at ' + (/^\d\d:\d\d$/.test(fd.time) ? t12(fd.time) : fd.time) : ''), 'Quote: ' + fmt(p.total),
+        'Agent: ' + (fd.agentName || '-') + ' ' + (fd.agentContact || ''), 'Notes: ' + (fd.notes || '-'), 'Agreement: signed online by ' + (sig ? sig.n : fd.first + ' ' + fd.last) + ' on ' + new Date(signedAt).toLocaleString()];
+      var code = null; try { var zs = new Blob([JSON.stringify(data)]).stream().pipeThrough(new CompressionStream('deflate-raw')); code = 'IPBOOKZ:' + b64u(new Uint8Array(await new Response(zs).arrayBuffer())) + ':END'; } catch (e3) { code = 'IPBOOK:' + btoa(unescape(encodeURIComponent(JSON.stringify(data)))) + ':END'; }
+      var text = lines.join('\n') + '\n\n--- InspectPro booking code ---\n' + code;
+      var sent = false;
+      /* straight into the inspector's apps (encrypted) */
+      if (C && C.topic && C.pub) {
+        var step = 1, blob = '';
+        for (var k = 0; k < 6; k++) { if (sig) sig.s = sigPath(step); blob = await seal({ kind: 'booked', bid: bid, at: signedAt, data: data }); if (blob.length < 3900) break; step *= 2; if (k === 4 && sig) { data.sig = { n: sig.n, t: sig.t, w: sig.w, h: sig.h, s: '' }; } }
+        var r = await timeout(ntfy(C.topic + 'd', 'IPN1:' + blob).then(function (x) { return x.ok; }).catch(function () { return false; }), 8000, false);
+        sent = !!r;
+      }
+      /* e-mail copy + phone alert (sent in the background; it keeps going even if the page is closed) */
+      var flat = { _subject: 'New inspection booking – ' + fd.address, _template: 'box', _captcha: 'false', _replyto: fd.email, Name: fd.first + ' ' + fd.last, Email: fd.email, Phone: fd.phone, Property: fd.address + ', ' + fd.city + ', ' + fd.province + ' ' + fd.postal, 'Square feet': fd.sqft, 'Year built': fd.yearBuilt, Services: names, Date: lines[8].slice(6), Quote: fmt(p.total), Agent: (fd.agentName || '') + ' ' + (fd.agentContact || ''), Notes: fd.notes || '', Agreement: lines[12].slice(11), 'InspectPro code': code };
+      try { var wh = window.ipWebhook ? window.ipWebhook(data) : ''; if (wh) flat._webhook = wh; } catch (e4) { }
+      var mailTo = CFG.email || (C && C.email);
+      if (CFG.mode === 'endpoint' && CFG.endpoint) { try { var r3 = await timeout(fetch(CFG.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(Object.assign({}, data, { _subject: flat._subject, message: text, code: code })) }), 12000, null); sent = sent || !!(r3 && r3.ok); } catch (e5) { } }
+      else if (mailTo && CFG.mode !== 'mailto') {
+        var u = 'https://formsubmit.co/ajax/' + encodeURIComponent(mailTo), qs = new URLSearchParams(); Object.keys(flat).forEach(function (k2) { qs.append(k2, flat[k2]); });
+        var fp = fetch(u, { method: 'POST', mode: 'no-cors', keepalive: qs.toString().length < 60000, body: qs }).then(function () { return true; }).catch(function () { return false; });
+        if (!sent) sent = await timeout(fp, 15000, true);
+      }
+      overlay(false);
+      var P = CFG.pay || {}, pay = [];
+      if (P.stripe) pay.push('<a class="btn" target="_blank" rel="noopener" href="' + P.stripe + '">Pay deposit by card</a>');
+      if (P.paypal) pay.push('<a class="btn o" target="_blank" rel="noopener" href="https://paypal.me/' + P.paypal + '/' + p.total + CFG.currency + '">PayPal</a>');
+      var when = fd.date ? longDate(fd.date) + (fd.time ? ' at ' + (/^\d\d:\d\d$/.test(fd.time) ? t12(fd.time) : fd.time) : '') : '';
+      var sum = '<table class="bp-sum"><tr><td>Date</td><td><b>' + esc(when) + '</b></td></tr><tr><td>Property</td><td>' + esc(fd.address + ', ' + fd.city) + '</td></tr><tr><td>Service</td><td>' + esc(names) + '</td></tr>' + (CFG.showPrices ? '<tr><td>Estimated total</td><td>' + fmt(p.total) + '</td></tr>' : '') + '<tr><td>Agreement</td><td>✓ Signed by ' + esc(sig ? sig.n : fd.first + ' ' + fd.last) + '</td></tr></table>';
+      var fb = sent ? '' : '<p>We could not reach our booking system. Please send your booking with this button so we get it:</p><a class="btn" target="_top" href="mailto:' + esc(mailTo) + '?subject=' + encodeURIComponent(flat._subject) + '&body=' + encodeURIComponent(text) + '">Send my booking by e-mail</a>' + (CFG.phone ? '<p>Or call <a href="tel:' + esc(CFG.phone) + '">' + esc(CFG.phone) + '</a>.</p>' : '');
+      document.getElementById('m').innerHTML = '<div class="c ok"><h2>' + (sent ? '✓ Your inspection is booked' : 'Almost done') + '</h2><p>' + (sent ? 'Thank you, ' + esc(fd.first) + '! We have your booking and signed agreement. ' + esc(CFG.company) + ' will e-mail you to confirm the details.' : '') + '</p>' + sum + fb + (pay.length ? '<p>' + pay.join('') + '</p>' : '') + '</div>';
+      try { window.scrollTo(0, 0); } catch (e6) { }
+    } catch (err) {
+      overlay(false); busy = false; if (sb) { sb.disabled = false; sb.textContent = 'Request booking'; }
+      alert('Something went wrong while sending your booking. Please try again, or call us.');
+    }
+  };
+};
+const SIGN2_PAGE = "<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta name=\"robots\" content=\"noindex,nofollow\">\n<title>Sign your inspection agreement<\/title>\n<style>\n*{box-sizing:border-box}body{margin:0;font:16px/1.55 \"Open Sans\",\"Segoe UI\",system-ui,sans-serif;color:#2b2f36;background:#f2f4f6}\nheader{background:#2e6896;color:#fff;padding:18px 20px}header h1{margin:0;font-size:22px;font-weight:600}header p{margin:2px 0 0;opacity:.9}\nmain{max-width:820px;margin:0 auto;padding:16px}.c{background:#fff;border:1px solid #dfe3e8;border-radius:4px;padding:18px 20px;margin-bottom:14px}\n.doc{max-height:55vh;overflow:auto;border:1px solid #e3e7ec;padding:14px 18px;font-size:14.5px}.doc h2{font-size:18px}.doc h3{font-size:15px;color:#0b1f3a}\nlabel{display:block;font-weight:600;font-size:13px;color:#5b6780;margin:12px 0 4px}input[type=text]{width:100%;padding:11px;border:1px solid #cfd5dc;border-radius:3px;font:16px inherit}\ncanvas{width:100%;height:170px;border:2px dashed #cfd5dc;border-radius:4px;background:#fff;touch-action:none;display:block}\n.chk{display:flex;gap:10px;align-items:flex-start;font-weight:600;color:#2b2f36;font-size:15px}.chk input{width:22px;height:22px;flex:none}\n.btn{display:inline-block;background:#e0661b;color:#fff;border:0;border-radius:3px;padding:14px 24px;font:700 15px sans-serif;text-transform:uppercase;letter-spacing:.04em;cursor:pointer;text-decoration:none;margin:4px 6px 4px 0}.btn.o{background:#fff;color:#2e6896;border:2px solid #2e6896}.btn:disabled{opacity:.6}\n.muted{color:#6f7782;font-size:13px}.err{color:#d0342c}.ok h2{color:#3d8b40}textarea{width:100%;font:12px monospace;height:90px}.lock{font-size:13px;color:#3d8b40;margin-top:6px}\n@media print{header,.noprint{display:none}.doc{max-height:none;border:0}}\n<\/style><\/head><body>\n<header><h1 id=\"co\">Inspection agreement<\/h1><p id=\"sub\"><\/p><\/header>\n<main id=\"m\"><div class=\"c\"><p>Opening your agreement\u2026<\/p><\/div><\/main>\n<script>\nconst $=id=>document.getElementById(id);\nconst unb64u=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');s+='==='.slice((s.length+3)%4);return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};\nconst unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));\nconst b64u=b=>{const u=new Uint8Array(b);let s='';for(let k=0;k<u.length;k++)s+=String.fromCharCode(u[k]);return btoa(s).replace(/\\+/g,'-').replace(/\\//g,'_').replace(/=+$/,'')};\nasync function pack(o){return b64u(await new Response(new Blob([JSON.stringify(o)]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer())}\nconst esc=s=>String(s||'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c]));\nconst clean=h=>{const d=new DOMParser().parseFromString(h,'text/html');d.querySelectorAll('script,iframe,object,embed,style,link,meta').forEach(x=>x.remove());d.querySelectorAll('*').forEach(el=>[...el.attributes].forEach(a=>{if(/^on/i.test(a.name)||/javascript:/i.test(a.value))el.removeAttribute(a.name)}));return d.body.innerHTML};\nconst BASE=location.href.split('#')[0].replace(/sign\\/(index\\.html)?(\\?.*)?$/,'');\nconst gh=/^https:\\/\\/([a-z0-9-]+)\\.github\\.io\\/([^/]+)\\//i.exec(BASE);\nasync function getJSON(rel){\n  try{const r=await fetch(BASE+rel+'?v='+Date.now(),{cache:'no-store'});if(r.ok)return await r.json()}catch(e){}\n  if(gh){try{const r=await fetch(`https://api.github.com/repos/${gh[1]}/${gh[2]}/contents/${rel}?t=${Date.now()}`,{headers:{Accept:'application/vnd.github.raw+json'},cache:'no-store'});if(r.ok)return await r.json()}catch(e){}}\n  return null;\n}\nasync function open(id,key){\n  const E=await getJSON('c/'+id+'.json');if(!E)throw new Error('missing');\n  const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(key),'PBKDF2',false,['deriveKey']);\n  const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:unb64(E.salt),iterations:E.iter,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);\n  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(E.iv)},k,unb64(E.data));\n  return JSON.parse(await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text());\n}\nasync function seal(C,obj){\n  const pub=await crypto.subtle.importKey('jwk',{kty:'EC',crv:'P-256',x:C.pub.x,y:C.pub.y,ext:true},{name:'ECDH',namedCurve:'P-256'},false,[]);\n  const eph=await crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveKey']);\n  const key=await crypto.subtle.deriveKey({name:'ECDH',public:pub},eph.privateKey,{name:'AES-GCM',length:256},false,['encrypt']);\n  const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(obj)));\n  const e=await crypto.subtle.exportKey('jwk',eph.publicKey);return b64u(new TextEncoder().encode(JSON.stringify({x:e.x,y:e.y,i:b64u(iv),c:b64u(ct)})));\n}\n(async()=>{\n  const h=location.hash.slice(1);const m=/^([a-z0-9]{4,12})[.\\-]([A-Za-z0-9]{6,32})$/.exec(h);\n  let D;try{if(!m)throw 0;D=await open(m[1],m[2])}catch(e){$('m').innerHTML='<div class=\"c err\">This signing link is incomplete, expired or still being prepared. Please wait a minute and refresh the page, or ask your inspector to send it again.<\/div>';return}\n  $('co').textContent=D.co+' \u2013 Inspection agreement';$('sub').textContent=D.ad+(D.dt?' \u00b7 '+D.dt:'');document.title='Sign: '+D.ad;\n  $('m').innerHTML=`<div class=\"c\"><p>Hi ${esc(D.n)}, please read the agreement for your inspection at <b>${esc(D.ad)}<\/b>${D.t?` (fee <b>${esc(D.t)}<\/b>)`:''}, then sign below.<\/p><div class=\"doc\">${clean(D.h)}<\/div><p class=\"lock\">\ud83d\udd12 Private link \u2014 only you can open this agreement.<\/p><\/div>\n  <div class=\"c noprint\"><label class=\"chk\"><input type=\"checkbox\" id=\"ok\"> I have read and agree to this inspection agreement.<\/label>\n  <label>Your full name<\/label><input type=\"text\" id=\"nm\" value=\"${esc(D.n)}\" autocomplete=\"name\">\n  <label>Signature (draw with your finger or mouse)<\/label><canvas id=\"cv\"><\/canvas><button class=\"btn o\" style=\"padding:6px 12px;margin-top:6px\" onclick=\"clr()\">Clear<\/button>\n  <p id=\"msg\" class=\"err\"><\/p><button class=\"btn\" id=\"go\" onclick=\"done()\">Sign &amp; send<\/button><\/div>`;\n  const cv=$('cv');const r=()=>{const b=cv.getBoundingClientRect();cv.width=b.width;cv.height=b.height};r();\n  const x=cv.getContext('2d');x.lineWidth=2.5;x.lineCap='round';x.lineJoin='round';let strokes=[],cur=null;\n  const pos=e=>{const b=cv.getBoundingClientRect();return[Math.round(e.clientX-b.left),Math.round(e.clientY-b.top)]};\n  cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);cur=[pos(e)];strokes.push(cur)};\n  cv.onpointermove=e=>{if(!cur)return;const p=pos(e),l=cur[cur.length-1];if(Math.hypot(p[0]-l[0],p[1]-l[1])<2.5)return;x.beginPath();x.moveTo(...l);x.lineTo(...p);x.stroke();cur.push(p)};\n  cv.onpointerup=()=>cur=null;\n  window.clr=()=>{strokes=[];x.clearRect(0,0,cv.width,cv.height)};\n  let busy=false;\n  window.done=async()=>{if(busy)return;const mm=$('msg');if(!$('ok').checked){mm.textContent='Please tick \u201cI agree\u201d.';return}\n    const nm=$('nm').value.trim();if(!nm){mm.textContent='Please type your full name.';return}if(!strokes.length){mm.textContent='Please sign in the box.';return}\n    busy=true;$('go').disabled=true;$('go').textContent='Sending\u2026';\n    const path=step=>strokes.map(s=>'M'+s.filter((p,k)=>k%step===0||k===s.length-1).map(p=>p.join(' ')).join('L')).join('');\n    const t=new Date().toISOString();\n    const code=await pack({v:1,id:D.id,o:D.o,a:D.a,n:nm,t,s:path(1),w:cv.width,h:cv.height});\n    const body=`I, ${nm}, have read and agree to the inspection agreement for ${D.ad}.\\n\\nSigned online on ${new Date().toLocaleString()}.\\n\\n--- Signature code (please keep) ---\\nIPSIGNED:${code}:END`;\n    let sent=false;\n    try{const C=await getJSON('notify.json');if(C&&C.topic&&C.pub){let blob='';for(let st=1;st<=16;st*=2){blob=await seal(C,{kind:'signed',id:D.id,a:D.a,n:nm,t,s:path(st),w:cv.width,h:cv.height});if(blob.length<3900)break}\n      const r=await fetch('https://ntfy.sh/'+encodeURIComponent(C.topic+'d'),{method:'POST',body:'IPS1:'+blob,cache:'no-store'});sent=r.ok}}catch(e){}\n    const mail=`mailto:${D.ce}?subject=${encodeURIComponent('Signed inspection agreement \u2013 '+D.ad)}&body=${encodeURIComponent(body)}`;\n    const sig=`<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 ${cv.width} ${cv.height}\" style=\"max-width:420px;width:100%;border-bottom:1px solid #999\"><path d=\"${path(1)}\" fill=\"none\" stroke=\"#111\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><\/svg>`;\n    document.querySelector('.noprint').outerHTML=`<div class=\"c ok\"><h2>${sent?'\u2713 Signed and sent':'\u2713 Signed \u2014 one last step'}<\/h2>${sent?`<p>Thank you, ${esc(nm)}. ${esc(D.co)} has received your signed agreement.<\/p>`:`<p>Press the button to send your signed agreement to ${esc(D.co)}.<\/p><a class=\"btn\" href=\"${mail}\">Send to ${esc(D.ce||'inspector')}<\/a><p class=\"muted\">If your email app doesn't open, copy the text below and email it to ${esc(D.ce)}${D.cp?' or text it to '+esc(D.cp):''}.<\/p><textarea readonly onclick=\"this.select()\">${esc(body)}<\/textarea>`}\n      <p><b>Signed by:<\/b> ${esc(nm)} \u00b7 ${new Date(t).toLocaleString()}<\/p>${sig}<p class=\"noprint\"><button class=\"btn o\" onclick=\"print()\">Print or save a copy<\/button><\/p><\/div>`;\n    if(!sent)location.href=mail};\n})();\n<\/script><\/body><\/html>\n";
+const CAL_PAGE = "<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>Inspection availability<\/title>\n<style>\n*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif;background:#f3f5f9;color:#14213d}\n.w{max-width:760px;margin:0 auto;padding:14px}.c{background:#fff;border:1px solid #dfe4ec;border-radius:8px;padding:16px 18px}\nh1{font-size:22px;margin:4px 0 2px}.sub{color:#5b6780;margin:0 0 12px;font-size:14px}\n.hd{display:flex;align-items:center;justify-content:space-between;margin:4px 0 10px}.hd b{font-size:18px}.hd button{background:#fff;border:1px solid #cfd6e2;border-radius:6px;width:42px;height:38px;font-size:18px;cursor:pointer}.hd button:disabled{opacity:.3;cursor:default}\n.g{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.dw{font-size:12px;text-align:center;color:#5b6780;font-weight:700}\n.d{border:1px solid #e1e6ee;border-radius:6px;min-height:56px;padding:5px 2px;text-align:center;background:#f3f4f6;color:#9aa3b2;font-size:15px;text-decoration:none;display:block}\n.d small{display:block;font-size:10px;font-weight:700;letter-spacing:.02em}.d.av{background:#e9f8ef;border-color:#8fd3a8;color:#0f5132}.d.av:hover{border-color:#0f7b55;background:#d6f2e1}.d.x small{color:#b42318}.d.e{background:transparent;border:0}\n.leg{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:#5b6780;margin-top:10px}.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}\n.btn{display:inline-block;background:#2e6896;color:#fff;border-radius:6px;padding:12px 20px;font-weight:700;text-decoration:none;margin-top:12px}.muted{color:#5b6780;font-size:13px}\n<\/style><\/head><body><div class=\"w\"><div class=\"c\" id=\"app\"><p>Loading availability\u2026<\/p><\/div><\/div>\n<script>\nconst BASE=location.href.split(/[?#]/)[0].replace(/[^/]*$/,'');\nconst gh=/^https:\\/\\/([a-z0-9-]+)\\.github\\.io\\/([^/]+)\\//i.exec(BASE);\nconst pad=n=>(n<10?'0':'')+n,ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),mins=t=>+t.slice(0,2)*60+ +t.slice(3,5);\nconst t12=t=>{const h=+t.slice(0,2);return((h+11)%12+1)+':'+t.slice(3,5)+' '+(h<12?'AM':'PM')};\nconst esc=s=>String(s==null?'':s).replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c]));\nlet A=null,H=[],view=null;\nasync function j(rel,api){try{if(gh&&api){const r=await fetch(`https://api.github.com/repos/${gh[1]}/${gh[2]}/contents/${rel}?t=${Date.now()}`,{headers:{Accept:'application/vnd.github.raw+json'},cache:'no-store'});if(r.ok)return await r.json()}}catch(e){}\n  try{const r=await fetch(BASE+rel+'?v='+Date.now(),{cache:'no-store'});if(r.ok)return await r.json()}catch(e){}return null}\nasync function load(){\n  const [a,c]=await Promise.all([j('avail.json',1),j('notify.json')]);if(a)A=a;\n  if(c&&c.topic){try{const t=await (await fetch('https://ntfy.sh/'+encodeURIComponent(c.topic+'s')+'/json?poll=1&since=12h',{cache:'no-store'})).text();const out=[];\n    t.split('\\n').forEach(l=>{try{const m=JSON.parse(l);if(m.event!=='message')return;const p=String(m.message||'').split('|');if(p[0]==='H'&&p.length>=4)out.push({d:p[1],t:p[2],bid:p[3]});else if(p[0]==='R')out.push({r:1,bid:p[1]})}catch(e){}});H=out}catch(e){}}\n}\nfunction info(d){const x=A&&A.days&&A.days[d];if(!x)return null;const rel={},got={};H.forEach(h=>{if(h.r)rel[h.bid]=1});(A.got||[]).forEach(b=>got[b]=1);\n  const hs=H.filter(h=>!h.r&&h.d===d&&!rel[h.bid]&&!got[h.bid]),gap=(A.gap||3)*60;const open=x.open.filter(t=>!hs.some(h=>Math.abs(mins(h.t)-mins(t))<gap));const left=x.left-hs.length;return left>0&&open.length?{open,left}:null}\nfunction draw(){\n  const el=document.getElementById('app');if(!A){el.innerHTML='<p>Availability is not published yet. Please check back soon.<\/p>';return}\n  const now=new Date(),first=new Date(now.getFullYear(),now.getMonth(),1);const keys=Object.keys(A.days).sort();const lk=keys[keys.length-1]||ds(now);const last=new Date(+lk.slice(0,4),+lk.slice(5,7)-1,1);\n  if(!view)view=first;const y=view.getFullYear(),mo=view.getMonth(),start=new Date(y,mo,1),nd=new Date(y,mo+1,0).getDate(),today=ds(now);\n  const book=A.book||'';let h=`<h1>${esc(A.co||'Inspection')} availability<\/h1><p class=\"sub\">Green dates have open times. ${book?'Tap a green date to book it.':''}<\/p>\n  <div class=\"hd\"><button id=\"pv\" ${start<=first?'disabled':''} aria-label=\"Previous month\">\u2039<\/button><b>${start.toLocaleDateString(undefined,{month:'long',year:'numeric'})}<\/b><button id=\"nx\" ${start>=last?'disabled':''} aria-label=\"Next month\">\u203a<\/button><\/div><div class=\"g\">`;\n  ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].forEach(w=>h+=`<div class=\"dw\">${w}<\/div>`);for(let e=0;e<start.getDay();e++)h+='<div class=\"d e\"><\/div>';\n  for(let dd=1;dd<=nd;dd++){const k=`${y}-${pad(mo+1)}-${pad(dd)}`,i=info(k),past=k<today;\n    h+=i?`<a class=\"d av\" ${book?`href=\"${esc(book)}${book.includes('?')?'&':'?'}date=${k}\" target=\"_top\"`:''} title=\"${i.open.map(t12).join(', ')}\">${dd}<small>${i.left===1?'1 SPOT':'AVAILABLE'}<\/small><\/a>`:`<div class=\"d${past?'':' x'}\">${dd}${past?'':'<small>UNAVAILABLE<\/small>'}<\/div>`}\n  h+=`<\/div><div class=\"leg\"><span><i style=\"background:#e9f8ef;border:1px solid #8fd3a8\"><\/i>Available<\/span><span><i style=\"background:#f3f4f6;border:1px solid #e1e6ee\"><\/i>Unavailable<\/span><\/div>${book?`<a class=\"btn\" href=\"${esc(book)}\" target=\"_top\">Book an inspection<\/a>`:''}<p class=\"muted\">Updated ${new Date(A.at).toLocaleString()} \u00b7 refreshes automatically<\/p>`;\n  el.innerHTML=h;const pv=document.getElementById('pv'),nx=document.getElementById('nx');if(pv)pv.onclick=()=>{view=new Date(y,mo-1,1);draw()};if(nx)nx.onclick=()=>{view=new Date(y,mo+1,1);draw()};\n}\nload().then(draw);setInterval(()=>{if(!document.hidden)load().then(draw)},120000);\n<\/script><\/body><\/html>\n";
+const PAGES_VER = 'f2b12a2194';
+
+/* ---------- small helpers ---------- */
+const t12 = t => { const h = +t.slice(0, 2); return ((h + 11) % 12 + 1) + ':' + t.slice(3, 5) + ' ' + (h < 12 ? 'AM' : 'PM'); };
+const hmMin = t => +String(t).slice(0, 2) * 60 + +String(t).slice(3, 5);
+const dKey = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const dParse = s => new Date(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10));
+function bkTime(d) { const t = String(d?.time || ''); if (/^\d\d:\d\d$/.test(t)) return t; return /Midday/.test(t) ? '12:00' : /Afternoon/.test(t) ? '14:00' : (availCfg().slots[0] || DB.company.availability?.start || '09:00'); }
+function bkSigSvg(s) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${+s.w || 600} ${+s.h || 170}" width="${+s.w || 600}" height="${+s.h || 170}"><rect width="100%" height="100%" fill="#fff"/><path d="${String(s.s || '').replace(/[^MLml0-9 .,-]/g, '')}" fill="none" stroke="#111" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  return 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svg)));
+}
+
+/* ---------- availability rules ---------- */
+function availCfg() {
+  const A = DB.avail ||= {};
+  if (A.max == null) A.max = 2;
+  if (!Array.isArray(A.slots)) A.slots = ['09:00', '13:00'];
+  if (!Array.isArray(A.days)) A.days = (DB.company.availability?.days || [1, 2, 3, 4, 5, 6]).slice();
+  if (A.gap == null) A.gap = 3;
+  if (A.lead == null) A.lead = 1;
+  if (A.horizon == null) A.horizon = 90;
+  A.blocked ||= {}; A.daySlots ||= {};
+  return A;
+}
+const isBooking = i => !i.deleted && !i.cancelled && !i.quote;
+function dayBookings(ds, exceptId) { return liveInspections().filter(i => isBooking(i) && i.id !== exceptId && dayOf(i.datetime) === ds).sort(byDate); }
+function dayPlan(ds) {
+  const A = availCfg(); const custom = Array.isArray(A.daySlots[ds]);
+  const work = A.days.includes(dParse(ds).getDay());
+  const slots = (custom ? A.daySlots[ds] : work ? A.slots : []).slice().sort();
+  return { blocked: !!A.blocked[ds], custom, work, slots };
+}
+function dayState(ds) {
+  const A = availCfg(); const plan = dayPlan(ds); const books = dayBookings(ds);
+  const left = Math.max(0, (+A.max || 2) - books.length);
+  const open = plan.blocked ? [] : plan.slots.filter(t => !books.some(b => Math.abs(hmMin(b.datetime.slice(11, 16)) - hmMin(t)) < (+A.gap || 0) * 60));
+  return { plan, books, left, open: left > 0 ? open : [], bookable: !plan.blocked && left > 0 && open.length > 0 };
+}
+function bookUrl() { return (DB.website && DB.website.bookUrl) || 'https://dvpropertyinspections-blip.github.io/inspectpro/booking.html'; }
+function availCompute() {
+  const A = availCfg(); const days = {}; const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + (+A.lead || 0));
+  for (let k = 0; k <= (+A.horizon || 90); k++) { const ds = dKey(d); const s = dayState(ds); if (s.bookable) days[ds] = { open: s.open, left: s.left }; d.setDate(d.getDate() + 1); }
+  const got = DB.inspections.filter(i => /^bk/.test(i.id) && Date.now() - Date.parse(i.created || i.datetime || 0) < 4 * 864e5).map(i => i.id.slice(2)).slice(-60);
+  return { v: 1, co: DB.company.name, book: bookUrl(), max: +A.max || 2, gap: +A.gap || 0, lead: +A.lead || 0, days, got, at: new Date().toISOString() };
+}
+
+/* ---------- publish to the portal site ---------- */
+async function portalPut(path, text, msg) {
+  const br = DB.portal.branch || 'main';
+  for (let n = 0; n < 2; n++) {
+    const ex = await portalGH('GET', `contents/${path}?ref=${br}`).catch(() => null);
+    try { return await portalGH('PUT', `contents/${path}`, { message: msg, content: u8b64(new TextEncoder().encode(text)), branch: br, ...(ex?.sha ? { sha: ex.sha } : {}) }); }
+    catch (e) { if (n || !/sha|409|conflict|does not match/i.test(e.message || '')) throw e; }
+  }
+}
+async function ensurePortalPages() {
+  if ((DB.availPub || {}).pv === PAGES_VER) return;
+  await portalPut('sign/index.html', SIGN2_PAGE, 'Signing page');
+  await portalPut('calendar.html', CAL_PAGE, 'Availability calendar page');
+  DB.availPub = { ...(DB.availPub || {}), pv: PAGES_VER }; save();
+}
+let availBusy = false, availTimer = null;
+async function availPublish(force) {
+  if (!portalOn() || availBusy || !navigator.onLine) return;
+  const j = availCompute(); const key = fnv(JSON.stringify({ ...j, at: 0 }));
+  if (!force && DB.availPub?.key === key && DB.availPub?.pv === PAGES_VER) return;
+  availBusy = true;
+  try {
+    await ensurePortalPages();
+    await portalPut('avail.json', JSON.stringify(j), 'Availability update');
+    DB.availPub = { ...(DB.availPub || {}), key, at: new Date().toISOString(), err: '' }; save();
+    if (force) toast('Website availability updated');
+  } catch (e) { DB.availPub = { ...(DB.availPub || {}), err: e.message || String(e) }; if (force) toast('Could not update the website: ' + (e.message || e), 'err'); }
+  finally { availBusy = false; if (UI.avm) avmDraw(); }
+}
+function availSoon() { clearTimeout(availTimer); availTimer = setTimeout(() => availPublish(), 3000); }
+setTimeout(() => availPublish(), 6000);
+setInterval(() => { if (!document.hidden || !M) availPublish(); }, 20000);
+
+/* booking alert settings now also tell the web pages where the availability file is */
+notifyPublishConfig = async function () {
+  const N = DB.notify;
+  const body = JSON.stringify({ topic: N.topic, pub: { x: N.pub.x, y: N.pub.y }, email: N.emailOn === false ? '' : (N.email || DB.company.email || ''), company: DB.company.name, repo: (DB.portal.repo || '').trim().replace(/^https?:\/\/github\.com\//i, '').replace(/\/+$/, '') }, null, 1);
+  await portalPut('notify.json', body, 'Booking alert settings');
+};
+setTimeout(() => { const G = DB.migr ||= {}; if (!G.nrepo && notifyOn() && portalOn() && navigator.onLine) notifyPublishConfig().then(() => { G.nrepo = 1; save(); }).catch(() => { }); }, 8000);
+
+/* ---------- bookings that arrive from the website ---------- */
+function bkFix(i, d) {
+  d = d || {};
+  if (d.sig && d.sig.n && !i.agreementSigned) {
+    const a = agreementsFor(i)[0];
+    i.agreementSigned = { name: d.sig.n, at: d.sig.t || d.at || new Date().toISOString(), sig: d.sig.s ? bkSigSvg(d.sig) : '', agreement: a?.name || 'Inspection agreement', html: a ? mergeHTML(i, agreementHTML(a)) : '', remote: true, via: 'online booking' };
+    logEv(i, `Agreement signed online by ${d.sig.n} when booking`);
+  }
+  const others = dayBookings(dayOf(i.datetime), i.id); const A = availCfg();
+  const clash = others.find(o => Math.abs(hmMin(o.datetime.slice(11, 16)) - hmMin(i.datetime.slice(11, 16))) < (+A.gap || 0) * 60);
+  if (others.length >= (+A.max || 2) || clash || A.blocked[dayOf(i.datetime)]) {
+    i.conflict = others.length >= (+A.max || 2) ? `This day already had ${others.length} inspection(s) (your limit is ${A.max}).` : clash ? `Overlaps with ${fmtTime(clash.datetime)} ${clash.address}.` : 'This day is blocked in your availability.';
+    i.confirmed = false;
+  }
+  return i;
+}
+const _bnImport2 = bnImport;
+bnImport = function (p) {
+  const i = _bnImport2(p);
+  if (i) { bkFix(i, p.data || {}); save(); availSoon(); if (i.conflict) setTimeout(() => bnAlert('Check this booking', `${i.address}: ${i.conflict}`, '#/inspection/' + i.id), 400); }
+  return i;
+};
+/* signed contracts that come back from the short signing page */
+const _bnHandle2 = bnHandle;
+bnHandle = async function (msg) {
+  const m = msg && msg.event === 'message' && /IPS1:([A-Za-z0-9_-]+)/.exec(msg.message || '');
+  if (!m) return _bnHandle2(msg);
+  if (!msg.id || bnSeen.has(msg.id)) return; bnMark(msg.id); if (!notifyOn()) return;
+  let p; try { p = await bnDecrypt(m[1]); } catch (e) { return; }
+  if (p.kind !== 'signed') return; const i = insp(p.id); if (!i) return;
+  if (i.agreementSigned && i.agreementSigned.at === p.t) return;
+  i.agreementSigned = { name: p.n, at: p.t, sig: p.s ? bkSigSvg(p) : '', agreement: i.contractSent?.agreement || p.a || 'Inspection agreement', html: i.contractSent?.html || '', remote: true, via: 'signing link' };
+  logEv(i, `Contract signed online by ${p.n}`); save(); render();
+  bnAlert('Contract signed', `${p.n} signed the agreement for ${i.address}`, '#/inspection/' + i.id);
+};
+
+/* ---------- warnings in the inspection form ---------- */
+const _livePrice2 = livePrice;
+livePrice = function () {
+  const r = _livePrice2.apply(this, arguments);
+  try {
+    const w = $('#availWarn'); const i = readForm(); if (!w || !i.datetime) return r; const A = availCfg(); const ds = dayOf(i.datetime);
+    const others = dayBookings(ds, i.id); const msgs = [];
+    if (others.length >= (+A.max || 2)) msgs.push(`This day already has ${others.length} inspection${others.length === 1 ? '' : 's'} — your limit is ${A.max} a day.`);
+    if (A.blocked[ds]) msgs.push('You blocked this day in your availability.');
+    if (msgs.length) w.insertAdjacentHTML('beforeend', msgs.map(m => `<p class="warn-note">${esc(m)}</p>`).join(''));
+  } catch (e) { }
+  return r;
+};
+
+/* ---------- booking page: add the live calendar, signature, required fields, fast submit ---------- */
+const _bookingPageB2 = bookingPage;
+bookingPage = function () {
+  const h = _bookingPageB2.apply(this, arguments); if (!portalOn()) return h;
+  return h.replace(/<\/script><\/body><\/html>\s*$/, () => `\n(${BOOK_PLUS.toString()})(${JSON.stringify(portalBase() + 'notify.json')});\n<\/script></body></html>`);
+};
+
+/* ---------- short private contract links ---------- */
+const _emailContract2 = emailContract;
+emailContract = async function (id, agId) {
+  if (!portalOn()) return _emailContract2(id, agId);
+  const i = insp(id); const a = DB.agreements.find(x => x.id === agId) || agreementsFor(i)[0]; if (!a) return toast('No contract found', 'err');
+  const c = contact(i.clients?.[0]); if (!c?.email) { toast('Add the client\'s email address first', 'err'); return; }
+  toast('Creating a short, private signing link…', 'info');
+  const html = mergeHTML(i, agreementHTML(a));
+  const D = { v: 1, id: i.id, o: i.orderId || '', a: a.name, h: html, co: DB.company.name, ce: DB.company.email || '', cp: DB.company.phone || '', n: cname(c), ad: fullAddr(i), dt: fmtDT(i.datetime), t: money(pricing(i).total) };
+  const cid = randCode(6, 'abcdefghijkmnpqrstuvwxyz23456789'), key = randCode(10, 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789');
+  try {
+    const iter = 150000; const enc = await encryptU8(await deflateU8(JSON.stringify(D)), key, iter);
+    await ensurePortalPages();
+    await portalPut(`c/${cid}.json`, JSON.stringify({ v: 1, salt: enc.salt, iv: enc.iv, iter, data: u8b64(enc.data) }), 'Contract for signature');
+  } catch (e) { toast('Could not make the short link (' + (e.message || e) + ') — using the long link', 'err'); return _emailContract2(id, agId); }
+  i.signLink = `${portalBase()}sign/#${cid}.${key}`; i.signShort = cid;
+  i.contractSent = { at: new Date().toISOString(), agreement: a.name, html }; logEv(i, 'Contract sent for e-signature'); save();
+  closeModal(); commsModal(id, 'Contract for Signature');
+  setTimeout(() => { const m = $('.modal-b'); if (m) m.insertAdjacentHTML('beforeend', `<p class="sm"><b>Signing link</b> (also in the message): <span class="mono">${esc(i.signLink)}</span><br><button class="link" onclick="navigator.clipboard?.writeText(insp('${id}').signLink);toast('Link copied')">Copy link</button> · <button class="link" onclick="openExternal(insp('${id}').signLink)">Preview</button></p><p class="muted sm">Private link: the agreement is encrypted and only opens with this link. When the client signs, the signed agreement comes into InspectPro automatically${notifyOn() ? '' : ' (turn on Settings → Booking alerts for this; until then the client e-mails you a code)'}.</p>`); }, 60);
+};
+
+/* ---------- template search ---------- */
+function tplSearch(q, lim) {
+  const words = String(q || '').toLowerCase().split(/\s+/).filter(Boolean); if (!words.length || q.trim().length < 2) return [];
+  const hit = s => { s = String(s || '').toLowerCase(); return words.every(w => s.includes(w)); };
+  const a = [], b = [], c = [], d = [];
+  DB.templates.forEach(t => {
+    if (hit(t.name)) a.push({ h: `#/templates/${t.id}/0.0`, t: t.name, s: `Template · ${t.sections.length} sections` });
+    t.sections.forEach((s, si) => {
+      if (hit(s.name) || hit(t.name + ' ' + s.name) && !hit(t.name)) b.push({ h: `#/templates/${t.id}/${si}.0`, t: s.name, s: `Section · ${t.name}` });
+      s.items.forEach((it, ii) => {
+        if (hit(it.name) || hit(s.name + ' ' + it.name) && !hit(s.name)) c.push({ h: `#/templates/${t.id}/${si}.${ii}`, t: it.name, s: `Item · ${t.name} › ${s.name}` });
+        it.comments.forEach((cm, ci) => { if (hit(cm.title) || hit(cm.title + ' ' + cm.text)) d.push({ h: `#/templates/${t.id}/${si}.${ii}.${ci}`, t: cm.title, s: `Comment · ${t.name} › ${s.name} › ${it.name}` }); });
+      });
+    });
+  });
+  return [...a, ...b, ...c, ...d].slice(0, lim || 40);
+}
+const _searchResultsT = searchResults;
+searchResults = function (q) { return [..._searchResultsT(q), ...tplSearch(q, 6)]; };
+function tplSearchShow(q) {
+  UI.tplq = q; const box = $('#tplres'); if (!box) return; const r = tplSearch(q);
+  box.innerHTML = !q || q.trim().length < 2 ? '' : r.length ? r.map(x => `<a href="${x.h}" onclick="UI._tplGo='';setTimeout(()=>{if(location.hash==='${x.h}')render()},30)"><b>${esc(x.t)}</b><small>${esc(x.s)}</small></a>`).join('') : '<div class="muted pad">No matches</div>';
+  box.style.display = box.innerHTML ? 'block' : 'none';
+}
+const _vTemplatesS = vTemplates;
+vTemplates = function () {
+  const r = route(); let flash = -1;
+  if (r.v === 'templates' && r.id && UI._tplGo !== location.hash && template(r.id)) {
+    UI._tplGo = location.hash; UI.tplId = r.id; const p = String(r.sub || '0.0').split('.'); UI.tsec = +p[0] || 0; UI.titem = +p[1] || 0; flash = p[2] != null ? +p[2] : -1;
+    UI.tplq = ''; setTimeout(() => { const b = $('#tplres'); if (b) { b.innerHTML = ''; b.style.display = 'none'; } }, 0);
+  }
+  let h = _vTemplatesS.apply(this, arguments);
+  const box = `<div class="tpl-search"><div class="search-in">${ic('search', 16)}<input id="tplq" placeholder="Search templates, sections, items and comments…" value="${esc(UI.tplq || '')}" oninput="tplSearchShow(this.value)" autocomplete="off"></div><div id="tplres" class="gresults tplres"></div></div>`;
+  h = h.includes('<div class="toolbar">') ? h.replace('<div class="toolbar">', () => box + '<div class="toolbar">') : h;
+  if (flash >= 0) setTimeout(() => { const el = $(`[onclick="editComment(${flash})"]`); if (el) { el.scrollIntoView({ block: 'center' }); el.classList.add('tpl-flash'); setTimeout(() => el.classList.remove('tpl-flash'), 2200); } }, 60);
+  if (UI.tplq) setTimeout(() => tplSearchShow(UI.tplq), 0);
+  return h;
+};
+
+/* ---------- Calendar page: availability manager ---------- */
+vCalendar = function () {
+  const t = todayStr(); const wk = liveInspections().filter(i => !i.cancelled && dayOf(i.datetime) >= t).sort(byDate).slice(0, 20);
+  return shell(`${availBar()}<div class="${M ? '' : 'grid-cal'}">${card('Month', calendarHTML(true))}${card('Agenda', wk.length ? wk.map(i => inspRow(i)).join('') : empty('Nothing upcoming.'))}</div>`, 'Calendar', { back: M ? "go('more')" : '' });
+};
+function availBar() {
+  const A = availCfg(); const P = DB.availPub || {};
+  const st = !portalOn() ? 'Set up Settings → Client portal to show live availability on your website.' : P.err ? `<span class="err-t">Website not updated: ${esc(P.err)}</span>` : P.at ? `Website updated ${fmtDT(P.at)}` : 'Website not updated yet';
+  return `<div class="av-bar"><div><b>Online booking:</b> up to <b>${A.max}</b> inspection${A.max == 1 ? '' : 's'} a day · times ${A.slots.map(t12).join(', ') || '—'} · <span class="muted sm">${st}</span></div><div class="row gap wrap"><button class="btn primary sm" onclick="availManager()">${ic('calendar', 16)} Manage availability</button>${portalOn() ? `<button class="btn sm" onclick="navigator.clipboard?.writeText(portalBase()+'calendar.html');toast('Public calendar link copied')">Copy public calendar link</button>` : ''}</div></div>`;
+}
+function availManager() { UI.avm = { view: UI.avm?.view || todayStr().slice(0, 7), day: '' }; modal('Availability & online booking', '<div id="avm"></div>', [{ label: 'Done', cls: 'primary', fn: () => { UI.avm = null; availSoon(); if (route().v === 'calendar') render(); } }], { wide: true }); avmDraw(); }
+function avmSet(fn) { fn(availCfg()); save(); avmDraw(); availSoon(); }
+function avmDraw() {
+  const el = $('#avm'); if (!el || !UI.avm) return; const A = availCfg();
+  if (UI.avm.day) { el.innerHTML = avmDayHTML(UI.avm.day); return; }
+  const P = DB.availPub || {}; const cal = portalOn() ? portalBase() + 'calendar.html' : '';
+  const [y, m] = UI.avm.view.split('-').map(Number); const first = new Date(y, m - 1, 1); const nd = new Date(y, m, 0).getDate(); const today = todayStr();
+  let g = '<div class="avm-g">' + ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(w => `<div class="dw">${w}</div>`).join('');
+  for (let e = 0; e < first.getDay(); e++) g += '<div class="avd e"></div>';
+  for (let d = 1; d <= nd; d++) {
+    const ds = `${y}-${pad(m)}-${pad(d)}`; const s = dayState(ds); const past = ds < today; const n = s.books.length;
+    const cls = past ? 'past' : s.plan.blocked ? 'blk' : n >= A.max ? 'full' : s.bookable ? 'open' : 'off';
+    const lab = past ? '' : s.plan.blocked ? 'Blocked' : n >= A.max ? `Full ${n}/${A.max}` : s.bookable ? (n ? `${n} booked · ${s.open.length} open` : `${s.open.length} open`) : n ? `${n} booked` : 'Off';
+    g += `<div class="avd ${cls}${ds === today ? ' today' : ''}" onclick="UI.avm.day='${ds}';avmDraw()"><b>${d}</b><small>${lab}</small>${s.books.slice(0, 3).map(b => `<i>${esc(fmtTime(b.datetime))} ${esc((b.address || '').slice(0, 16))}</i>`).join('')}</div>`;
+  }
+  g += '</div>';
+  el.innerHTML = `
+    ${portalOn() ? `<div class="avm-pub"><div><b>Public availability calendar</b> — put this link on your website, or embed it:<div class="row gap wrap" style="margin-top:4px"><input class="in" readonly value="${esc(cal)}" onclick="this.select()" style="flex:1;min-width:220px"><button class="btn sm" onclick="navigator.clipboard?.writeText('${esc(cal)}');toast('Link copied')">Copy link</button><button class="btn sm" onclick="navigator.clipboard?.writeText(${esc(JSON.stringify(`<iframe src="${cal}" style="width:100%;min-height:620px;border:0" title="Inspection availability"></iframe>`))});toast('Embed code copied')">Copy embed code</button><button class="btn sm" onclick="openExternal('${esc(cal)}')">Open ↗</button></div></div>
+      <p class="muted sm">${P.err ? `<span class="err-t">Last update failed: ${esc(P.err)}</span>` : P.at ? `Website updated ${fmtDT(P.at)} — changes and new bookings go live within a minute.` : 'Not published yet.'} <button class="link" onclick="availPublish(true)">Update website now</button></p></div>` : `<p class="warn-note">Set up <b>Settings → Client portal</b> to publish your availability to your website.</p>`}
+    <div class="avm-rules">
+      <div><label class="lbl">Most inspections per day</label><input class="in" type="number" min="1" max="8" value="${A.max}" onchange="avmSet(A=>A.max=Math.max(1,Math.min(8,+this.value||2)))"></div>
+      <div><label class="lbl">Hours between start times</label><input class="in" type="number" min="0" max="12" step="0.5" value="${A.gap}" onchange="avmSet(A=>A.gap=Math.max(0,+this.value||0))"></div>
+      <div><label class="lbl">Clients can book from (days ahead)</label><input class="in" type="number" min="0" max="30" value="${A.lead}" onchange="avmSet(A=>A.lead=Math.max(0,+this.value||0))"></div>
+      <div><label class="lbl">…up to (days ahead)</label><input class="in" type="number" min="7" max="365" value="${A.horizon}" onchange="avmSet(A=>A.horizon=Math.max(7,Math.min(365,+this.value||90)))"></div>
+    </div>
+    <label class="lbl">Start times you offer</label>
+    <div class="row gap wrap">${A.slots.map((t, k) => `<span class="avm-chip">${t12(t)}<button title="Remove" onclick="avmSet(A=>A.slots.splice(${k},1))">×</button></span>`).join('') || '<span class="muted sm">No times — clients cannot book.</span>'}
+      <input class="in" type="time" id="avm-nt" style="width:130px"><button class="btn sm" onclick="const v=$('#avm-nt').value;if(!v)return toast('Choose a time first','err');avmSet(A=>{if(!A.slots.includes(v))A.slots.push(v);A.slots.sort()})">+ Add time</button></div>
+    <label class="lbl">Working days</label>
+    <div class="row gap wrap">${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((w, k) => `<label class="chk"><input type="checkbox" ${A.days.includes(k) ? 'checked' : ''} onchange="avmSet(A=>{const i=A.days.indexOf(${k});this.checked?(i<0&&A.days.push(${k})):(i>=0&&A.days.splice(i,1))})"><span>${w}</span></label>`).join('')}</div>
+    <div class="avm-hd"><button class="btn sm" onclick="avmMonth(-1)">‹</button><b>${first.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</b><button class="btn sm" onclick="avmMonth(1)">›</button></div>
+    ${g}
+    <div class="avm-leg"><span><i class="open"></i>Open for booking</span><span><i class="full"></i>Full</span><span><i class="blk"></i>Blocked by you</span><span><i class="off"></i>Day off / no times</span></div>
+    <p class="muted sm">Tap a day to block it, open it, or change its times. A day closes automatically when it has ${A.max} inspection${A.max == 1 ? '' : 's'}.</p>`;
+}
+function avmMonth(n) { const [y, m] = UI.avm.view.split('-').map(Number); const d = new Date(y, m - 1 + n, 1); UI.avm.view = `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; avmDraw(); }
+function avmDayHTML(ds) {
+  const A = availCfg(); const s = dayState(ds); const p = s.plan; const n = s.books.length;
+  const times = [...new Set([...p.slots, ...(p.custom ? [] : [])])];
+  return `<div class="row gap" style="align-items:center"><button class="btn sm" onclick="UI.avm.day='';avmDraw()">‹ Back to calendar</button><h3 style="margin:0">${esc(dParse(ds).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }))}</h3></div>
+    <p>${p.blocked ? '<span class="pill unconf">Blocked</span> Clients cannot book this day.' : n >= A.max ? `<span class="pill progress">Full</span> ${n} of ${A.max} inspections booked.` : s.bookable ? `<span class="pill done">Open</span> ${n} booked · open times: ${s.open.map(t12).join(', ')}` : '<span class="pill">Not open</span> No start times this day.'}</p>
+    <label class="lbl">Booked inspections</label>
+    ${n ? s.books.map(b => `<div class="avm-bk" onclick="closeModal();UI.avm=null;go('inspection/${b.id}')"><b>${esc(fmtTime(b.datetime))}</b> ${esc(b.address || 'No address')} <span class="muted sm">${esc((b.clients || []).map(c => cname(contact(c))).join(', '))}${b.confirmed ? '' : ' · not confirmed'}</span></div>`).join('') : '<p class="muted sm">None.</p>'}
+    <div class="row gap wrap" style="margin-top:10px">${p.blocked ? `<button class="btn primary" onclick="avmSet(A=>delete A.blocked['${ds}'])">Open this day again</button>` : `<button class="btn danger" onclick="avmSet(A=>A.blocked['${ds}']=true)">Block this whole day</button>`}</div>
+    <label class="lbl">Start times this day ${p.custom ? '<span class="muted sm">(changed for this day only)</span>' : p.work ? '<span class="muted sm">(your normal times)</span>' : '<span class="muted sm">(normally a day off)</span>'}</label>
+    <div class="row gap wrap">${times.map(t => `<span class="avm-chip">${t12(t)}<button title="Remove this time for this day" onclick="avmDayTimes('${ds}',L=>L.splice(L.indexOf('${t}'),1))">×</button></span>`).join('') || '<span class="muted sm">No times this day.</span>'}
+      <input class="in" type="time" id="avm-dt" style="width:130px"><button class="btn sm" onclick="const v=$('#avm-dt').value;if(!v)return toast('Choose a time first','err');avmDayTimes('${ds}',L=>{if(!L.includes(v))L.push(v)})">+ Add time</button></div>
+    ${p.custom ? `<p><button class="link" onclick="avmSet(A=>delete A.daySlots['${ds}'])">Use my normal times for this day</button></p>` : ''}`;
+}
+function avmDayTimes(ds, fn) { avmSet(A => { const L = Array.isArray(A.daySlots[ds]) ? A.daySlots[ds] : dayPlan(ds).slots.slice(); fn(L); L.sort(); A.daySlots[ds] = L; }); }
+(() => {
+  const st = document.createElement('style'); st.textContent = `.av-bar{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;background:var(--card,#fff);border:1px solid var(--line,#dfe3e8);border-radius:6px;padding:10px 14px;margin-bottom:12px}.err-t{color:#c0392b}
+.avm-pub{background:#f4f8fc;border:1px solid #d7e3ef;border-radius:6px;padding:10px 12px;margin-bottom:10px}.avm-rules{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}@media(max-width:700px){.avm-rules{grid-template-columns:1fr 1fr}}
+.avm-chip{display:inline-flex;align-items:center;gap:4px;background:#eef3fa;border:1px solid #c9d7ea;border-radius:16px;padding:4px 6px 4px 12px;font-weight:600}.avm-chip button{border:0;background:transparent;font-size:17px;cursor:pointer;color:#777;padding:0 4px}
+.avm-hd{display:flex;align-items:center;justify-content:center;gap:16px;margin:14px 0 8px}.avm-hd b{min-width:170px;text-align:center;font-size:16px}
+.avm-g{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.avm-g .dw{font-size:11px;font-weight:700;text-align:center;color:#6b7280}
+.avd{border:1px solid #e1e6ee;border-radius:5px;min-height:64px;padding:3px 4px;cursor:pointer;font-size:12px;overflow:hidden;background:#f3f4f6;color:#6b7280}.avd b{font-size:13px}.avd small{display:block;font-weight:700;font-size:10px;line-height:1.2}.avd i{display:block;font-style:normal;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#1f2937}
+.avd.open{background:#e9f8ef;border-color:#8fd3a8;color:#0f5132}.avd.full{background:#fff4e0;border-color:#f0c070;color:#8a5300}.avd.blk{background:#fdecec;border-color:#f1aaaa;color:#a12020}.avd.past{opacity:.45}.avd.e{background:transparent;border:0;cursor:default}.avd.today{outline:2px solid #2e6896}.avd:hover:not(.e){border-color:#2e6896}
+.avm-leg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:#5b6780;margin-top:8px}.avm-leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px;border:1px solid #ccc}.avm-leg i.open{background:#e9f8ef}.avm-leg i.full{background:#fff4e0}.avm-leg i.blk{background:#fdecec}.avm-leg i.off{background:#f3f4f6}
+.avm-bk{padding:8px 10px;border:1px solid #e1e6ee;border-radius:5px;margin:4px 0;cursor:pointer}.avm-bk:hover{border-color:#2e6896}
+.tpl-search{position:relative;margin-bottom:10px;max-width:640px}.tpl-search .search-in{width:100%}.tpl-search .tplres{display:none;position:absolute;left:0;right:0;top:100%;z-index:30;max-height:60vh;overflow:auto;background:var(--card,#fff);border:1px solid var(--line,#dfe3e8);border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.15)}.tpl-search .tplres a{display:block;padding:10px 12px;border-bottom:1px solid var(--line,#eee);color:inherit;text-decoration:none}.tpl-search .tplres a:hover{background:rgba(46,104,150,.08)}.tpl-search .tplres small{display:block;color:#6b7280;font-size:12px}.tpl-flash{outline:3px solid #f0b400;transition:outline .3s}
+@media(max-width:700px){.avd{min-height:52px}.avd i{display:none}}`; document.head.appendChild(st);
+})();
 
 </script></body></html>
