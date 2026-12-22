@@ -135,7 +135,7 @@ $('#m').innerHTML='<div class="c ok"><h2>✓ Request '+(sent?'sent':'ready')+'</
 })();
 
 
-/*BOOKPLUS-f2b12a2194*/(function (NJ) {
+/*BOOKPLUS-60fb15eb46*/(function (NJ) {
   /* InspectPro booking page add-on (Dec 2026):
      live availability calendar (max N inspections a day), required signature and property details,
      fast submit with instant confirmation, no double bookings. */
@@ -186,12 +186,13 @@ $('#m').innerHTML='<div class="c ok"><h2>✓ Request '+(sent?'sent':'ready')+'</
     var cur = null, pos = function (e) { var b = cv.getBoundingClientRect(); return [Math.round(e.clientX - b.left), Math.round(e.clientY - b.top)]; };
     cv.addEventListener('pointerdown', function (e) { if (!cx) fit(); cv.setPointerCapture(e.pointerId); cur = [pos(e)]; strokes.push(cur); e.preventDefault(); });
     cv.addEventListener('pointermove', function (e) { if (!cur) return; var p = pos(e), l = cur[cur.length - 1]; if (Math.hypot(p[0] - l[0], p[1] - l[1]) < 3) return; cx.beginPath(); cx.moveTo(l[0], l[1]); cx.lineTo(p[0], p[1]); cx.stroke(); cur.push(p); });
-    var up = function () { if (cur) { cur = null; q('#bp-sgst').textContent = '✓ Signed'; q('#bp-sgst').style.color = '#0f7b55'; } };
+    var up = function () { if (cur) { cur = null; var ok = inkOk(); q('#bp-sgst').textContent = ok ? '✓ Signed' : 'Keep signing — please write your full signature.'; q('#bp-sgst').style.color = ok ? '#0f7b55' : '#b42318'; } };
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
     q('#bp-clr').onclick = function () { strokes = []; if (cx) cx.clearRect(0, 0, cv.width, cv.height); q('#bp-sgst').textContent = 'Please sign in the box.'; q('#bp-sgst').style.color = ''; };
     var nmAuto = true, nm = q('#bp-nm'); nm.addEventListener('input', function () { nmAuto = false; });
     document.addEventListener('input', function (e) { if (nmAuto && (e.target.name === 'first' || e.target.name === 'last')) nm.value = [q('[name=first]').value, q('[name=last]').value].join(' ').trim(); });
   }
+  function inkOk() { var len = 0, pts = 0; strokes.forEach(function (s) { pts += s.length; for (var k = 1; k < s.length; k++) len += Math.hypot(s[k][0] - s[k - 1][0], s[k][1] - s[k - 1][1]); }); return pts >= 8 && len >= 80; }
   function sigPath(step) { return strokes.map(function (s) { var pts = s.filter(function (p, k) { return k % step === 0 || k === s.length - 1; }); return 'M' + pts.map(function (p) { return p.join(' '); }).join('L'); }).join(''); }
 
   /* ---------- 6-8. live availability calendar ---------- */
@@ -310,7 +311,7 @@ $('#m').innerHTML='<div class="c ok"><h2>✓ Request '+(sent?'sent':'ready')+'</
     if (!calOn && !fd.date) return fail('Please choose a date.', dateIn);
     if (agree && !agree.checked) return fail('Please tick that you have read and agree to the inspection agreement.', agree);
     var signer = cv ? q('#bp-nm').value.trim() : ''; if (cv && signer.length < 3) return fail('Please type your full name to sign the agreement.', q('#bp-nm'));
-    if (cv && !strokes.length) return fail('Please sign the agreement in the signature box.', cv);
+    if (cv && !inkOk()) return fail('Please sign the agreement in the signature box with your full signature (a dot or a short line is not enough).', cv);
     busy = true; var sb = q('#sb'); if (sb) { sb.disabled = true; sb.textContent = 'Booking…'; } overlay(true);
     try {
       var bid = rid(14), p = calc();
