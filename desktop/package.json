@@ -25,6 +25,8 @@
     "files": [
       "main.js",
       "preload.js",
+      "ocr.js",
+      "ocr.ps1",
       "app/**/*",
       "build/icon.png"
     ],

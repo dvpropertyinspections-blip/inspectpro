@@ -97,13 +97,16 @@ ipcMain.handle('stripe', async (e, { method, path: p, body, key }) => {
 });
 
 /* ---------- Web services that block calls from pages (Twilio texting, GitHub sync) — only these hosts are allowed ---------- */
-const HTTP_ALLOW = ['api.twilio.com', 'api.github.com', 'api.stripe.com', 'api.anthropic.com', 'ntfy.sh'];
+const HTTP_ALLOW = ['api.twilio.com', 'api.github.com', 'api.stripe.com', 'api.anthropic.com', 'ntfy.sh', 'www.saferproducts.gov', 'recalls-rappels.canada.ca'];
 ipcMain.handle('http', async (e, { url, method, headers, body }) => {
   const u = new URL(url); if (u.protocol !== 'https:' || !HTTP_ALLOW.includes(u.hostname)) throw new Error('Host not allowed: ' + u.hostname);
   const r = await fetch(url, { method: method || 'GET', headers: headers || {}, body: method && method !== 'GET' ? body : undefined });
   let json = {}; const t = await r.text(); try { json = JSON.parse(t); } catch (err) { json = { text: t }; }
   return { status: r.status, json };
 });
+
+/* ---------- Data plate scanner: free text reader built into Windows ---------- */
+ipcMain.handle('read-text', (e, images) => require('./ocr.js').readText(images));
 
 /* ---------- E-mail the report: make PDFs, then open a ready-to-send e-mail (.eml) with them attached ---------- */
 ipcMain.handle('mail-report', async (e, { to, subject, body, files, from }) => {

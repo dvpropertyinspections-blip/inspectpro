@@ -20,3 +20,30 @@ if (!s.includes('RECORD_AUDIO')) {
   fs.writeFileSync(f, s);
   console.log('Manifest patched');
 } else console.log('Manifest already patched');
+
+// Data plate scanner: free Google ML Kit text and barcode reader that runs on the phone.
+const path = require('path');
+const root = 'android/app/src/main/java/ca/dvproperty/inspectpro', main = path.join(root, 'MainActivity.java');
+fs.copyFileSync(path.join(__dirname, 'LabelReaderPlugin.java'), path.join(root, 'LabelReaderPlugin.java'));
+let a = fs.readFileSync(main, 'utf8');
+if (!a.includes('LabelReaderPlugin')) {
+  // Newer Capacitor templates already have onCreate, older ones have an empty class. The plugin must be registered before super.onCreate.
+  const n = /super\.onCreate\(/.test(a)
+    ? a.replace(/([ \t]*)super\.onCreate\(/, '$1registerPlugin(LabelReaderPlugin.class);\n$1super.onCreate(')
+    : a.replace(/(class MainActivity extends BridgeActivity\s*\{)/, `$1
+    @Override
+    public void onCreate(android.os.Bundle savedInstanceState) {
+        registerPlugin(LabelReaderPlugin.class);
+        super.onCreate(savedInstanceState);
+    }
+`);
+  if (n === a) throw new Error('MainActivity.java has changed; the label reader could not be added');
+  fs.writeFileSync(main, n);
+}
+const gf = 'android/app/build.gradle'; let g = fs.readFileSync(gf, 'utf8');
+if (!g.includes('com.google.mlkit')) {
+  const n = g.replace(/\ndependencies\s*\{/, "\ndependencies {\n    implementation 'com.google.mlkit:text-recognition:16.0.1'\n    implementation 'com.google.mlkit:barcode-scanning:17.3.0'");
+  if (n === g) throw new Error('build.gradle has changed; the label reader could not be added');
+  fs.writeFileSync(gf, n);
+}
+console.log('Label reader added');
