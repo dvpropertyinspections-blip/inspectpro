@@ -4,3 +4,6 @@ desktop/dist/
 *.apk
 *.exe
 .DS_Store
+*.jks
+*.p12
+*.keystore

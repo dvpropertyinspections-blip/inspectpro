@@ -10,6 +10,9 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      # Public fingerprint of the signing key; every release must be signed with this same key.
+      KEY_SHA256: 48:FD:54:A3:D7:C3:99:CA:EC:FB:DD:29:4B:12:B3:07:C2:01:27:D4:77:FB:2B:21:F9:29:24:2B:47:00:40:65
     permissions:
       contents: write
     defaults:
@@ -31,18 +34,24 @@ jobs:
       - name: Install Capacitor
         run: npm install --no-audit --no-fund
 
-      - name: Create the app signing key (first run only, then reused forever)
+      # The key is kept in the repository secret ANDROID_SIGNING_KEY ("password:base64 keystore"), never in the code.
+      - name: Unlock the app signing key
+        env:
+          SIGNING_KEY: ${{ secrets.ANDROID_SIGNING_KEY }}
         run: |
-          if [ ! -f keystore/release.jks ]; then
-            mkdir -p keystore
-            keytool -genkeypair -keystore keystore/release.jks -alias inspectpro -keyalg RSA -keysize 2048 -validity 10000 \
-              -storepass android -keypass android -dname "CN=DV Property Inspections, O=DV Property Inspections, C=CA"
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add keystore/release.jks
-            git commit -m "Add app signing key [skip ci]"
-            git push
+          set -euo pipefail
+          if [ -z "$SIGNING_KEY" ]; then
+            echo "::error::The secret ANDROID_SIGNING_KEY is missing. Add it under Settings > Secrets and variables > Actions."
+            exit 1
           fi
+          SIGNING_KEY="$(printf '%s' "$SIGNING_KEY" | tr -d '[:space:]')"
+          PASS="${SIGNING_KEY%%:*}"
+          echo "::add-mask::$PASS"
+          umask 077
+          printf '%s' "$PASS" > "$RUNNER_TEMP/key.pass"
+          printf '%s' "${SIGNING_KEY#*:}" | base64 -d > "$RUNNER_TEMP/release.p12"
+          keytool -list -v -keystore "$RUNNER_TEMP/release.p12" -storepass:file "$RUNNER_TEMP/key.pass" -alias inspectpro | grep -qi "SHA256: $KEY_SHA256" \
+            || { echo "::error::ANDROID_SIGNING_KEY is not the InspectPro key, or was not copied completely."; exit 1; }
 
       - name: Create the Android project
         run: |
@@ -68,8 +77,9 @@ jobs:
         run: |
           BT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
           "$BT/zipalign" -f -p 4 android/app/build/outputs/apk/release/app-release-unsigned.apk aligned.apk
-          "$BT/apksigner" sign --ks keystore/release.jks --ks-key-alias inspectpro --ks-pass pass:android --key-pass pass:android --out "InspectPro-Android-v1.${{ github.run_number }}.apk" aligned.apk
+          "$BT/apksigner" sign --ks "$RUNNER_TEMP/release.p12" --ks-key-alias inspectpro --ks-pass "file:$RUNNER_TEMP/key.pass" --out "InspectPro-Android-v1.${{ github.run_number }}.apk" aligned.apk
           "$BT/apksigner" verify "InspectPro-Android-v1.${{ github.run_number }}.apk"
+          rm -f "$RUNNER_TEMP/release.p12" "$RUNNER_TEMP/key.pass"
 
       - uses: actions/upload-artifact@v5
         with:
@@ -99,7 +109,9 @@ jobs:
             4. Allow **Microphone** (voice search & dictation) and **Camera** (photos) when asked.
 
             ### 🔄 Updating
-            Install this file **over** your current InspectPro — your inspections, photos and settings are kept (they are stored on the phone, not inside the app file). Back up first from **More → Backup data now** if you like.
+            **Updating from version 1.35 or older — one time only:** the app has a new, private signing key, so Android will say "App not installed" if you install over it. First open the old app, go to **Settings → Data**, tap **Download full backup (with photos)** and save the file outside the app (for example Google Drive). Check the file is there, uninstall the old app, install this one, then use **Restore from backup** in the same place. E-mail and payment keys must be entered again.
+
+            **Later updates:** install this file **over** your current InspectPro — your inspections, photos and settings are kept (they are stored on the phone, not inside the app file). Back up first from **More → Backup data now** if you like.
 
             ### 💾 Where is my data?
             Everything is saved on the phone in the app's private storage (`inspectpro/inspectpro-data.json` + a `photos` folder) with an automatic daily copy. Nothing is uploaded anywhere unless you send it.

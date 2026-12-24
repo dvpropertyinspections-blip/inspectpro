@@ -258,7 +258,6 @@ inspectpro/
 ├── mobile/         Android app (Capacitor)
 │   ├── www/index.html      ← the InspectPro mobile app
 │   ├── assets/             app icon and splash screen
-│   ├── keystore/           the app signing key (created automatically on the first build)
 │   └── scripts/patch-android.js  adds microphone and camera permissions
 ├── docs/           download website (GitHub Pages) and screenshots
 │   ├── index.html          the download page
@@ -324,7 +323,7 @@ Start with a **test** key (`rk_test_…`) and the card `4242 4242 4242 4242`.
 |---|---|
 | A build has a red ✗ in **Actions** | Open it, click the failed step and read the last lines. Try **Re-run all jobs**. If it still fails, ask Claude and include the error. |
 | "Windows protected your PC" | Click **More info → Run anyway**. The app isn't code-signed. |
-| Android says "App not installed" when updating | The signing key changed. Don't delete or replace `mobile/keystore/release.jks`. |
+| Android says "App not installed" when updating | Versions after 1.35 use a new private signing key. Make a full backup (with photos), save it outside the app, uninstall the old app, install the new one, then restore. This is needed once. The key is in the repository secret `ANDROID_SIGNING_KEY`; don't change it. |
 | Voice doesn't work on Android | Update the **Google** app and **Speech Recognition & Synthesis** from the Play Store. |
 | Voice on Windows | Click a text box and press **Windows key + H**. |
 | Printing on Android | Use **Download report file**, then share or print it. |
