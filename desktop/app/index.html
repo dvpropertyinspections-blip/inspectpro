@@ -2788,7 +2788,7 @@ async function canvasPDF(css, body, meta = {}) {
   document.body.appendChild(fr);
   try {
     const d = fr.contentDocument; d.open();
-    d.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><style>${css}</style><style>html,body{margin:0;background:#fff;width:${W}px}.sr-wrap{padding:0}.sr-sheet{box-shadow:none!important;margin:0!important;max-width:none!important;min-height:0!important;width:${W}px!important;padding:6px 44px 0!important;box-sizing:border-box;display:block!important}.sr-cover{padding-top:20px!important}.sr-hd,.sr-ft,.no-print{display:none!important}.pdf-pg{overflow:hidden!important;background:#fff}</style></head><body><div id="src">${body}</div><div id="out"></div></body></html>`);
+    d.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><style>${css}</style><style>html,body{margin:0;background:#fff;width:${W}px}.sr-wrap{padding:0}.sr-sheet{box-shadow:none!important;margin:0!important;max-width:none!important;min-height:0!important;width:${W}px!important;padding:6px 44px 0!important;box-sizing:border-box;display:block!important}.sr-cover{padding-top:20px!important}.sr-hd,.sr-ft,.no-print{display:none!important}.sr-def{grid-template-columns:1fr 230px!important}.sr-def:not(:has(.sr-def-ph)){grid-template-columns:1fr!important}.sr-grid{grid-template-columns:repeat(3,1fr)!important}.sr-info-grid .sr-grid{grid-template-columns:repeat(2,1fr)!important}.pdf-pg{overflow:hidden!important;background:#fff}</style></head><body><div id="src">${body}</div><div id="out"></div></body></html>`);
     d.close();
     await new Promise(r => setTimeout(r, 60));
     await Promise.all([...d.images].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; setTimeout(r, 8000); })));
@@ -2798,6 +2798,9 @@ async function canvasPDF(css, body, meta = {}) {
     const pdf = new jspdf.jsPDF({ unit: 'pt', format: 'a4', compress: true });
     const out = d.getElementById('out'); src.style.display = 'none';
     const total = groups.reduce((a, g) => a + g.pages.length, 0); let n = 0;
+    // page numbers in the table of contents, and links that jump inside the PDF
+    const at = {}; let pc = 0; groups.forEach(g => g.pages.forEach(pg => { pc++; pg.querySelectorAll('[id]').forEach(e => { at[e.id] ??= pc; }); }));
+    groups.forEach(g => g.pages.forEach(pg => pg.querySelectorAll('.sr-toc a[href^="#"]').forEach(a => { const t = at[a.getAttribute('href').slice(1)]; if (t) a.insertAdjacentHTML('beforeend', `<b class="sr-tocn">${t}</b>`); })));
     for (const g of groups) {
       const host = g.wrap ? g.wrap.cloneNode(false) : d.createElement('div'); out.innerHTML = ''; out.appendChild(host);
       if (g.wrap) [...g.wrap.children].filter(e => e.tagName === 'STYLE').forEach(s => host.appendChild(s.cloneNode(true)));
@@ -2808,7 +2811,7 @@ async function canvasPDF(css, body, meta = {}) {
         if (n) pdf.addPage();
         pdf.addImage(canvas.toDataURL('image/jpeg', 0.84), 'JPEG', 0, MT, PW, H * k, undefined, 'FAST');
         const pr = pg.getBoundingClientRect();
-        pg.querySelectorAll('a[href]').forEach(a => { const href = a.getAttribute('href'); if (!/^(https?:|mailto:|tel:)/i.test(href)) return; const r = a.getBoundingClientRect(); if (r.bottom - pr.top > H || !r.width) return; try { pdf.link((r.left - pr.left) * k, MT + (r.top - pr.top) * k, r.width * k, r.height * k, { url: href }); } catch (e) { } });
+        pg.querySelectorAll('a[href]').forEach(a => { const href = a.getAttribute('href'); const goTo = /^#/.test(href) ? at[href.slice(1)] : 0; if (!goTo && !/^(https?:|mailto:|tel:)/i.test(href)) return; const r = a.getBoundingClientRect(); if (r.bottom - pr.top > H || !r.width) return; try { pdf.link((r.left - pr.left) * k, MT + (r.top - pr.top) * k, r.width * k, r.height * k, goTo ? { pageNumber: goTo } : { url: href }); } catch (e) { } });
         pg.remove(); n++;
         if (meta.progress) meta.progress(n, total);
       }
@@ -2836,8 +2839,10 @@ function paginateSheet(sheet, H) {
   const place = el => {
     if (el.tagName === 'STYLE' || el.tagName === 'SCRIPT') { holder(el.parentElement).appendChild(el.cloneNode(true)); return; }
     const r = el.getBoundingClientRect(); const top = r.top - y0, bot = r.bottom - y0;
+    // a heading never stays alone at the bottom of a page
+    if (el.matches('.sr-h') && el.nextElementSibling && top - start > 4) { const q = el.nextElementSibling.getBoundingClientRect(); const end = (q.height <= avail - r.height - 20 && !el.nextElementSibling.matches('.sr-info-grid') ? q.bottom : q.top + 230) - y0; if (end - start > avail) newPage(top); }
     if (!r.height || bot - start <= avail) { holder(el.parentElement).appendChild(el.cloneNode(true)); return; }
-    const kids = [...el.children]; const split = kids.length && !hasText(el) && !ATOM.test(el.tagName) && !el.classList.contains('tmap');
+    const kids = [...el.children]; const split = kids.length && !hasText(el) && !ATOM.test(el.tagName) && !el.classList.contains('tmap') && !(r.height <= avail && el.matches('.sr-def,.sr-info,.sr-lim,.sr-fig'));
     if (split && (r.height > avail * 0.4 || top - start < 8)) { kids.forEach(place); return; }
     if (top - start > 4) newPage(top);
     holder(el.parentElement).appendChild(el.cloneNode(true));
@@ -5397,6 +5402,85 @@ function avmDayTimes(ds, fn) { avmSet(A => { const L = Array.isArray(A.daySlots[
 .avm-bk{padding:8px 10px;border:1px solid #e1e6ee;border-radius:5px;margin:4px 0;cursor:pointer}.avm-bk:hover{border-color:#2e6896}
 .tpl-search{position:relative;margin-bottom:10px;max-width:640px}.tpl-search .search-in{width:100%}.tpl-search .tplres{display:none;position:absolute;left:0;right:0;top:100%;z-index:30;max-height:60vh;overflow:auto;background:var(--card,#fff);border:1px solid var(--line,#dfe3e8);border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.15)}.tpl-search .tplres a{display:block;padding:10px 12px;border-bottom:1px solid var(--line,#eee);color:inherit;text-decoration:none}.tpl-search .tplres a:hover{background:rgba(46,104,150,.08)}.tpl-search .tplres small{display:block;color:#6b7280;font-size:12px}.tpl-flash{outline:3px solid #f0b400;transition:outline .3s}
 @media(max-width:700px){.avd{min-height:52px}.avd i{display:none}}`; document.head.appendChild(st);
+})();
+
+/* =====================================================================
+   Report: words under every photo, and the IN / NI / NP / D table
+   The words come from the comment the photo belongs to. They can be typed over,
+   or written by the AI assistant (it looks at each photo) when a key is saved.
+   ===================================================================== */
+const capTxt = s => String(s || '').replace(/\s+/g, ' ').trim().replace(/[.:]+$/, '');
+function capMap(i) {
+  const m = {}; const put = (list, t) => (list || []).forEach((x, n) => { if (m[x] === undefined) m[x] = t + (list.length > 1 ? ` (photo ${n + 1} of ${list.length})` : ''); });
+  (i.report?.sections || []).forEach(s => s.items.forEach(it => {
+    const area = !it.name || /^general$/i.test(it.name) ? s.name : it.name;
+    it.picked.forEach(p => {
+      let ans = ''; try { ans = p.type === 'info' ? capTxt(infoAnswer(p)) : ''; } catch (e) { }
+      if (!ans && p.type === 'info' && capTxt(p.text).length < 60) ans = capTxt(p.text);
+      let t = ans ? `${area} – ${capTxt(p.title)}: ${ans}` : `${capTxt(p.title)} – ${area}`; if (capTxt(p.location)) t += `, ${capTxt(p.location)}`;
+      put(p.photos, t);
+    });
+    put(it.photos, area === s.name ? s.name : `${s.name} – ${area}`);
+  }));
+  return m;
+}
+let CAPX = null;
+const _srImgCap = srImg;
+srImg = function (id, opts, cls = '') { const h = _srImgCap(id, opts, cls); if (!CAPX || cls || CAPX.auto[id] === undefined) return h; return `<figure class="sr-fig">${h}<figcaption>${esc(capTxt(CAPX.own[id]) ? CAPX.own[id] : CAPX.auto[id])}</figcaption></figure>`; };
+/* one row per item, numbered like the findings below it */
+function inspTable(i, si) {
+  const s = i.report.sections[si]; if (!s) return '';
+  const rows = s.items.map((it, k) => { const D = it.picked.some(p => p.type === 'defect'); const st = it.status || (it.picked.some(p => p.type !== 'limit') || (it.photos || []).length ? 'IN' : it.picked.length ? 'NI' : ''); return { n: `${si + 2}.${k + 1}`, name: it.name, st, D }; }).filter(r => (r.st || r.D) && !/^general$/i.test(r.name || ''));
+  if (!rows.length) return ''; const x = v => `<td class="c">${v ? 'X' : ''}</td>`;
+  return `<table class="sr-inp"><tr><th></th><th></th><th>IN</th><th>NI</th><th>NP</th><th>D</th></tr>${rows.map(r => `<tr><td>${r.n}</td><td>${esc(r.name)}</td>${x(r.st === 'IN')}${x(r.st === 'NI')}${x(r.st === 'NP')}${x(r.D)}</tr>`).join('')}</table><p class="sr-inpk">IN = Inspected &nbsp; NI = Not Inspected &nbsp; NP = Not Present &nbsp; D = Deficiencies</p>`;
+}
+const _reportHTMLCap = reportHTML;
+reportHTML = function (i, opts = {}) {
+  CAPX = { auto: capMap(i), own: i.caps || {} }; let h; try { h = _reportHTMLCap(i, opts); } finally { CAPX = null; }
+  h = h.replace(/(<div class="sr-cov-photo">)<figure class="sr-fig">(<img[^>]*>)<figcaption>[^<]*<\/figcaption><\/figure>/, '$1$2');
+  if (!isCom(i) && (opts.kind || UI.rkind) !== 'summary') h = h.replace(/<h1 class="sr-title" id="sec-(\d+)">[^<]*<\/h1>/g, (m, n) => +n > 1 ? m + inspTable(i, n - 2) : m);
+  return h;
+};
+/* the words can be changed under the photos in the report writer */
+function setCap(id, pid, v) { const i = insp(id); (i.caps ||= {})[pid] = v; if (!v.trim()) delete i.caps[pid]; saveSoon(); }
+const _photoStripCap = photoStrip;
+photoStrip = function (arr, target) {
+  const h = _photoStripCap(arr, target); const id = (/^'([^']+)'/.exec(target) || [])[1]; const i = id && insp(id); if (!i?.report || !(arr || []).length) return h;
+  const auto = capMap(i), own = i.caps || {};
+  return h + `<div class="capl"><small>Words under the photos in the report</small>${arr.map(x => `<div><img data-photo="${x}" alt="" onclick="viewPhoto('${x}')"><textarea class="in sm" rows="2" placeholder="${esc(auto[x] || '')}" oninput="setCap('${id}','${x}',this.value)">${esc(own[x] || '')}</textarea></div>`).join('')}<button class="btn sm" onclick="capAI('${id}',[${arr.map(x => `'${x}'`).join(',')}])">✨ Describe ${arr.length > 1 ? 'these photos' : 'this photo'} (AI)</button></div>`;
+};
+let capBusy = false;
+async function capAI(id, only, quiet) {
+  const i = insp(id); if (!i?.report) return;
+  if (!aiOn()) { if (!quiet) toast('To have the AI look at your photos, add a key in Settings → AI assistant. Until then the words come from the comment you picked.', 'info'); return; }
+  if (capBusy) { if (!quiet) toast('Already writing — please wait', 'info'); return; }
+  const auto = capMap(i); const todo = (only || Object.keys(auto)).filter(x => !capTxt((i.caps || {})[x])); if (!todo.length) { if (!quiet) toast('Every photo already has its own words'); return; }
+  if (!quiet && !only && !confirm(`The AI will look at ${todo.length} photo${todo.length > 1 ? 's' : ''} and write a short description under each. The photos are sent to the AI service and it costs a little. Continue?`)) return;
+  capBusy = true; let n = 0, bad = '';
+  const sys = 'You write captions for photos in a home inspection report in Alberta, Canada. Write ONE plain sentence of 6 to 16 words that says what the photo shows, in simple words. Describe only what can be seen. Do not guess a cause, do not add advice, and do not include names, addresses, serial numbers or licence plates. If the photo is unclear, describe it in general terms. Reply with the sentence only.';
+  try {
+    for (const x of todo) {
+      try { const d = await shrinkDataURL(await photoURL(x), 1000, .75); if (!d) continue; const out = capTxt(await claudeVision(sys, `Report item this photo belongs to: ${auto[x] || ''}`, d, 120)); if (out && !capTxt((i.caps || {})[x])) { (i.caps ||= {})[x] = out.slice(0, 200) + '.'; save(); n++; } if (!quiet) toast(`Describing photos: ${n} of ${todo.length}`, 'info'); }
+      catch (e) { bad = e.message || String(e); break; }
+    }
+  } finally { capBusy = false; }
+  if (bad) toast(`${n} of ${todo.length} photos described. ${bad}`, 'err'); else if (n) toast(`${n} photo${n > 1 ? 's' : ''} described. Please read the words before you publish.`);
+  const a = document.activeElement; if (n && !(a && /^(INPUT|TEXTAREA)$/.test(a.tagName))) render();
+}
+const _addPhotosCap = addPhotos;
+addPhotos = async function (files, id, s, k, p) {
+  const list = () => { const it = R_(id, s, k); return (p === undefined ? it.photos : it.picked[p]?.photos) || []; }; const had = new Set(list());
+  const r = await _addPhotosCap(files, id, s, k, p); if (aiOn() && DB.ai.autoCap) { const nw = list().filter(x => !had.has(x)); if (nw.length) capAI(id, nw, true); } return r;
+};
+const _vViewCap = vView;
+vView = function (r) {
+  const h = _vViewCap(r); const i = insp(r.id); if (!i?.report) return h;
+  return h.replace(/(<button class="btn" onclick="coverModal\('[^']*'\)">Cover photo<\/button>)/, `$1<button class="btn" onclick="capAI('${i.id}')">✨ Describe photos (AI)</button>${aiOn() ? `<label class="chk sm"><input type="checkbox" ${DB.ai.autoCap ? 'checked' : ''} onchange="DB.ai.autoCap=this.checked;save()"> Describe new photos by itself</label>` : ''}`);
+};
+(() => {
+  $('#report-css').textContent += `.sr-fig{margin:0;min-width:0}.sr-fig img{width:auto!important;max-width:100%!important;height:auto!important;max-height:235px!important;object-fit:contain!important;display:block}.sr-def-ph .sr-fig img{max-height:300px!important}.sr-fig figcaption{font-size:10.5px;line-height:1.35;color:#555;padding:3px 4px 2px 0}.sr-grid{gap:8px 10px}
+.sr-inp{width:100%;border-collapse:collapse;font-size:12px;margin:2px 0 0;break-inside:avoid}.sr-inp th{background:#a9cbea;color:#2f6da3;font-size:11px;padding:3px 6px;border:1px solid #3d7fb5}.sr-inp td{border:1px solid #3d7fb5;padding:3px 7px;text-align:left}.sr-inp td:first-child{width:46px}.sr-inp th:nth-child(n+3){width:36px;text-align:center}.sr-inp td.c{text-align:center}.sr-inp tr:nth-child(odd) td{background:#f0f0f0}.sr-inpk{font-size:9.5px;text-align:right;margin:3px 0 8px;color:#444}.sr-toc .sr-tocn{font-weight:400}@media print{.sr-def{grid-template-columns:1fr 230px!important}.sr-def:not(:has(.sr-def-ph)){grid-template-columns:1fr!important}.sr-grid{grid-template-columns:repeat(3,1fr)!important}.sr-h{break-after:avoid}}`;
+  const st = document.createElement('style'); st.textContent = '.capl{margin:6px 0 10px;display:grid;gap:6px}.capl small{color:var(--muted,#667)}.capl>div{display:flex;gap:8px;align-items:flex-start}.capl img{width:52px;height:52px;object-fit:cover;border-radius:4px;flex:none}.capl textarea{flex:1;min-width:0;resize:vertical}.capl .btn{justify-self:start}'; document.head.appendChild(st);
 })();
 
 </script></body></html>
