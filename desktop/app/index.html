@@ -1676,7 +1676,7 @@ function agreementsFor(i) { const sids = (i.services || []).map(s => s.serviceId
 /* Signing (overrides earlier version) */
 function signModal(id) {
   const i = insp(id); const ags = agreementsFor(i); if (!ags.length) { toast('Create a contract in Settings → Contracts first', 'err'); return; }
-  if (i.agreementSigned) { const s = i.agreementSigned; modal('Signed contract', `<p><b>${esc(s.agreement)}</b> — signed by <b>${esc(s.name)}</b> on ${fmtDT(s.at)}</p><div class="agree-doc">${s.html || esc(s.text || '')}</div><img class="sigimg" src="${s.sig}">`, [{ label: 'Download copy', fn: () => { download(`Signed contract - ${i.address}.html`, `<!DOCTYPE html><meta charset=utf-8><title>Signed contract</title><body style="font:15px system-ui;max-width:760px;margin:30px auto">${s.html || ''}<p>Signed by ${esc(s.name)} on ${fmtDT(s.at)}</p><img src="${s.sig}" style="max-width:320px;border-bottom:1px solid #000"></body>`, 'text/html'); return false; } }, { label: 'Clear signature', cls: 'danger', fn: () => { i.agreementSigned = null; logEv(i, 'Contract signature cleared'); save(); render(); } }, { label: 'Close' }], { wide: true }); return; }
+  if (i.agreementSigned) { const s = i.agreementSigned; modal('Signed contract', `<p><b>${esc(s.agreement)}</b> — signed by <b>${esc(s.name)}</b> on ${fmtDT(s.at)}</p><div class="agree-doc">${s.html || esc(s.text || '')}</div><img class="sigimg" src="${s.sig}">`, [{ label: 'Download PDF', fn: () => { contractPDFSave(id); return false; } }, { label: 'Clear signature', cls: 'danger', fn: () => { i.agreementSigned = null; logEv(i, 'Contract signature cleared'); save(); render(); } }, { label: 'Close' }], { wide: true }); return; }
   const c = contact(i.clients?.[0]);
   modal('Inspection contract', `${ags.length > 1 ? `<select class="in" id="agsel">${ags.map(a => `<option value="${a.id}">${esc(a.name)}</option>`).join('')}</select>` : `<input type="hidden" id="agsel" value="${ags[0].id}">`}
     <div class="agree-doc" id="agtxt">${mergeHTML(i, agreementHTML(ags[0]))}</div>
@@ -2862,6 +2862,15 @@ async function reportPDF(id, kind, opts = {}) {
   const name = `${kind === 'summary' ? 'Summary Report' : 'Inspection Report'} - ${cleanFile(i.address || 'report')}.pdf`;
   return { name, b64 };
 }
+/* ---------- signed contract → PDF ---------- */
+const CONTRACT_CSS = `.ctr{font:13px/1.55 "Open Sans","Segoe UI",Arial,sans-serif;color:#1d2330;padding:30px 44px;overflow-wrap:anywhere}.ctr h1{font-size:20px;margin:0 0 4px}.ctr h2{font-size:17px;margin:14px 0 6px}.ctr h3{font-size:14px;margin:12px 0 4px}.ctr p{margin:0 0 8px}.ctr img{max-width:100%}.ctr-hd{border-bottom:3px solid #2e6896;padding-bottom:10px;margin-bottom:14px}.ctr-sig{margin-top:22px;border-top:1px solid #9aa4b5;padding-top:12px;break-inside:avoid}.ctr-sig img{display:block;max-width:320px;max-height:130px;border-bottom:1px solid #000;margin:6px 0}@page{size:A4;margin:12mm}@media print{.ctr{padding:0}}`;
+async function contractPDF(id) {
+  const i = insp(id); const s = i.agreementSigned; if (!s) throw new Error('This contract is not signed yet');
+  const text = s.html || agreementHTML({ text: s.text || '' }) || '<p>The wording of this contract was not saved with the signature.</p>';
+  const body = `<section class="sr-sheet ctr"><div class="ctr-hd"><h1>${esc(s.agreement || 'Inspection agreement')}</h1><p>${esc(DB.company.name || '')}</p><p>${esc(fullAddr(i))}</p></div>${text}<div class="ctr-sig"><p><b>Signed by ${esc(s.name)}</b></p>${s.sig ? `<img src="${s.sig}" alt="Signature">` : ''}<p>${fmtDT(s.at)}${s.remote ? ' · signed online' : ''}</p></div></section>`;
+  return { name: `Signed contract - ${cleanFile(i.address || 'contract')}.pdf`, b64: await makePDF(CONTRACT_CSS, body, { fl: DB.company.name, hl: '', hr: '' }) };
+}
+async function contractPDFSave(id) { try { toast('Making the contract PDF…', 'info'); const f = await contractPDF(id); await saveBinary(f.name, f.b64, 'application/pdf'); } catch (e) { toast('Could not make the PDF: ' + (e.message || e), 'err'); } }
 function pdfProgress(label) { return (n, t) => { if (n === 1 || n % 3 === 0 || n === t) toast(`${label} — page ${n} of ${t}`, 'info'); }; }
 async function exportReport(id, kind) {
   kind ||= UI.rkind || 'full';
