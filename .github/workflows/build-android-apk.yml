@@ -109,7 +109,7 @@ jobs:
             4. Allow **Microphone** (voice search & dictation) and **Camera** (photos) when asked.
 
             ### 🔄 Updating
-            **Updating from version 1.35 or older — one time only:** the app has a new, private signing key, so Android will say "App not installed" if you install over it. First open the old app, go to **Settings → Data**, tap **Download full backup (with photos)** and save the file outside the app (for example Google Drive). Check the file is there, uninstall the old app, install this one, then use **Restore from backup** in the same place. E-mail and payment keys must be entered again.
+            **Updating from version 1.35 or older — one time only:** the app has a new, private signing key, so Android will say "App not installed" if you install over it. First open the old app, go to **Settings → Backup & Data**, tap **Download full backup (with photos)** and save the file outside the app (for example Google Drive). Check the file is there, uninstall the old app, install this one, then use **Restore from backup** in the same place. E-mail and payment keys must be entered again.
 
             **Later updates:** install this file **over** your current InspectPro — your inspections, photos and settings are kept (they are stored on the phone, not inside the app file). Back up first from **More → Backup data now** if you like.
 
