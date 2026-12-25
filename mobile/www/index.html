@@ -6123,10 +6123,12 @@ plateFill = function (d) { _plateFillEqr(d); const it = eqrItem(UI.plate); if (i
 const _plateAddEqr = plateAdd;
 plateAdd = async function () {
   const P = UI.plate, it = eqrItem(P); if (!it) return _plateAddEqr(); plateCalc();
-  const cur = P.S && P.key === plKey(), d = cur ? P.S.d : {}, L = P.sum.text.split('\n'), rc = L.find(x => /^Recall check/i.test(x)) || '';
+  // read the fields first: the scanner window closes while the picture is being saved
+  const F = Object.fromEntries(['brand', 'type', 'model', 'serial', 'mfg'].map(k => [k, plV(k)]));
+  const cur = P.S && P.key === plKey(), L = P.sum.text.split('\n'), rc = L.find(x => /^Recall check/i.test(x)) || '';
   let pid = null; if (P.photo) { pid = 'ph_' + uid(); await PhotoDB.put(pid, P.photo); photoCache[pid] = P.photo; }
   const skip = /^(Brand|Type|Model|Serial|Manufactured|Age|Typical service life|Recall check)/i;
-  const eq = { brand: plV('brand'), type: plV('type'), model: plV('model'), serial: plV('serial'), mfg: plV('mfg'), year: P.sum.year || null, more: L.filter(x => x && !skip.test(x) && !/^\(/.test(x)).join(' · '), recall: rc.replace(/^Recall check:?\s*/i, ''), hit: !!(cur && P.S.recalls.some(r => r.st === 'affected')), at: new Date().toISOString() };
+  const eq = { ...F, year: P.sum.year || null, more: L.filter(x => x && !skip.test(x) && !/^\(/.test(x)).join(' · '), recall: rc.replace(/^Recall check:?\s*/i, ''), hit: !!(cur && P.S.recalls.some(r => r.st === 'affected')), at: new Date().toISOString() };
   const old = eqrPlate(it); it.picked = it.picked.filter(p => !p.eq);
   it.picked.unshift({ id: uid(), cid: null, title: 'Name plate', text: '', type: 'info', severity: 0, contractor: '', location: '', cost: '', photos: pid ? [pid] : old?.photos || [], eq });
   it.status = 'IN'; save(); render(); toast(eq.hit ? 'Saved. A recall was found: write it in the main section too.' : 'Saved to ' + it.name, eq.hit ? 'err' : undefined);
@@ -6149,10 +6151,12 @@ itemEditor = function (i, sec, it) {
   return `<div class="ied eqr-ed"><h3>${esc(it.name)}</h3><p class="muted sm">For reference only. Write any problem in its own section, such as Heating or Kitchen.</p>
     <div class="seg"><button class="${it.status !== 'NP' ? 'on' : ''}" onclick="setItem(${path},'status','')">In the home</button><button class="${it.status === 'NP' ? 'on' : ''}" onclick="setItem(${path},'status','NP')">Not in the home</button></div>
     ${it.status === 'NP' ? '' : `<div class="eqr-two"><div class="eqr-box"><b>1. Equipment</b>${a ? pic(a) : '<div class="eqr-none">No picture yet</div>'}<div class="row gap wrap">${take}</div></div>
-      <div class="eqr-box"><b>2. Name plate</b>${b ? pic(b) : '<div class="eqr-none">No picture yet</div>'}<div class="row gap wrap"><button class="btn primary" onclick="plateModal(${path})">${ic('cam', 16)} ${b ? 'Scan again' : 'Scan name plate'}</button></div></div></div>
+      <div class="eqr-box"><b>2. Name plate</b>${b ? pic(b) : '<div class="eqr-none">No picture yet</div>'}<div class="row gap wrap"><button class="btn primary" onclick="plateModal(${path})">${ic('cam', 16)} ${b ? 'Scan again' : 'Scan name plate'}</button></div>${b && !(q && (q.brand || q.model || q.serial)) ? `<button class="btn block" onclick="eqrReread(${path})">Read the details from this picture</button>` : ''}</div></div>
     ${q ? `<div class="row2">${f('brand', 'Brand')}${f('model', 'Model')}</div><div class="row2">${f('serial', 'Serial')}${f('more', 'Other details')}</div><p class="sm">Made: <b>${esc(eqrMade(q) || 'not found')}</b><br>Recall check: <b>${esc(eqrRecall(q))}</b></p>` : ''}
     <label class="lbl">Note (optional)</label><textarea class="in auto" oninput="setItem(${path},'notes',this.value,1)">${esc(it.notes || '')}</textarea>`}</div>`;
 };
+/* read the saved name plate picture again, no new photo needed */
+async function eqrReread(id, s, k) { const x = eqrPlate(R_(id, s, k))?.photos?.[0], u = x && await photoURL(x); if (!u) return toast('The picture is not on this device yet', 'err'); plateModal(id, s, k); const P = UI.plate; P.photo = u; $('#plimg').innerHTML = `<img src="${u}" alt="">`; await plateRun(P, u); }
 async function eqrPhoto(files, id, s, k) { const f = files?.[0]; if (!f) return; const it = R_(id, s, k); try { const d = await compressImage(f), pid = 'ph_' + uid(); await PhotoDB.put(pid, d); photoCache[pid] = d; it.photos = [pid]; it.status = 'IN'; save(); render(); } catch (e) { toast('Could not read image', 'err'); } }
 
 /* the pages at the end of the report */
