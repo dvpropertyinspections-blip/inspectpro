@@ -6067,4 +6067,97 @@ publish = function (id, ...a) { const i = insp(id), n = isRe(i) ? reCounts(i)[''
   const s = document.createElement('style'); s.textContent = '.re-w{max-width:900px;margin:0 auto;padding:12px}.re-sec{margin:18px 0 8px;font-size:16px}.re-c{background:var(--card);border:1px solid var(--line);border-left:5px solid #8a94a3;border-radius:6px;padding:12px 14px;margin:0 0 12px}.re-c.fixed{border-left-color:#2e8b57}.re-c.part{border-left-color:#c77700}.re-c.open{border-left-color:#d32f2f}.re-h{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.re-h small{display:block;color:var(--muted)}.re-h b{font-size:16px}.re-c details{margin:8px 0;font-size:14px}.re-c details p{margin:4px 0}.re-was{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.re-was small{width:100%;color:var(--muted)}.re-was img{width:96px;height:96px;object-fit:cover;border-radius:4px;cursor:pointer}.re-st{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}.re-st .btn{white-space:normal;justify-content:center;text-align:center}.re-foot{display:grid;gap:8px}@media(max-width:700px){.re-st{grid-template-columns:1fr 1fr}}'; document.head.appendChild(s);
 })();
 
+
+/* =====================================================================
+   Equipment (For Reference) – the section before Final Notes in the InterNACHI / Alberta home report
+   One picture of the equipment and one of its name plate, details from the scanner.
+   Reference only: it never counts as a defect and never changes the report's percentage.
+   ===================================================================== */
+const EQR_ID = 'hs_pro_equip';
+const EQR_ITEMS = [['Furnace', 'furnace'], ['Hot Water Tank', 'water heater'], ['Air Conditioner', 'air conditioner'], ['HRV / Ventilator', 'hrv'], ['Humidifier', 'humidifier'], ['Electrical Panel', 'electrical panel'], ['Sump Pump', 'sump pump'], ['Garage Door Opener', 'garage door opener'], ['Refrigerator', 'refrigerator'], ['Cooking Range / Oven', 'range / oven'], ['Range Hood', 'range hood'], ['Microwave', 'microwave'], ['Dishwasher', 'dishwasher'], ['Washer', 'washer'], ['Dryer', 'dryer']];
+[['range hood', 'hood', /range hood|ventilation hood/i], ['humidifier', 'humidifier', /(^|[^e])humidifier/i]].forEach(([t, w, r]) => { if (!PL_TYPES.includes(t)) PL_TYPES.splice(PL_TYPES.length - 1, 0, t); PL_WORDS[t] ||= w; PL_REL[t] ||= r; });
+const eqrSection = () => ({ id: EQR_ID, name: 'Equipment (For Reference)', ref: 'equipment', items: EQR_ITEMS.map(([name, t], k) => ({ id: 'hi_pro_eq_' + k, name, eq: t, comments: [] })) });
+const isEqr = s => s?.ref === 'equipment';
+const eqrIdx = i => (i?.report?.sections || []).findIndex(isEqr);
+const eqrPlate = it => it.picked.find(p => p.eq);
+const eqrUsed = it => it.status !== 'NP' && !!(it.photos.length || it.picked.length || it.notes);
+function eqrMigrate() {
+  const G = DB.migr ||= {}; if (G.equip1) return; const t = DB.templates.find(x => x.id === DV_HOME.tpl.id);
+  if (t && !t.sections.some(isEqr)) { const f = t.sections.findIndex(s => /^final notes$/i.test(s.name.trim())); t.sections.splice(f < 0 ? t.sections.length : f, 0, eqrSection()); } G.equip1 = 1; save();
+}
+const _loadEqr = load;
+load = function () { _loadEqr(); try { eqrMigrate(); } catch (e) { console.error(e); } };
+/* run a report function without the reference section */
+function eqrWithout(i, fn) { if (eqrIdx(i) < 0) return fn(); const R = i.report; i.report = { ...R, sections: R.sections.filter(s => !isEqr(s)) }; try { return fn(); } finally { i.report = R; } }
+const _reportStatsEqr = reportStats;
+reportStats = function (i) { return eqrWithout(i, () => _reportStatsEqr(i)); };
+
+/* scanner opened from an equipment item */
+const eqrItem = P => { const s = insp(P?.id)?.report?.sections[P.s]; return isEqr(s) ? s.items[P.k] : null; };
+const _plateModalEqr = plateModal;
+plateModal = function (id, s, k) { _plateModalEqr(id, s, k); const it = eqrItem(UI.plate); if (it?.eq && $('#pl_type')) $('#pl_type').value = it.eq; };
+const _plateFillEqr = plateFill;
+plateFill = function (d) { _plateFillEqr(d); const it = eqrItem(UI.plate); if (it?.eq && $('#pl_type') && !plV('type')) { $('#pl_type').value = it.eq; plateCalc(); } };
+const _plateAddEqr = plateAdd;
+plateAdd = async function () {
+  const P = UI.plate, it = eqrItem(P); if (!it) return _plateAddEqr(); plateCalc();
+  const cur = P.S && P.key === plKey(), d = cur ? P.S.d : {}, L = P.sum.text.split('\n'), rc = L.find(x => /^Recall check/i.test(x)) || '';
+  let pid = null; if (P.photo) { pid = 'ph_' + uid(); await PhotoDB.put(pid, P.photo); photoCache[pid] = P.photo; }
+  const skip = /^(Brand|Type|Model|Serial|Manufactured|Age|Typical service life|Recall check)/i;
+  const eq = { brand: plV('brand'), type: plV('type'), model: plV('model'), serial: plV('serial'), mfg: plV('mfg'), year: P.sum.year || null, more: L.filter(x => x && !skip.test(x) && !/^\(/.test(x)).join(' · '), recall: rc.replace(/^Recall check:?\s*/i, ''), hit: !!(cur && P.S.recalls.some(r => r.st === 'affected')), at: new Date().toISOString() };
+  const old = eqrPlate(it); it.picked = it.picked.filter(p => !p.eq);
+  it.picked.unshift({ id: uid(), cid: null, title: 'Name plate', text: '', type: 'info', severity: 0, contractor: '', location: '', cost: '', photos: pid ? [pid] : old?.photos || [], eq });
+  it.status = 'IN'; save(); render(); toast(eq.hit ? 'Saved. A recall was found: write it in the main section too.' : 'Saved to ' + it.name, eq.hit ? 'err' : undefined);
+};
+function eqrSet(id, s, k, f, v) { const p = eqrPlate(R_(id, s, k)); if (p) { p.eq[f] = v; saveSoon(); } }
+const eqrAge = q => q.year ? Math.max(0, new Date().getFullYear() - q.year) : null;
+const eqrMade = q => q.year ? `${q.mfg && /\d{4}-\d\d$/.test(q.mfg) ? ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][q.mfg.slice(5) - 1] + ' ' : ''}${q.year} (about ${eqrAge(q)} yr${eqrAge(q) === 1 ? '' : 's'})` : '';
+const eqrRecall = q => !q.recall ? 'Not checked' : q.hit ? 'RECALL FOUND' : /no recall/i.test(q.recall) ? (/confirm/i.test(q.recall) ? 'None found (confirm model no.)' : 'None found') : 'Not completed';
+
+const eqrRecallTxt = q => { if (!q.recall) return 'Not checked'; const m = q.recall.match(/^\((\d{4}-\d\d-\d\d)\):?\s*(.*)$/s), t = m ? m[2] : q.recall; return t[0].toUpperCase() + t.slice(1) + (m ? ` Checked ${m[1]}.` : ''); };
+
+/* the screen used on site */
+const _itemEditorEqr = itemEditor;
+itemEditor = function (i, sec, it) {
+  if (!isEqr(sec)) return _itemEditorEqr(i, sec, it);
+  const path = `'${i.id}',${UI.rsec},${UI.ritem}`, p = eqrPlate(it), q = p?.eq, a = it.photos[0], b = p?.photos?.[0];
+  const pic = id => `<img data-photo="${id}" alt="" onclick="viewPhoto('${id}')">`;
+  const take = `${M ? `<label class="btn primary">${ic('cam', 16)} Camera<input type="file" accept="image/*" capture="environment" hidden onchange="eqrPhoto(this.files,${path})"></label>` : ''}<label class="btn">${ic('upload', 16)} ${M ? 'Gallery' : 'Choose photo'}<input type="file" accept="image/*" hidden onchange="eqrPhoto(this.files,${path})"></label>`;
+  const f = (k, n) => `<div><label class="lbl">${n}</label><input class="in" value="${esc(q[k] || '')}" oninput="eqrSet(${path},'${k}',this.value)"></div>`;
+  return `<div class="ied eqr-ed"><h3>${esc(it.name)}</h3><p class="muted sm">For reference only. Write any problem in its own section, such as Heating or Kitchen.</p>
+    <div class="seg"><button class="${it.status !== 'NP' ? 'on' : ''}" onclick="setItem(${path},'status','')">In the home</button><button class="${it.status === 'NP' ? 'on' : ''}" onclick="setItem(${path},'status','NP')">Not in the home</button></div>
+    ${it.status === 'NP' ? '' : `<div class="eqr-two"><div class="eqr-box"><b>1. Equipment</b>${a ? pic(a) : '<div class="eqr-none">No picture yet</div>'}<div class="row gap wrap">${take}</div></div>
+      <div class="eqr-box"><b>2. Name plate</b>${b ? pic(b) : '<div class="eqr-none">No picture yet</div>'}<div class="row gap wrap"><button class="btn primary" onclick="plateModal(${path})">${ic('cam', 16)} ${b ? 'Scan again' : 'Scan name plate'}</button></div></div></div>
+    ${q ? `<div class="row2">${f('brand', 'Brand')}${f('model', 'Model')}</div><div class="row2">${f('serial', 'Serial')}${f('more', 'Other details')}</div><p class="sm">Made: <b>${esc(eqrMade(q) || 'not found')}</b><br>Recall check: <b>${esc(eqrRecall(q))}</b></p>` : ''}
+    <label class="lbl">Note (optional)</label><textarea class="in auto" oninput="setItem(${path},'notes',this.value,1)">${esc(it.notes || '')}</textarea>`}</div>`;
+};
+async function eqrPhoto(files, id, s, k) { const f = files?.[0]; if (!f) return; const it = R_(id, s, k); try { const d = await compressImage(f), pid = 'ph_' + uid(); await PhotoDB.put(pid, d); photoCache[pid] = d; it.photos = [pid]; it.status = 'IN'; save(); render(); } catch (e) { toast('Could not read image', 'err'); } }
+
+/* the pages at the end of the report */
+function eqrSheets(i, n, opts) {
+  const L = i.report.sections[eqrIdx(i)].items.filter(eqrUsed); if (!L.length) return '';
+  const rows = L.map(it => { const q = eqrPlate(it)?.eq || {}; return `<tr><td><b>${esc(it.name)}</b></td><td>${esc(q.brand || '–')}</td><td>${esc(q.model || '–')}</td><td>${esc(eqrMade(q) || '–')}</td><td class="${q.hit ? 'hit' : ''}">${esc(eqrRecall(q))}</td></tr>`; }).join('');
+  const fig = (id, c) => `<figure><div class="eqr-f">${id ? srImg(id, opts, 'eqr-i') : 'No picture'}</div><figcaption>${c}</figcaption></figure>`;
+  const card = it => { const p = eqrPlate(it), q = p?.eq || {}, c = (l, v) => `<div><small>${l}</small>${esc(v || '–')}</div>`;
+    return `<div class="eqr-c"><h4>${esc(it.name)}</h4><div class="eqr-p">${fig(it.photos[0], 'Equipment')}${fig(p?.photos?.[0], 'Name plate')}</div><div class="eqr-d">${c('Brand', q.brand)}${c('Model', q.model)}${c('Serial', q.serial)}${c('Made', eqrMade(q))}${q.more ? `<div class="w">${`<small>Details</small>${esc(q.more)}`}</div>` : ''}<div class="w${q.hit ? ' hit' : ''}"><small>Recall check</small>${esc(eqrRecallTxt(q))}</div>${it.notes ? `<div class="w"><small>Note</small>${esc(it.notes)}</div>` : ''}</div></div>`; };
+  let h = sheet(i, `<h1 class="sr-title" id="sec-${n}">${n}: Equipment (For Reference)</h1><p class="eqr-note"><b>For reference only.</b> This list is not part of the inspection findings. Ages are estimated from the name plate or serial number. Recalls were searched in the Health Canada and US CPSC databases on the date shown; a recall can be missed or issued later. Please confirm with the manufacturer.</p><table class="eqr-t"><tr><th>Equipment</th><th>Brand</th><th>Model</th><th>Made</th><th>Recall</th></tr>${rows}</table>`);
+  for (let k = 0; k < L.length; k += 2) h += sheet(i, L.slice(k, k + 2).map(card).join(''));
+  return h;
+}
+const _reportHTMLEqr = reportHTML;
+reportHTML = function (i, opts = {}) {
+  if (eqrIdx(i) < 0) return _reportHTMLEqr(i, opts);
+  const R = i.report, x = eqrIdx(i), n = x + 2; let h;
+  i.report = { ...R, sections: R.sections.map(s => isEqr(s) ? { ...s, items: [] } : s) }; try { h = _reportHTMLEqr(i, opts); } finally { i.report = R; }
+  if (isRe(i) || isCom(i) || (opts.kind || UI.rkind) === 'summary') return h;
+  h = h.replace(/<div class="sr-sop"><b>Equipment \(For Reference\)<\/b><p>[^<]*<\/p><\/div>/, '');
+  const e = eqrSheets(i, n, opts); if (!e) return h;
+  // goes in front of the next section that has a page, or the Standards of Practice
+  let m = -1; for (let k = x + 1; k < R.sections.length && m < 0; k++) m = h.indexOf(`<h1 class="sr-title" id="sec-${k + 2}"`); if (m < 0) m = h.indexOf('<h1 class="sr-title" id="sec-sop"');
+  const at = h.lastIndexOf('<section', m); return m < 0 || at < 0 ? h : h.slice(0, at) + e + h.slice(at);
+};
+(() => {
+  $('#report-css').textContent += `.eqr-note{background:#f3f6fa;border-left:4px solid #3b8ad8;padding:8px 12px;font-size:11.5px;margin:0 0 14px}.eqr-t{width:100%;border-collapse:collapse;font-size:11.5px}.eqr-t th{background:#1f2d3d;color:#fff;text-align:left;padding:6px 8px}.eqr-t td{padding:6px 8px;border-bottom:1px solid #dde2ea;overflow-wrap:anywhere}.hit{color:#b71c1c;font-weight:700}.eqr-c{break-inside:avoid;border:1px solid #d5dbe5;border-radius:6px;padding:10px 14px 12px;margin:0 0 16px}.eqr-c h4{margin:0 0 8px;font-size:15px;color:#1f2d3d}.eqr-p{display:grid;grid-template-columns:1fr 1fr;gap:10px}.eqr-p figure{margin:0}.eqr-f{height:285px;background:#f1f3f6;border-radius:4px;display:flex;align-items:center;justify-content:center;color:#6b7482;overflow:hidden}.eqr-f img{display:block;width:auto;height:auto;max-width:100%;max-height:285px}.eqr-p figcaption{font-size:11px;color:#555;text-align:center;padding:3px 0 0}.eqr-d{display:grid;grid-template-columns:1fr 1.2fr 1.3fr 1.1fr;gap:6px 14px;font-size:12px;margin-top:6px}.eqr-d>div{overflow-wrap:anywhere}.eqr-d .w{grid-column:1/-1}.eqr-d small{display:block;color:#666;font-size:10px}@media(max-width:600px){.eqr-d{grid-template-columns:1fr 1fr}.eqr-f{height:170px}.eqr-f img{max-height:170px}}`;
+  const s = document.createElement('style'); s.textContent = '.eqr-two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}.eqr-box{border:1px solid var(--line);border-radius:8px;padding:10px;display:grid;gap:8px;align-content:start}.eqr-box img,.eqr-none{width:100%;height:190px;object-fit:contain;background:rgba(128,140,160,.15);border-radius:6px}.eqr-none{display:flex;align-items:center;justify-content:center;color:var(--muted)}@media(max-width:700px){.eqr-two{grid-template-columns:1fr}.eqr-box img,.eqr-none{height:150px}}'; document.head.appendChild(s);
+})();
 </script></body></html>
