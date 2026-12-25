@@ -5649,7 +5649,7 @@ function plNames(text, model) {
   return '';
 }
 async function plRecalls(d) {
-  const brand = String(d.brand || '').trim(), model = String(d.model || '').trim(), out = new Map(), src = {}, rel = PL_REL[d.type] || null;
+  const brand = String(d.brand || '').trim(), model = String(d.model || '').trim(), out = new Map(), src = {}, rel = PL_REL[d.type] || null; let cut = 0;
   const cln = model.replace(/\?.*$/, ''), stem = cln.split(/[\s\/]/)[0].replace(/-[^-]*$/, '');
   const hasB = t => new RegExp('(^|[^A-Z0-9])' + brand.toUpperCase().replace(/[^A-Z0-9]+/g, '[^A-Z0-9]*') + '($|[^A-Z0-9])').test(String(t).toUpperCase());
   const add = r => { const named = plNames(r.title + ' ' + r.text, model); if (!named && !(brand && hasB(r.title + ' ' + r.text) && (!rel || rel.test(r.title + ' ' + r.text)))) return; if (!out.has(r.url)) out.set(r.url, { ...r, named }); };
@@ -5660,15 +5660,15 @@ async function plRecalls(d) {
   const ca = async () => {
     // Their search returns any page with any of the words, so: search the brand alone, read every result page, then filter here.
     const root = 'https://recalls-rappels.canada.ca', links = new Map(), near = t => (rel && rel.test(t)) || (brand && hasB(t));
-    const page = async (q, n) => { const h = await plGet(`${root}/en/search/site?search_api_fulltext=${encodeURIComponent(q)}${n ? '&page=' + n : ''}`); if (!/<html/i.test(h)) throw new Error('Unexpected answer'); const x = new DOMParser().parseFromString(h, 'text/html'); return { total: +((x.body.textContent.match(/([\d,]+)\s+results? available/i) || [])[1] || '0').replace(/,/g, ''), a: [...x.querySelectorAll('a[href*="/en/alert-recall/"]')].map(z => [root + new URL(z.getAttribute('href'), root).pathname, z.textContent.replace(/[\u200b\s]+/g, ' ').trim()]).filter(z => z[1] && !/^Transport Canada Recall/i.test(z[1])) }; };
+    const page = async (q, n) => { const h = await plGet(`${root}/en/search/site?search_api_fulltext=${encodeURIComponent(q)}${n ? '&page=' + n : ''}`); if (!/<html/i.test(h)) throw new Error('Unexpected answer'); const x = new DOMParser().parseFromString(h, 'text/html'); const m = x.body.textContent.match(/Displaying\s+([\d,]+)\s*[-–]\s*([\d,]+)\s+of\s+([\d,]+)/i), nn = v => +String(v).replace(/,/g, ''); return { total: m ? nn(m[3]) : [...x.body.textContent.matchAll(/([\d,]+)\s+results? available/gi)].reduce((t, z) => Math.max(t, nn(z[1])), 0), size: m ? Math.max(5, nn(m[2]) - nn(m[1]) + 1) : 15, a: [...x.querySelectorAll('a[href*="/en/alert-recall/"]')].map(z => [root + new URL(z.getAttribute('href'), root).pathname, z.textContent.replace(/[\u200b\s]+/g, ' ').trim()]).filter(z => z[1] && !/^Transport Canada Recall/i.test(z[1])) }; };
     const q = []; if (cln.length >= 4) q.push(cln); if (stem.length >= 6 && stem !== cln) q.push(stem);
     for (const r of await Promise.all(q.map(v => page(v, 0)))) if (r.total <= 40) r.a.forEach(z => links.set(z[0], z[1]));
-    if (brand) { const f = await page(brand, 0), L = [f, ...await Promise.all([...Array(Math.min(11, Math.max(0, Math.ceil(f.total / 15) - 1)))].map((_, n) => page(brand, n + 1)))].flatMap(r => r.a).filter(z => near(z[1])); L.sort((x, y) => (rel && rel.test(y[1]) ? 1 : 0) - (rel && rel.test(x[1]) ? 1 : 0)).slice(0, 24).forEach(z => links.set(z[0], z[1])); }
-    await Promise.all([...links].slice(0, 36).map(async ([url, title]) => { const x = new DOMParser().parseFromString(await plGet(url), 'text/html'); x.querySelectorAll('script,style,nav,header,footer').forEach(n => n.remove()); const text = (x.querySelector('main') || x.body).textContent.replace(/\s+/g, ' ').trim(); add({ src: 'Health Canada', title, url, date: (text.match(/\b20\d\d-\d\d-\d\d\b|\b19\d\d-\d\d-\d\d\b/) || [''])[0], text }); }));
+    if (brand) { const f = await page(brand, 0), L = [f, ...await Promise.all([...Array(Math.min(19, Math.max(0, Math.ceil(f.total / f.size) - 1)))].map((_, n) => page(brand, n + 1)))].flatMap(r => r.a).filter(z => near(z[1])); L.sort((x, y) => (rel && rel.test(y[1]) ? 1 : 0) - (rel && rel.test(x[1]) ? 1 : 0)).forEach(z => links.has(z[0]) || links.set(z[0], z[1])); if (f.total > f.size * 20) cut += f.total - f.size * 20; }
+    const todo = [...links].slice(0, 60); cut += [...links].slice(60).filter(z => !rel || rel.test(z[1])).length; for (let n = 0; n < todo.length; n += 12) await Promise.all(todo.slice(n, n + 12).map(async ([url, title]) => { const x = new DOMParser().parseFromString(await plGet(url), 'text/html'); x.querySelectorAll('script,style,nav,header,footer').forEach(n => n.remove()); const text = (x.querySelector('main') || x.body).textContent.replace(/\s+/g, ' ').trim(); add({ src: 'Health Canada', title, url, date: (text.match(/\b20\d\d-\d\d-\d\d\b|\b19\d\d-\d\d-\d\d\b/) || [''])[0], text }); }));
   };
   if (brand || cln.length >= 4) await Promise.all([us().then(() => src['US CPSC'] = true, () => src['US CPSC'] = false), ca().then(() => src['Health Canada'] = true, () => src['Health Canada'] = false)]);
   else { src['US CPSC'] = false; src['Health Canada'] = false; }
-  return { list: [...out.values()].filter(r => r.url).sort((a, b) => !!b.named - !!a.named || b.date.localeCompare(a.date)).slice(0, 30), src };
+  return { list: [...out.values()].filter(r => r.url).sort((a, b) => !!b.named - !!a.named || b.date.localeCompare(a.date)).slice(0, 60), src, cut };
 }
 
 /* ---------- age, specifications and recall decision ---------- */
@@ -5696,11 +5696,11 @@ async function plScan(photo, d, step, ai) {
   const S = { d, err: [] };
   if (!S.d && !ai) S.d = await plFree(photo, step);
   if (!S.d) { step('Reading the label with AI (two separate readings)…', S); S.d = await plRead(photo); if (!S.d.is_plate) throw new Error('No data plate was found in this photo. Take a closer, straight photo of the label'); }
-  step('Searching the US and Canadian recall databases…', S); S.rc = await plRecalls(S.d); Object.entries(S.rc.src).forEach(([k, v]) => { if (!v) S.err.push(k + ' could not be reached.'); }); plMerge(S, null);
+  step('Searching the US and Canadian recall databases…', S); S.rc = await plRecalls(S.d); Object.entries(S.rc.src).forEach(([k, v]) => { if (!v) S.err.push(k + ' could not be reached.'); }); if (S.rc.cut) S.err.push(`${S.rc.cut} more Health Canada notices for this brand were not opened. Search the model number at recalls-rappels.canada.ca.`); plMerge(S, null);
   if (ai && aiOn()) { step('AI is checking the age, specifications and recalls. This can take 1–3 minutes…', S); try { plMerge(S, await plResearch(S.d, S.rc)); } catch (e) { S.err.push('AI research did not finish: ' + (e.message || e) + '.'); } }
   return S;
 }
-const plOkAll = S => S.rc && Object.values(S.rc.src).every(Boolean);
+const plOkAll = S => S.rc && !S.rc.cut && Object.values(S.rc.src).every(Boolean);
 function plVerdict(S) {
   const f = s => S.recalls.filter(r => r.st === s), A = f('affected'), P = f('possible'), U = f('unknown'), db = Object.entries(S.rc.src).filter(z => z[1]).map(z => z[0]).join(' and ');
   if (A.length) return { k: 'bad', t: 'SAFETY RECALL: this unit is covered by a recall', s: `Safety recall (checked ${S.date}): ${A.map(r => `${r.title} – ${r.url}`).join('; ')}.` };
@@ -5767,7 +5767,7 @@ plateCalc = function () {
   const age = y ? new Date().getFullYear() - y : null, life = LIFE[t], MN = ['', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], D = cur ? P.S.d : {};
   const text = [plV('brand') && `Brand: ${plV('brand')}`, t && t !== 'other' && `Type: ${t[0].toUpperCase() + t.slice(1)}`, plV('model') && `Model: ${plV('model')}`, plV('serial') && `Serial: ${plV('serial')}`,
     y ? `Manufactured: ${mo ? MN[mo] + ' ' : ''}${y} (approx. ${age} year${age === 1 ? '' : 's'} old${sure ? '' : ', estimated from the serial number'})` : 'Age: could not be confirmed from the data plate',
-    ...PL_SHOW.filter(k => ['voltage', 'fuel', 'input_btu', 'output_btu', 'capacity', 'efficiency', 'refrigerant'].includes(k[0]) && D[k[0]]).map(k => `${k[1]}: ${D[k[0]]}`),
+    ...PL_SHOW.filter(k => ['voltage', 'phase', 'amps', 'breaker', 'fuel', 'input_btu', 'output_btu', 'capacity', 'efficiency', 'refrigerant'].includes(k[0]) && D[k[0]]).map(k => `${k[1]}: ${D[k[0]]}`),
     life && age != null && `Typical service life: ${life[0]}–${life[1]} years${age >= life[0] ? '. This unit is at or near the end of its typical service life; budget for replacement.' : '.'}`, cur && plVerdict(P.S).s].filter(Boolean).join('\n');
   P.sum = { year: y, age, life, how, text }; $('#plout').textContent = plV('brand') || plV('model') || plV('serial') ? text + (how ? `\n(${how})` : '') : '';
 };
@@ -5850,25 +5850,42 @@ function plVals(txt, k) {
   let t = plFix(txt).replace(/^\s*(?:(?:NO|N[°º]|NUM(?:BER|ERO|ÉRO)?|DE|DO|MODEL|MOD[ÈE]LE|S[ÉE]RIE|SERIAL|[JI\/:.#-])(?![A-Z0-9])[\s:.#\/-]*)+/, ''); const cut = t.search(/\b(?:MODEL|SERIAL|S\/N|M\/N|TYPE|MFG|DATE|VOLT|SERIE|SÉRIE)/); if (cut > 0) t = t.slice(0, cut); const w = t.split(' ').filter(Boolean);
   if (k === 'serial' && w.length > 1 && w.length < 4 && w.every(x => /^[A-Z0-9-]+$/.test(x) && /\d/.test(x)) && plN(w.join('')).length <= 14) return plOkV(w.join(''), k); for (const x of w) { const v = plOkV(x, k); if (v) return v; } return '';
 }
-/* value that belongs to a printed name: same line, then to the right, then below */
+/* value that belongs to a printed name: same line, then the next text on that row (however wide the gap), then below */
 function plFind(L, lab, k) {
-  const out = []; for (const l of L) {
-    const u = plFix(l.t), m = lab.exec(u); if (!m || (k === 'model' && /MOD(?:EL|[ÈE]LE)E?\s*TYPE/.test(u))) continue; const inl = plVals(u.slice(m.index + m[0].length), k); if (inl) { out.push({ v: inl, l }); continue; }
-    const cy = l.y + l.h / 2, C = L.filter(z => z !== l && !PL_ANY.test(plFix(z.t)) && plVals(z.t, k));
-    const right = C.filter(z => z.x > l.x + l.w * .6 && Math.abs(z.y + z.h / 2 - cy) < Math.max(l.h, z.h) * 1.1).sort((a, b) => a.x - b.x)[0], below = C.filter(z => z.y > l.y + l.h * .3 && z.y - l.y < l.h * 3.2 && z.x < l.x + l.w && z.x + z.w > l.x).sort((a, b) => a.y - b.y)[0];
-    const z = right && right.x - l.x - l.w < l.h * 8 ? right : below; if (z) out.push({ v: plVals(z.t, k), l: z });
-  } return out[0] || null;
+  const out = [], fx = L.map(l => ({ l, u: plFix(l.t) })), name = z => PL_ANY.test(z.u); for (const { l, u } of fx) {
+    const m = lab.exec(u); if (!m || (k === 'model' && /MOD(?:EL|[ÈE]LE)E?\s*TYPE/.test(u))) continue; const inl = plVals(u.slice(m.index + m[0].length), k); if (inl) { out.push({ v: inl, l, g: 0 }); continue; }
+    const cy = l.y + l.h / 2, x1 = l.x + l.w, O = fx.filter(z => z.l !== l), row = O.filter(z => z.l.x > l.x + l.w * .6 && Math.abs(z.l.y + z.l.h / 2 - cy) < Math.max(l.h, z.l.h) * .8).sort((a, b) => a.l.x - b.l.x);
+    let right = null; for (const z of row) { if (name(z)) break; if (plVals(z.u, k)) { right = z.l; break; } }
+    const col = O.filter(z => z.l.y > l.y + l.h * .3 && z.l.y - l.y < Math.max(l.h, z.l.h) * 3.2 && z.l.x < x1 && z.l.x + z.l.w > l.x && !row.includes(z)).sort((a, b) => a.l.y - b.l.y);
+    let below = null; for (const z of col) { if (name(z)) break; if (plVals(z.u, k)) { below = z.l; break; } }
+    const gr = right ? (right.x - x1) / l.h : 1e9, z = right && (gr < 8 || !below) && gr < 60 ? right : below; if (z) out.push({ v: plVals(z.t, k), l: z, g: z === right ? gr : (z.y - l.y) / l.h });
+  } return out.sort((a, b) => a.g - b.g)[0] || null;
+}
+/* turned photos: how much of the text looks like a label the right way up */
+const plUp = L => L.reduce((s, l) => { const u = plFix(l.t); return s + (l.w > l.h * 1.1 ? (PL_ANY.test(u) ? 4 : 0) + (plN(u).length > 4 ? 1 : 0) : 0); }, 0);
+function plSpin(im, deg) { const r = deg * Math.PI / 180, s = Math.abs(Math.sin(r)), o = Math.abs(Math.cos(r)), c = document.createElement('canvas'); c.width = Math.round(im.width * o + im.height * s); c.height = Math.round(im.width * s + im.height * o); const g = c.getContext('2d', { willReadFrequently: true }); g.fillStyle = '#888'; g.fillRect(0, 0, c.width, c.height); g.imageSmoothingQuality = 'high'; g.translate(c.width / 2, c.height / 2); g.rotate(r); g.drawImage(im, -im.width / 2, -im.height / 2); return c; }
+/* tilt of the text rows in degrees: rows are sharpest when they are level */
+function plTilt(im, b) {
+  const k = Math.min(1, 900 / Math.max(b[2], b[3])), c = plCut(im, b, k, k, 0), W = c.width, H = c.height, a = c.getContext('2d').getImageData(0, 0, W, H).data, P = [], y = i => a[i * 4] * .3 + a[i * 4 + 1] * .59 + a[i * 4 + 2] * .11, G = [];
+  for (let j = 1; j < H - 1; j++) for (let i = 1; i < W - 1; i++) { const q = j * W + i, g = Math.abs(y(q + W) - y(q - W)); if (g > 24) G.push([g, i, j]); }
+  if (G.length < 200) return 0; const st = Math.max(1, Math.floor(G.length / 30000)); for (let n = 0; n < G.length; n += st) P.push(G[n]);
+  const f = d => { const t = Math.tan(d * Math.PI / 180), h = new Float32Array(H + 2 * W); for (const p of P) h[Math.round(p[2] - (p[1] - W / 2) * t) + W]++; let s = 0; for (let n = 1; n < h.length; n++) { const e = h[n] - h[n - 1]; s += e * e; } return s; };
+  let best = 0, v = f(0) * 1.03; for (let d = -25; d <= 25; d++) { const s = f(d); if (s > v) { v = s; best = d; } } if (!best) { v = f(0); for (const d of [-1.5, -1, 1, 1.5]) { const s = f(d); if (s > v * 1.03) { v = s; best = d; } } } for (let d = best - .75, m = best; d <= m + .76; d += .25) { const s = f(d); if (s > v) { v = s; best = d; } } return best;
 }
 function plDateOf(L) {
   for (const l of L) { if (!PL_LD.test(plFix(l.t))) continue; const cy = l.y + l.h / 2, near = [l, ...L.filter(z => z !== l && z.x > l.x + l.w * .5 && Math.abs(z.y + z.h / 2 - cy) < l.h * 1.3), ...L.filter(z => z !== l && z.y > l.y && z.y - l.y < l.h * 2.2 && Math.abs(z.x - l.x) < l.w)];
-    for (const z of near) { const t = plFix(z.t); let m = t.match(/(?:^|[^\d])((?:19|20)\d\d)[\/ .-]?(0[1-9]|1[0-2])(?!\d)/); if (m && plY(m[1])) return `${m[1]}-${m[2]}`; m = t.match(/(?:^|[^\d])(1[0-2]|0?[1-9])[\/1 .-](?:(0[1-9]|[12]\d|3[01])[\/1 .-])?((?:19|20)\d\d)(?!\d)/); if (m && plY(m[3])) return `${m[3]}-${m[1].padStart(2, '0')}`; m = t.match(/(?:^|[^\d])((?:19|20)\d\d)(?!\d)/); if (m && plY(m[1])) return m[1]; } }
+    for (const z of near) { const t = plFix(z.t); const mn = t.match(/(?:^|[^A-Z])(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)[A-Z]*[ .,\/-]*(?:\d{1,2}[ .,\/-]+)?((?:19|20)\d\d)(?!\d)/); if (mn && plY(mn[2])) return `${mn[2]}-${String('JANFEBMARAPRMAYJUNJULAUGSEPOCTNOVDEC'.indexOf(mn[1]) / 3 + 1).padStart(2, '0')}`; let m = t.match(/(?:^|[^\d])((?:19|20)\d\d)[\/ .-]?(0[1-9]|1[0-2])(?!\d)/); if (m && plY(m[1])) return `${m[1]}-${m[2]}`; m = t.match(/(?:^|[^\d])(1[0-2]|0?[1-9])[\/1 .-](?:(0[1-9]|[12]\d|3[01])[\/1 .-])?((?:19|20)\d\d)(?!\d)/); if (m && plY(m[3])) return `${m[3]}-${m[1].padStart(2, '0')}`; m = t.match(/(?:^|[^\d])((?:19|20)\d\d)(?!\d)/); if (m && plY(m[1])) return m[1]; } }
   return '';
 }
 const plTop = a => { const c = new Map(); a.filter(Boolean).forEach(v => { const n = plN(v), o = c.get(n) || { v, n: 0 }; o.n++; c.set(n, o); }); return [...c.values()].sort((x, y) => y.n - x.n || y.v.length - x.v.length); };
 /* a detail is used only when two separate readings agree */
 const plTwice = a => { const t = plTop(a)[0]; return t && t.n > 1 ? t.v : ''; };
 async function plFree(photo, step) {
-  const S = { bars: new Set() }, im = await plImgEl(photo), W = im.width, H = im.height, big = Math.max(W, H), all = [0, 0, W, H], P = []; step('Reading the label… (free, on this device)', {});
+  const S = { bars: new Set() }, P = []; let im = await plImgEl(photo); step('Reading the label… (free, on this device)', {});
+  const look = async c => { const k = Math.min(1, 1200 / Math.max(c.width, c.height)); return (await plOcr([plCut(c, [0, 0, c.width, c.height], k, k, 0)], S))[0].filter(l => l.t).map(l => ({ t: l.t, x: l.x / k, y: l.y / k, w: l.w / k, h: l.h / k })); };
+  let L0 = await look(im); if (plUp(L0) < 14) { step('Turning the photo the right way up…', {}); let b = { im, L: L0, n: plUp(L0) }; for (const a of [90, 270, 180]) { const c = plSpin(im, a), L = await look(c), n = plUp(L); if (n > b.n) b = { im: c, L, n }; if (n >= 24) break; } im = b.im; L0 = b.L; }
+  const T0 = L0.filter(l => /[A-Z0-9]{3}/i.test(l.t)); if (T0.length > 2) { const x = Math.max(0, Math.min(...T0.map(l => l.x)) - 20), y = Math.max(0, Math.min(...T0.map(l => l.y)) - 20), a = plTilt(im, [x, y, Math.min(im.width, Math.max(...T0.map(l => l.x + l.w)) + 20) - x, Math.min(im.height, Math.max(...T0.map(l => l.y + l.h)) + 20) - y]); if (Math.abs(a) >= .75) im = plSpin(im, -a); }
+  const W = im.width, H = im.height, big = Math.max(W, H), all = [0, 0, W, H];
   const run = async (V) => { const o = await plOcr(V.map(v => v.c), S); o.forEach((L, n) => { const v = V[n]; P.push(L.filter(l => l.t).map(l => ({ t: l.t, x: l.x / v.k + v.b[0], y: l.y / v.k + v.b[1], w: l.w / v.k, h: l.h / v.k }))); }); }, view = (b, k, g) => ({ b, k, c: plCut(im, b, k, k, g) });
   await run([view(all, Math.min(1, 1200 / big)), view(all, Math.min(1.5, 2200 / big))]);
   const pts = P.flat().filter(l => /[A-Z0-9]{3}/i.test(l.t)); if (!pts.length) throw new Error('No text was found. Take a closer, straight photo of the label, without glare');
@@ -5877,7 +5894,7 @@ async function plFree(photo, step) {
   const bars = [...S.bars].filter(Boolean).map(b => String(b).toUpperCase().replace(/^\*|\*$/g, '').trim()).filter(b => /^[A-Z0-9][A-Z0-9\/ .-]{3,24}$/.test(b) && /\d/.test(b)), d = { warn: {} }, hit = {};
   step('Comparing model and serial number close up…', {});
   for (const [f, lab] of [['model', PL_LM], ['serial', PL_LS]]) {
-    const F = P.map(L => plFind(L, lab, f)).filter(Boolean); hit[f] = { r: F.map(z => z.v), l: null }; const t = plTop(hit[f].r)[0]; if (!t) continue; const l = F.find(z => plN(z.v) === plN(t.v)).l, p = l.h * .55, b = [Math.max(0, l.x - l.h), Math.max(0, l.y - p)]; b[2] = Math.min(W, l.x + l.w + l.h) - b[0]; b[3] = Math.min(H, l.y + l.h + p) - b[1]; hit[f].l = l;
+    const F = P.map(L => { const a = plFind(L, lab, f); if (!a) return null; const o = plFind(L, f === 'model' ? PL_LS : PL_LM, f === 'model' ? 'serial' : 'model'); return o && plN(o.v) === plN(a.v) && (o.g < a.g || (o.g === a.g && f === 'model')) ? null : a; }).filter(Boolean); hit[f] = { r: F.map(z => z.v), l: null }; const t = plTop(hit[f].r)[0]; if (!t) continue; const l = F.find(z => plN(z.v) === plN(t.v)).l, p = l.h * .55, b = [Math.max(0, l.x - l.h), Math.max(0, l.y - p)]; b[2] = Math.min(W, l.x + l.w + l.h) - b[0]; b[3] = Math.min(H, l.y + l.h + p) - b[1]; hit[f].l = l;
     const o = await plOcr([[28, 1, 0], [40, 1, 0], [40, 1.6, 0], [60, 1, 0], [60, 1.35, 0], [40, 1.35, 40]].map(([ht, sx, g]) => plCut(im, b, ht / l.h * sx, ht / l.h, g, 40)), S);
     o.forEach(L => { const v = L.flatMap(z => [plVals(z.t, f), ...plFix(z.t).split(' ').map(q => plOkV(q, f))]).filter(q => q && plNear(q, t.v)).sort((a, c) => plLev(plN(a), plN(t.v)) - plLev(plN(c), plN(t.v)))[0]; if (v) hit[f].r.push(v); });
   }
@@ -5894,7 +5911,7 @@ async function plFree(photo, step) {
   const B = PL_BR.map(b => [b, cnt(new RegExp('(?:^|[^A-Z])' + b.toUpperCase().replace(/[^A-Z0-9]+/g, '[^A-Z0-9]{0,2}') + '(?![A-Z])', 'g'))]).filter(z => z[1]).sort((a, b) => b[1] - a[1] || b[0].length - a[0].length); d.brand = B[0]?.[0] || ''; if (d.brand && B[0][1] < 2) d.warn.brand = { t: 'Seen only once. Compare with the photo.' }; if (!d.brand && /USINES GIANT|GIANT FACTORIES/.test(U)) d.brand = 'Giant'; if (!d.brand && /GENERAL ELECTRIC|GE APPLIANCES/.test(U)) d.brand = 'GE';
   d.type = (PL_KIND.find(z => z[1].test(U)) || ['other'])[0]; d.mfg_date = plTwice(P.map(plDateOf)); d.mfg_year = d.mfg_date.slice(0, 4);
   const O = txt.map(t => comPlate(t).o), g = f => plTwice(up.map(f)), first = r => t => { const m = t.match(r); return m ? m[1].trim() : ''; }; const volt = plTwice(O.map(o => o.volt.split(' / ')[0])); d.voltage = volt; d.input_btu = plTwice(O.map(o => o.inp)); d.output_btu = plTwice(O.map(o => o.out)); d.crn = plTwice(O.map(o => o.crn));
-  const rf = g(t => { const m = t.match(/\bR\s?-?\s?(22|32|290|600A|134A|404A|407C|410A|448A|449A|454B|507A?)\b/); return m ? 'R-' + m[1] : ''; }); d.refrigerant = rf.replace(/A$/, 'a').replace(/^R-(4\d\d)a$/, 'R-$1A'); d.capacity = g(first(/\b(\d{2,3}(?:\.\d)?\s?(?:US )?(?:GAL(?:LONS?)?|LITRES?|LITERS?))\b/)); d.phase = g(first(/\b([13])\s?(?:PH|PHASE)\b/)); d.fuel = g(t => /NATURAL GAS|GAZ NATUREL/.test(t) ? (/PROPANE/.test(t) ? '' : 'Natural gas') : /PROPANE/.test(t) ? 'Propane' : '');
+  const rf = g(t => { const m = t.match(/\bR\s?-?\s?(22|32|290|600A|134A|404A|407C|410A|448A|449A|454B|507A?)\b/); return m ? 'R-' + m[1] : ''; }); d.refrigerant = rf.replace(/A$/, 'a').replace(/^R-(4\d\d)a$/, 'R-$1A'); d.capacity = g(first(/\b(\d{2,3}(?:\.\d)?\s?(?:US )?(?:GAL(?:LONS?)?|LITRES?|LITERS?))\b/)); d.phase = g(first(/\b([13])\s?(?:PH|PHASE)\b/)) || g(first(/\b(?:PH|PHASE)\s?([13])\b/)); const row = (L, r) => { for (const l of L) { const u = plFix(l.t), m = r.exec(u); if (!m) continue; const cy = l.y + l.h / 2, t = u.slice(m.index + m[0].length) + ' ' + L.filter(z => z !== l && z.x > l.x + l.w * .6 && Math.abs(z.y + z.h / 2 - cy) < Math.max(l.h, z.h) * .8).sort((a, b) => a.x - b.x).slice(0, 1).map(z => plFix(z.t)).join(' '), v = t.match(/(?:^|[^\d.])(\d{1,3}(?:\.\d{1,2})?)(?![\d.\/])/); if (v) return v[1]; } return ''; }; const br = plTwice(P.map(L => row(L, /MAX\.?(?:IMUM)?\s*(?:FUSE|BREAKER|OVERCURRENT|CKT|CIRCUIT)|\bMOCP\b|\bMOP\b/))), mca = plTwice(P.map(L => row(L, /\bMCA\b|MIN\.?(?:IMUM)?\s*CIRCUIT\s*AMP\w*|\bFLA\b/))); d.breaker = br && br + ' A'; const val = (r, q, bad) => plTwice(P.map(L => { for (const l of L) { const u = plFix(l.t), m = r.exec(u); if (!m || (bad && bad.test(u))) continue; const cy = l.y + l.h / 2, t = u.slice(m.index + m[0].length) + ' ' + L.filter(z => z !== l && z.x > l.x + l.w * .6 && Math.abs(z.y + z.h / 2 - cy) < Math.max(l.h, z.h) * .8).sort((a, b) => a.x - b.x).slice(0, 1).map(z => plFix(z.t)).join(' '), v = t.match(q); if (v) return v[1].replace(/\s+/g, ''); } return ''; })); if (!d.voltage) { const v = val(/\bVOLT(?:S|AGE)?\b/, /(?:^|[^\d.])([1-6]\d\d(?:\s?[\/-]\s?[1-6]\d\d){0,2})(?!\d)/); if (v) d.voltage = v + ' V'; } const btu = v => v.replace(/[^\d]/g, ''); if (!d.input_btu) d.input_btu = btu(val(/\bINPUT\b/, /(?:^|[^\d])(\d{1,3}[ ,.]?\d{3}(?:[ ,.]\d{3})?)(?!\d)/, /VOLT|WATT|AMP/)); if (!d.output_btu) d.output_btu = btu(val(/\bOUTPUT\b/, /(?:^|[^\d])(\d{1,3}[ ,.]?\d{3}(?:[ ,.]\d{3})?)(?!\d)/, /VOLT|WATT|AMP/)); d.amps = mca ? mca + ' A' : g(first(/\b(\d{1,3}\.\d{1,2})\s?(?:A|AMPS?)\b/)).replace(/$/, z => '') ; if (d.amps && !/A$/.test(d.amps)) d.amps += ' A'; d.fuel = g(t => /NATURAL GAS|GAZ NATUREL/.test(t) ? (/PROPANE/.test(t) ? '' : 'Natural gas') : /PROPANE/.test(t) ? 'Propane' : '');
   d.text = txt.sort((a, b) => b.length - a.length)[0] || ''; d.other = bars.filter(b => !used.has(b)).map(b => 'Barcode: ' + b); d.engine = S.engine; d.free = true; d.reads = { model: hit.model.r, serial: hit.serial.r, bars }; return d;
 }
 
