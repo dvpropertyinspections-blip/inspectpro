@@ -13,6 +13,9 @@ jobs:
     env:
       # Public fingerprint of the signing key; every release must be signed with this same key.
       KEY_SHA256: 48:FD:54:A3:D7:C3:99:CA:EC:FB:DD:29:4B:12:B3:07:C2:01:27:D4:77:FB:2B:21:F9:29:24:2B:47:00:40:65
+      # Versions up to 1.35 were signed with an older key, now retired. Its handover to the new key is added to every APK, so phones update without uninstalling.
+      OLD_KEY_COMMIT: 9bb0de34bb52552f025e06db29ccca59e5d6adc4
+      OLD_KEY_SHA256: e0b35fe64ac0f9738862608ca3d0a3330c30ddded0eb2e76b1b039db2c70e345
     permissions:
       contents: write
     defaults:
@@ -75,11 +78,22 @@ jobs:
 
       - name: Sign
         run: |
+          set -euo pipefail
           BT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
           "$BT/zipalign" -f -p 4 android/app/build/outputs/apk/release/app-release-unsigned.apk aligned.apk
-          "$BT/apksigner" sign --ks "$RUNNER_TEMP/release.p12" --ks-key-alias inspectpro --ks-pass "file:$RUNNER_TEMP/key.pass" --out "InspectPro-Android-v1.${{ github.run_number }}.apk" aligned.apk
-          "$BT/apksigner" verify "InspectPro-Android-v1.${{ github.run_number }}.apk"
-          rm -f "$RUNNER_TEMP/release.p12" "$RUNNER_TEMP/key.pass"
+          APK="InspectPro-Android-v1.${{ github.run_number }}.apk"
+          git fetch --quiet --depth=1 origin "$OLD_KEY_COMMIT"
+          git show "$OLD_KEY_COMMIT:mobile/keystore/release.jks" > "$RUNNER_TEMP/old.jks"
+          OLD=(--ks "$RUNNER_TEMP/old.jks" --ks-key-alias inspectpro --ks-pass pass:android)
+          NEW=(--ks "$RUNNER_TEMP/release.p12" --ks-key-alias inspectpro --ks-pass "file:$RUNNER_TEMP/key.pass")
+          "$BT/apksigner" rotate --out "$RUNNER_TEMP/lineage" --old-signer "${OLD[@]}" --new-signer "${NEW[@]}"
+          "$BT/apksigner" sign --lineage "$RUNNER_TEMP/lineage" --rotation-min-sdk-version 28 --out "$APK" "${OLD[@]}" --next-signer "${NEW[@]}" aligned.apk
+          rm -f "$RUNNER_TEMP/release.p12" "$RUNNER_TEMP/key.pass" "$RUNNER_TEMP/old.jks"
+          # Stop here, before anything is published, unless phones will see the new key and accept the update over the old app.
+          "$BT/apksigner" verify --min-sdk-version 28 --print-certs "$APK" | tee certs.txt
+          grep -qi "SHA-256 digest: $(echo "$KEY_SHA256" | tr -d ':')" certs.txt
+          "$BT/apksigner" lineage --in "$APK" --print-certs -v | tee lineage.txt
+          grep -qi "$OLD_KEY_SHA256" lineage.txt
 
       - uses: actions/upload-artifact@v5
         with:
@@ -109,9 +123,9 @@ jobs:
             4. Allow **Microphone** (voice search & dictation) and **Camera** (photos) when asked.
 
             ### 🔄 Updating
-            **Updating from version 1.35 or older — one time only:** the app has a new, private signing key, so Android will say "App not installed" if you install over it. First open the old app, go to **Settings → Backup & Data**, tap **Download full backup (with photos)** and save the file outside the app (for example Google Drive). Check the file is there, uninstall the old app, install this one, then use **Restore from backup** in the same place. E-mail and payment keys must be entered again.
+            Install this file **over** your current InspectPro — **do not uninstall the old app**. Your inspections, photos and settings are kept (they are stored on the phone, not inside the app file).
 
-            **Later updates:** install this file **over** your current InspectPro — your inspections, photos and settings are kept (they are stored on the phone, not inside the app file). Back up first from **More → Backup data now** if you like.
+            If Android says "App not installed", don't uninstall: uninstalling erases the data on the phone. Keep using the old app and ask for help.
 
             ### 💾 Where is my data?
             Everything is saved on the phone in the app's private storage (`inspectpro/inspectpro-data.json` + a `photos` folder) with an automatic daily copy. Nothing is uploaded anywhere unless you send it.
