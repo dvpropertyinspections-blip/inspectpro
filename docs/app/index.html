@@ -6108,6 +6108,9 @@ plateAdd = async function () {
   const skip = /^(Brand|Type|Model|Serial|Manufactured|Age|Typical service life|Recall check)/i;
   const eq = { ...F, year: P.sum.year || null, more: L.filter(x => x && !skip.test(x) && !/^\(/.test(x)).join(' · '), recall: rc.replace(/^Recall check:?\s*/i, ''), hit: !!(cur && P.S.recalls.some(r => r.st === 'affected')), at: new Date().toISOString() };
   const old = eqrPlate(it); it.picked = it.picked.filter(p => !p.eq);
+  // a recall check without a new photo keeps what the scan had read before
+  if (!eq.more && old?.eq?.more && old.eq.model === eq.model) eq.more = old.eq.more;
+  if (old?.eq?.picked && old.eq.year === eq.year) eq.picked = true;
   it.picked.unshift({ id: uid(), cid: null, title: 'Name plate', text: '', type: 'info', severity: 0, contractor: '', location: '', cost: '', photos: pid ? [pid] : old?.photos || [], eq });
   it.status = 'IN'; save(); render(); toast(eq.hit ? 'Saved. A recall was found: write it in the main section too.' : 'Saved to ' + it.name, eq.hit ? 'err' : undefined);
 };
