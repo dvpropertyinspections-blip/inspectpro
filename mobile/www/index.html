@@ -1469,15 +1469,83 @@ async function eraseAll() {
 function svcEdit(k, f) { const d = formData(f); Object.assign(DB.services[k], d, { base: +d.base, hours: +d.hours }); saveSoon(); }
 
 /* ---------- Backup ---------- */
-async function backupNow(noPhotos) {
+/* The file is normal JSON written piece by piece, one photo per line, so a phone never holds all the photos in memory at once. Videos are left out. */
+const isVideoId = id => /^vd_/.test(id);
+async function mediaIds() {
+  const FS = Store.native();
+  if (Store.kind === 'android' && FS) { try { const L = await FS.readdir({ path: 'inspectpro/photos', directory: 'DATA' }); return L.files.map(f => f.name || f).filter(n => /\.txt$/.test(n)).map(n => n.replace(/\.txt$/, '')); } catch (e) { if (DB && photoIds(DB).length) throw e; return []; } }
+  const db = await IDBPhotos.open(); return new Promise((res, rej) => { const r = db.transaction('p').objectStore('p').getAllKeys(); r.onsuccess = () => res(r.result.map(String)); r.onerror = () => rej(r.error); });
+}
+async function writeBackup(write, noPhotos, progress = () => { }) {
   const dbCopy = JSON.parse(JSON.stringify(DB)); if (dbCopy.payments) delete dbCopy.payments.stripeKey;
-  const data = { app: 'InspectPro', exported: new Date().toISOString(), db: dbCopy, photos: noPhotos ? {} : await PhotoDB.all() };
-  download(`InspectPro backup ${todayStr()}.json`, JSON.stringify(data), 'application/json'); DB.lastBackup = new Date().toISOString(); save(); toast('Backup downloaded');
+  await write(`{"app":"InspectPro","exported":${JSON.stringify(new Date().toISOString())},"db":${JSON.stringify(dbCopy)},"photos":{`);
+  const R = { photos: 0, videos: 0, failed: 0 }; if (noPhotos) { await write('}}'); return R; }
+  let all = null, ids; if (Store.kind === 'desktop') { all = await PhotoDB.all(); ids = Object.keys(all); } else ids = await mediaIds();
+  R.videos = ids.filter(isVideoId).length; ids = ids.filter(x => !isVideoId(x));
+  for (let k = 0; k < ids.length; k++) {
+    let d = null; try { d = all ? all[ids[k]] : await PhotoDB.get(ids[k]); } catch (e) { }
+    if (typeof d === 'string' && d) { await write(`${R.photos ? ',' : ''}\n${JSON.stringify(ids[k])}:${JSON.stringify(d)}`); R.photos++; } else R.failed++;
+    if (k % 5 === 4 || k === ids.length - 1) progress(k + 1, ids.length);
+  }
+  await write('\n}}'); return R;
+}
+let backupBusy = false;
+async function backupNow(noPhotos) {
+  if (backupBusy) return toast('A backup is already being made…', 'info');
+  backupBusy = true; const name = `InspectPro backup ${todayStr()}${noPhotos ? ' without photos' : ''}.json`; const FS = Store.native();
+  const progress = (a, b) => { toast(`Making the backup… photo ${a} of ${b}`, 'info'); };
+  try {
+    let R;
+    if (Store.kind === 'android' && FS) {
+      toast('Making the backup…', 'info');
+      try { const L = await FS.readdir({ path: '', directory: 'CACHE' }); for (const f of L.files) if (/^InspectPro backup .*\.json$/.test(f.name)) await FS.deleteFile({ path: f.name, directory: 'CACHE' }); } catch (e) { }
+      let first = true; const STEP = 1 << 20;
+      const write = async s => { for (let p = 0; p < s.length;) { let e = Math.min(s.length, p + STEP); if (e < s.length && /[\uD800-\uDBFF]/.test(s[e - 1])) e--; const o = { path: name, data: s.slice(p, e), directory: 'CACHE', encoding: 'utf8' }; if (first) await FS.writeFile(o); else await FS.appendFile(o); first = false; p = e; } };
+      R = await writeBackup(write, noPhotos, progress);
+      const { uri } = await FS.getUri({ path: name, directory: 'CACHE' }); const C = window.Capacitor;
+      if (C.Plugins.Share) { try { await C.Plugins.Share.share({ title: name, url: uri, dialogTitle: 'Save the backup (for example to Google Drive)' }); } catch (e) { if (/cancel/i.test(e.message || '')) { toast('Backup not saved — you closed the share screen', 'info'); return; } throw e; } }
+    } else {
+      const parts = []; R = await writeBackup(async s => { parts.push(new Blob([s])); }, noPhotos, progress);
+      await download(name, new Blob(parts, { type: 'application/json' }), 'application/json');
+    }
+    DB.lastBackup = new Date().toISOString(); save();
+    const notes = []; if (R.failed) notes.push(`${R.failed} photo${R.failed === 1 ? '' : 's'} could not be read and ${R.failed === 1 ? 'is' : 'are'} not in this backup.`); if (R.videos) notes.push(`${R.videos} video${R.videos === 1 ? ' is' : 's are'} not in this backup. Videos stay on this device only.`);
+    if (notes.length) modal('Backup made', `<p>${noPhotos ? '' : `${R.photos} photos are in the backup. `}${notes.map(esc).join(' ')}</p>`, [{ label: 'OK', cls: 'primary' }]);
+    else toast(noPhotos ? 'Backup made, without photos' : `Backup made with ${R.photos} photo${R.photos === 1 ? '' : 's'}`);
+  } catch (e) { toast('Backup failed: ' + (e.message || e), 'err'); }
+  finally { backupBusy = false; }
+}
+async function fileLines(f, onLine) {
+  const dec = new TextDecoder(); let buf = []; const STEP = 1 << 20;
+  for (let p = 0; p < f.size; p += STEP) {
+    const parts = dec.decode(await f.slice(p, p + STEP).arrayBuffer(), { stream: true }).split('\n');
+    for (let k = 0; k < parts.length; k++) { buf.push(parts[k]); if (k < parts.length - 1) { await onLine(buf.join('')); buf = []; } }
+  }
+  buf.push(dec.decode()); await onLine(buf.join(''));
+}
+/* Reads a backup. Line-by-line files are read in pieces; older one-line files are read whole. Calls onPhoto for each photo; throws if the file is damaged or cut off. */
+async function readBackup(f, onPhoto) {
+  const T = '"photos":{'; let n = 0, head = null, count = 0, done = false, old = false;
+  await fileLines(f, async line => {
+    if (n++ === 0) { if (line.endsWith(T)) head = JSON.parse(line + '}}'); else { old = true; head = JSON.parse(line); } return; }
+    if (old) { if (line.trim()) throw new Error('damaged'); return; }
+    if (done) { if (line.trim()) throw new Error('damaged'); return; }
+    if (line === '}}') { done = true; return; }
+    const [[id, d]] = Object.entries(JSON.parse('{' + line.replace(/,$/, '') + '}')); if (typeof d !== 'string') throw new Error('damaged'); count++; if (onPhoto) await onPhoto(id, d);
+  });
+  if (!head?.db?.company || !Array.isArray(head.db.inspections)) throw new Error('not a backup');
+  if (old) { for (const [id, d] of Object.entries(head.photos || {})) { count++; if (onPhoto) await onPhoto(id, d); } } else if (!done) throw new Error('cut off');
+  return { exported: head.exported, db: head.db, photos: count };
 }
 async function restore(f) {
-  if (!f) return; try { const d = JSON.parse(await f.text()); if (!d.db?.company) throw 0;
-    confirmBox(`Replace all current data with the backup from ${fmtDT(d.exported)}? (${d.db.inspections.length} inspections)`, async () => { const k = stripeKey(); DB = d.db; if (k) { DB.payments ||= {}; DB.payments.stripeKey = k; } save(); for (const [k, v] of Object.entries(d.photos || {})) await PhotoDB.put(k, v); toast('Backup restored'); go('dashboard'); }, 'Restore');
-  } catch (e) { toast('Not a valid backup file', 'err'); }
+  if (!f) return; let d; toast('Checking the backup file…', 'info');
+  try { d = await readBackup(f); } catch (e) { return toast(e.message === 'cut off' ? 'This backup file is not complete. Nothing was changed.' : 'Not a valid backup file. Nothing was changed.', 'err'); }
+  confirmBox(`Replace all current data with the backup from ${fmtDT(d.exported)}? (${d.db.inspections.length} inspections, ${d.photos} photos)`, async () => {
+    try { let n = 0; await readBackup(f, async (id, x) => { await PhotoDB.put(id, x); if (++n % 5 === 0) toast(`Restoring photo ${n} of ${d.photos}…`, 'info'); }); }
+    catch (e) { return toast('Restore stopped: ' + (e.message || e) + '. Your inspections were not changed.', 'err'); }
+    Object.keys(photoCache).forEach(k => delete photoCache[k]);
+    const k = stripeKey(); DB = d.db; if (k) { DB.payments ||= {}; DB.payments.stripeKey = k; } save(); toast('Backup restored'); go('dashboard');
+  }, 'Restore');
 }
 function addDemo() {
   const mk = (f, l, e, p, kind, co = '') => { const c = { id: uid(), kind, first: f, last: l, email: e, phone: p, company: co, tags: kind === 'agent' ? ['demo'] : [], notes: '', created: new Date().toISOString() }; DB.contacts.push(c); return c.id; };
