@@ -89,6 +89,10 @@ jobs:
           "$BT/apksigner" rotate --out "$RUNNER_TEMP/lineage" --old-signer "${OLD[@]}" --new-signer "${NEW[@]}"
           "$BT/apksigner" sign --lineage "$RUNNER_TEMP/lineage" --rotation-min-sdk-version 28 --out "$APK" "${OLD[@]}" --next-signer "${NEW[@]}" aligned.apk
           rm -f "$RUNNER_TEMP/release.p12" "$RUNNER_TEMP/key.pass" "$RUNNER_TEMP/old.jks"
+          # The data plate scanner needs these classes complete; stop if the build removed them.
+          for c in com/google/mlkit/vision/text/TextRecognition com/google/mlkit/common/sdkinternal/MlKitContext com/google/firebase/components/ComponentRegistrar com/google/mlkit/vision/barcode/BarcodeScanning; do
+            unzip -p "$APK" 'classes*.dex' | grep -acF "L$c;" > /dev/null || { echo "::error::$c is missing from the app"; exit 1; }
+          done
           # Stop here, before anything is published, unless phones will see the new key and accept the update over the old app.
           "$BT/apksigner" verify --min-sdk-version 28 --print-certs "$APK" | tee certs.txt
           grep -qi "SHA-256 digest: $(echo "$KEY_SHA256" | tr -d ':')" certs.txt

@@ -46,4 +46,7 @@ if (!g.includes('com.google.mlkit')) {
   if (n === g) throw new Error('build.gradle has changed; the label reader could not be added');
   fs.writeFileSync(gf, n);
 }
+// The shrinker (R8) removes the constructors that Google's text reader looks up by name, and the reader then fails on every photo. Keep all code.
+{ let b = fs.readFileSync(gf, 'utf8'); const n = b.replace(/minifyEnabled\s*=?\s*true/g, 'minifyEnabled false').replace(/shrinkResources\s*=?\s*true/g, 'shrinkResources false');
+  if (/minifyEnabled\s*=?\s*true/.test(n) || !/minifyEnabled false/.test(n)) throw new Error('build.gradle has changed; the shrinker could not be turned off'); fs.writeFileSync(gf, n); }
 console.log('Label reader added');

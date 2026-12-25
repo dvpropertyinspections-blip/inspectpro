@@ -23,6 +23,28 @@ import com.google.mlkit.vision.text.latin.TextRecognizerOptions;
 @CapacitorPlugin(name = "LabelReader")
 public class LabelReaderPlugin extends Plugin {
 
+    // Kept open between photos: starting a reader takes longer than reading a label.
+    private TextRecognizer reader;
+    private BarcodeScanner scanner;
+
+    private synchronized TextRecognizer reader() {
+        if (reader == null) reader = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS);
+        return reader;
+    }
+
+    private synchronized BarcodeScanner scanner() {
+        if (scanner == null) scanner = BarcodeScanning.getClient();
+        return scanner;
+    }
+
+    @Override
+    protected void handleOnDestroy() {
+        if (reader != null) reader.close();
+        if (scanner != null) scanner.close();
+        reader = null;
+        scanner = null;
+    }
+
     @PluginMethod
     public void read(PluginCall call) {
         try {
@@ -39,8 +61,7 @@ public class LabelReaderPlugin extends Plugin {
             }
             InputImage image = InputImage.fromBitmap(bmp, 0);
             boolean wantCodes = Boolean.TRUE.equals(call.getBoolean("barcodes", false));
-            TextRecognizer reader = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS);
-            reader
+            reader()
                 .process(image)
                 .addOnSuccessListener(text -> {
                     JSObject out = new JSObject();
@@ -48,8 +69,7 @@ public class LabelReaderPlugin extends Plugin {
                     if (wantCodes) codes(image, out, call);
                     else call.resolve(out);
                 })
-                .addOnFailureListener(e -> call.reject("Text reader: " + e.getMessage()))
-                .addOnCompleteListener(t -> reader.close());
+                .addOnFailureListener(e -> call.reject("Text reader: " + e.getMessage()));
         } catch (Exception e) {
             call.reject("Text reader: " + e.getMessage());
         }
@@ -74,8 +94,7 @@ public class LabelReaderPlugin extends Plugin {
     }
 
     private void codes(InputImage image, JSObject out, PluginCall call) {
-        BarcodeScanner scanner = BarcodeScanning.getClient();
-        scanner
+        scanner()
             .process(image)
             .addOnSuccessListener(found -> {
                 JSArray list = new JSArray();
@@ -83,9 +102,6 @@ public class LabelReaderPlugin extends Plugin {
                 out.put("barcodes", list);
             })
             // Text is still useful when no barcode can be read, so the answer is sent either way.
-            .addOnCompleteListener(t -> {
-                scanner.close();
-                call.resolve(out);
-            });
+            .addOnCompleteListener(t -> call.resolve(out));
     }
 }
