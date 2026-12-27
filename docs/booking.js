@@ -81,12 +81,15 @@
     } catch { }
   }
 
+  /* the office has the details of the agents on the list, so nobody has to type them (and they are never sent to this public page) */
+  const knownAgent = () => { const n = val('agentName').toLowerCase(); $('agent-known').textContent = n && (window.DV_AGENTS || []).some(a => a.toLowerCase() === n) ? 'We know this agent. You can leave this empty.' : ''; };
+
   /* ---------- agent search: suggests names from agents.js; any other name can still be typed ---------- */
   function agentSearch() {
     const box = $('agentName'), list = $('agents'), plain = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); let hits = [], on = -1;
     const close = () => { list.hidden = true; on = -1; box.setAttribute('aria-expanded', 'false'); box.removeAttribute('aria-activedescendant'); };
     const light = n => { on = n; [...list.children].forEach((li, i) => li.setAttribute('aria-selected', String(i === n))); if (n < 0) return box.removeAttribute('aria-activedescendant'); box.setAttribute('aria-activedescendant', 'agent-' + n); list.children[n].scrollIntoView({ block: 'nearest' }); };
-    const choose = n => { box.value = hits[n]; close(); remember(); };
+    const choose = n => { box.value = hits[n]; close(); knownAgent(); remember(); };
     const look = () => {
       const q = plain(box.value).split(/\s+/).filter(Boolean); close(); if (q.join('').length < 2) return;
       hits = (window.DV_AGENTS || []).filter(a => { const w = plain(a).split(/[\s-]+/); return q.every(x => w.some(y => y.startsWith(x))); }).slice(0, 6);
@@ -94,7 +97,7 @@
       list.replaceChildren(...hits.map((a, n) => { const li = el('li', '', a); li.id = 'agent-' + n; li.setAttribute('role', 'option'); li.setAttribute('aria-selected', 'false'); li.addEventListener('pointerdown', e => e.preventDefault()); li.addEventListener('click', () => choose(n)); return li; }));
       list.hidden = false; box.setAttribute('aria-expanded', 'true');
     };
-    box.addEventListener('input', look); box.addEventListener('focus', look); box.addEventListener('blur', close);
+    box.addEventListener('input', look); box.addEventListener('input', knownAgent); box.addEventListener('focus', look); box.addEventListener('blur', close);
     box.addEventListener('keydown', e => {
       if (list.hidden) return;
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); light((on + (e.key === 'ArrowDown' ? 1 : on < 0 ? 0 : -1) + hits.length) % hits.length); }
@@ -119,7 +122,7 @@
   function show(n, first) {
     at = n; reached = Math.max(reached, n); oops('');
     document.querySelectorAll('.step').forEach(s => { s.hidden = s.dataset.step !== STEPS[n][0]; });
-    if (STEPS[n][0] === 'sign') drawAgreement();
+    if (STEPS[n][0] === 'sign') drawAgreement(); if (STEPS[n][0] === 'you') knownAgent();
     $('back').hidden = n === 0; $('next').textContent = n === STEPS.length - 1 ? 'Book inspection' : 'Next'; drawSteps();
     if (!first) { $('h-' + STEPS[n][0]).focus({ preventScroll: true }); if (inside) return see($('steps')); const y = $('steps').getBoundingClientRect().top + scrollY - 14; if (scrollY > y || y - scrollY > innerHeight / 2) scrollTo({ top: y }); }
   }
@@ -318,6 +321,19 @@
     try { fetch(API + 'draft', { method: 'POST', body: b, keepalive: leaving && b.length < 60000, headers: { 'Content-Type': 'text/plain' } }).catch(() => { }); } catch { }
   }
   addEventListener('pagehide', () => draft(true)); document.addEventListener('visibilitychange', () => { if (document.hidden) draft(true); });
+
+  /* ---------- a phone alert for the office when somebody starts filling in the form: once per visit, and never with anything they typed ---------- */
+  let startT = 0;
+  async function startAlert() {
+    const K = 'dv-booking-started'; if (sent || f.website.value) return;
+    try { if (sessionStorage.getItem(K)) return; sessionStorage.setItem(K, '1'); } catch { }
+    try {
+      const c = await (await fetch('/reports/notify.json', { cache: 'no-store' })).json(); if (!c.topic) return;
+      const q = new URLSearchParams({ title: 'Someone is booking now', tags: 'house', priority: '4' });
+      await fetch(`https://ntfy.sh/${encodeURIComponent(c.topic)}?${q}`, { method: 'POST', body: 'A visitor just started filling in your online booking form.' });
+    } catch { } /* an alert that fails must never get in the way of the booking */
+  }
+  f.addEventListener('input', () => { startT ||= setTimeout(startAlert, 3000); });
 
   f.addEventListener('input', e => {
     const id = e.target.id; if (id && e.target.closest('.bad')) { const step = STEPS[at][0]; if (RULES[step] && RULES[step][id]) mark(id, RULES[step][id]() || ''); }
